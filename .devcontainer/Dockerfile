@@ -11,7 +11,7 @@ ENV WORKSPACE=${WORKSPACE}
 ENV DEBIAN_FRONTEND=noninteractive
 
 # =============================================================================
-# STEP 2 - Pacotes do sistema
+# STEP 2 - Dependências mínimas do Chromium Headless Shell (sem UI)
 # =============================================================================
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
@@ -23,8 +23,43 @@ RUN apt-get update && \
         xclip \
         xsel \
         bubblewrap \
+        ca-certificates \
+        fonts-liberation \
+        libasound2t64 \
+        libatk1.0-0 \
+        libatk-bridge2.0-0 \
+        libcairo2 \
+        libcups2 \
+        libdrm2 \
+        libgbm1 \
+        libglib2.0-0 \
+        libnss3 \
+        libpango-1.0-0 \
+        libx11-6 \
+        libxcb1 \
+        libxcomposite1 \
+        libxdamage1 \
+        libxext6 \
+        libxfixes3 \
+        libxkbcommon0 \
+        libxrandr2 \
     && apt-get clean && \
     rm -rf /var/lib/apt/lists/*
+
+# ============================================================================
+# STEP 2.1 - Chromium Headless Shell global (só o shell, sem o Chrome completo)
+# =============================================================================
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/chromium
+ENV CHROME_BIN=/usr/local/bin/chromium
+
+RUN mkdir -p /opt/chromium && \
+    npx --yes playwright install --only-shell chromium && \
+    CHROME_PATH="$(find /opt/chromium -type f \( -name headless_shell -o -name chrome-headless-shell \) -perm /111 -print -quit)" && \
+    test -n "$CHROME_PATH" && \
+    ln -sf "$CHROME_PATH" /usr/local/bin/chromium && \
+    chmod -R a+rX /opt/chromium && \
+    chromium --version && \
+    rm -rf /root/.npm /tmp/*
 
 
 #RUN dotnet workload update
@@ -45,13 +80,13 @@ RUN mkdir -p /home/${USERNAME}/.vscode-server  \
 # =============================================================================
 # STEP 4 Scripts de configuração
 # =============================================================================
-COPY .devcontainer/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+#COPY .devcontainer/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 COPY .devcontainer/setup /usr/local/bin/setup
 COPY .devcontainer/tools /usr/local/bin/tools
 
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
-    && chmod +x /usr/local/bin/setup/*.sh \
-    && chmod +x /usr/local/bin/tools/*.sh
+#RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
+#RUN chmod +x /usr/local/bin/setup/*.sh \
+#    && chmod +x /usr/local/bin/tools/*.sh
 ENV PATH="/usr/local/bin/tools:${PATH}"
 ENV PATH="/usr/local/bin/setup:${PATH}"
 
@@ -144,4 +179,6 @@ RUN if [ "${ENABLE_SWITCH_USER}" = "true" ]; then \
     fi    
 
 WORKDIR ${WORKSPACE}
-ENTRYPOINT ["docker-entrypoint.sh"]
+ENTRYPOINT [".devcontainer/docker-entrypoint.sh"]
+
+#ENTRYPOINT ["docker-entrypoint.sh"]

@@ -32,6 +32,10 @@ services:
       - vsc-frontend-bin:/workspace/frontend/bin:cached
       - vsc-frontend-obj:/workspace/frontend/obj:cached
       - vsc-frontend-angular:/workspace/frontend/.angular:cached
+      - vsc-app-frontend-bin:/workspace/AppFrontend/bin:cached
+      - vsc-app-frontend-obj:/workspace/AppFrontend/obj:cached
+      - vsc-app-frontend-node-modules:/workspace/AppFrontend/node_modules:cached
+      - vsc-app-frontend-angular:/workspace/AppFrontend/.angular:cached
       - vsc-dataseeders-bin:/workspace/migrations/DataSeeders/bin:cached
       - vsc-dataseeders-obj:/workspace/migrations/DataSeeders/obj:cached
       - vsc-mssqlserver-bin:/workspace/migrations/MsSqlServer/bin:cached
@@ -58,10 +62,12 @@ services:
       - vsc-xunit-test-obj:/workspace/xUnit.Test/obj:cached
     tmpfs: 
       - /workspace/frontend/dist
+      - /workspace/AppFrontend/dist
     ports:
       - "17016:17015"
       - "7310:7309"
       - "5489:5488"
+      - "4200:4200"
       - "15184:15183"
       - "46234:46233"
       - "41556:41555"
@@ -171,7 +177,14 @@ volumes:
     name: vsc-xunit-test-bin
   vsc-xunit-test-obj:
     name: vsc-xunit-test-obj
-
+  vsc-app-frontend-bin:
+    name: vsc-app-frontend-bin
+  vsc-app-frontend-obj:
+    name: vsc-app-frontend-obj
+  vsc-app-frontend-node-modules:
+    name: vsc-app-frontend-node-modules
+  vsc-app-frontend-angular:
+    name: vsc-app-frontend-angular
 
 networks:
   dotnet-network:

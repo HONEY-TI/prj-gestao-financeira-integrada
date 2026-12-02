@@ -44,34 +44,12 @@ if [ -d "$PROJECT_WORKSPACE" ]; then
 fi
 
 # ==========================================
-# Verifica arquivo de autenticação Xwayland
-# ==========================================
-XAUTH_FILE="${PROJECT_WORKSPACE}/.cache/.xauth-devc"
-
-if [ -f "$XAUTH_FILE" ]; then
-    echo "[entrypoint] arquivo Xauthority encontrado: $XAUTH_FILE"
-else
-    echo "[entrypoint] arquivo Xauthority não encontrado"
-fi
-
-
-# ==========================================
 # GIT CONFIG
 # ==========================================
-HOME_DIR="/home/$APP_USER"
-mkdir -p "$HOME_DIR"
-
-# safe.directory no nível do sistema: vale para root e para $APP_USER.
-# O grep evita duplicar a entrada a cada reinício do container.
-if ! git config --system --get-all safe.directory | grep -qxF "$PROJECT_WORKSPACE"; then
-    git config --system --add safe.directory "$PROJECT_WORKSPACE"
-fi
-
 # Identidade gravada no home do usuário da aplicação, não no /root.
+git config --global user.name  "Alex Ribeiro de Faria"
+git config --global user.email "135660435+alexribeirofaria@users.noreply.github.com"
 
-git config --glocal user.name  "Alex Ribeiro de Faria"
-git config --glocal user.email "135660435+alexribeirofaria@users.noreply.github.com"
-chown "$APP_USER:$APP_GROUP" "$GITCONFIG"
 # ==========================================
 # NPM CONFIG
 # ==========================================
