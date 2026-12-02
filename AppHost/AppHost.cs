@@ -22,7 +22,7 @@ builder.AddServerHealthResources(
     ("health-ui", "/health-ui", "Health Checks UI"));
 
 var webfrontend = builder
-    .AddNpmApp("webfrontend", "../frontend", "dev")
+    .AddNpmApp("webfrontend", "../AppFrontend", "dev")
     .WithReference(server)
     .WaitFor(server)
     .WithHttpEndpoint(env: "PORT")

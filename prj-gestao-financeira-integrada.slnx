@@ -188,7 +188,7 @@
   <Project Path="migrations/Oracle/Migrations.Oracle.csproj" />
 </Folder>
   <Project Path="AppHost/AppHost.csproj" />
-  <Project Path="frontend/frontend.esproj">
+  <Project Path="AppFrontend/AppFrontend.esproj">
     <Build />
     <Deploy />
   </Project>

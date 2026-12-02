@@ -1,0 +1,1 @@
+export { AcessoComponent } from './acesso.component';

@@ -1,0 +1,26 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./out-tsc/spec",
+    "types": [ "jasmine", "node" ]
+  },
+  "module": "esnext",
+  "sdk": "Microsoft.VisualStudio.JavaScript.Sdk/1.0.4110890",
+  "files": [
+    "src/test.ts",
+    "src/polyfills.ts"
+  ],
+  "include": [
+    "src/**/*.spec.ts",
+    "src/**/*.d.ts"
+  ],
+  "exclude": [
+    "node_modules/**",
+    "dist/**",
+    ".angular/**",
+    ".vscode/**",
+    "obj/**",
+    "covergae/**"
+  ]
+}
