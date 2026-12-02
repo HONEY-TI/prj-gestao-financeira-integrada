@@ -124,7 +124,7 @@ public class DataSeederDespesa : ISeeder
         if (vencimento.Month != month.Month)
             vencimento = new DateTime(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
 
-        decimal despesa = Random.Shared.Next(100, 4501) + (decimal)Random.Shared.NextDouble();
+        decimal despesa = Random.Shared.Next(100, 1500) + (decimal)Random.Shared.NextDouble();
         decimal valor = Math.Round(despesa, 2);
 
         Guid categoriaId;

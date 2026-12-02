@@ -59,7 +59,9 @@ public class ReceitaBusinessImpl<Dto> : BusinessBase<Dto, Receita> where Dto : R
 
     public override async Task<List<Dto>> FindAll(Guid idUsuario)
     {
-        var result = await UnitOfWork.Repository.Find(repo => repo.UsuarioId == idUsuario);
+        var result = await UnitOfWork.Repository.Find(repo =>
+            repo.UsuarioId == idUsuario
+            && repo.Categoria.TipoCategoria.Id == (int)TipoCategoria.CategoriaType.Receita);
         var receitas = result.ToList();
         return _mapper.Map<List<Dto>>(receitas);
     }
