@@ -11,7 +11,7 @@ status: open
 ## 📋 Descrição
 
 Implementação do **hotfix - corrigir ambiente e integração com Redis** via feature branch
-`feature/hotix`, com commits atômicos e semânticos por arquivo.
+`feature/hotix`, com commits agrupados por contexto.
 
 As alterações corrigem o ambiente Dev Container/Docker, configuram certificados TLS para o
 Redis e integram o AppHost/AppServer com Redis externo ou gerenciado pelo Aspire.
@@ -26,23 +26,23 @@ Feature relacionada: `.backlog/features/feature-02-hotix.md`
 | --- | --- |
 | 🌿 Branch de origem | `feature/hotix` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 69 de conteúdo (70 incluindo o commit inicial) |
-| 📁 Arquivos alterados | 53 |
-| ➕ Linhas adicionadas | 1952 |
-| ➖ Linhas removidas | 4945 |
+| 📝 Total de commits | 76 de conteúdo (77 incluindo o commit inicial) |
+| 📁 Arquivos alterados | 509 |
+| ➕ Linhas adicionadas | 12292 |
+| ➖ Linhas removidas | 15029 |
 
 ---
 
 ## 📦 Repositórios/branches atualizados
 
 - **[HONEY-TI/prj-gestao-financeira-integrada](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/hotix`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/hotix)
-  - Commits: 69 de conteúdo
-  - Arquivos alterados: 53
-  - Commit publicado: [342d995](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/342d99542dc4bbb3dd8887d7707359c59097fb12)
+  - Commits: 76 de conteúdo
+  - Arquivos alterados: 509
+  - Commit publicado: [449e4ab](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/449e4ab0fe9c600ac6f933a353932a6a23342931)
 
 ## Checklist
 
-- [x] Commits separados por arquivo
+- [x] Commits agrupados por contexto
 - [x] Referência da PR incluída nos commits de conteúdo
 - [x] Alterações revisadas e enviadas para a branch
 - [ ] Revisão funcional
@@ -50,6 +50,11 @@ Feature relacionada: `.backlog/features/feature-02-hotix.md`
 
 ## 📝 Commits
 
+- chore(tooling): atualizar arquivos auxiliares do workspace `.gitignore.codex, .vscode/launch.json, .vscode/tasks.json, warn-frontend.md, xUnit.Test/coverage_report.sh` - 449e4ab
+- chore(database): habilitar scripts de inicialização Oracle `migrations/Oracle/.docker_backup_restore/backup-restore-volume.sh, migrations/Oracle/oracle-database-21c/init-scripts/entrypoint.sh, migrations/Oracle/oracle-database-21c/init-scripts/setup-oracle.sh, migrations/Oracle/oracle-xe/init-scripts/01-entrypoint.sh, migrations/Oracle/oracle-xe/init-scripts/02-create-user.sh` - 9d95702
+- fix(backend): corrigir filtros de domínio e seeders financeiros `AppServer/ApplicationBuilderExtensions.cs, AppServer/generate_coverage_report.sh, migrations/DataSeeders/Seeders/DataSeederDespesa.cs, migrations/DataSeeders/Updaters/DataSeederUpdateDespesa.cs, migrations/DataSeeders/Updaters/DataSeederUpdateReceita.cs, src/Application/Implementations/ReceitaBusinessImpl.cs, src/Repository/Persistency/Implementations/SaldoRepositorioImpl.cs` - ba14629
+- feat(frontend): migrar a aplicação para o AppFrontend `AppFrontend/, frontend/, AppHost/AppHost.cs, package.json, package-lock.json, prj-gestao-financeira-integrada.slnx` - 4ef596b
+- fix(devcontainer): corrigir ambiente Docker e inicialização do workspace `.devcontainer/` - 9e1686b
 - chore(frontend): remover artefato gerado `frontend/obj\\Debug/\\package.g.props` - d9dd643
 - feat(raiz): warn frontend `warn-frontend.md` - 6ff2b64
 - fix(.devcontainer/setup): setup codex.v1 `.devcontainer/setup/setup-codex.v1.sh` - 21a8e6f
