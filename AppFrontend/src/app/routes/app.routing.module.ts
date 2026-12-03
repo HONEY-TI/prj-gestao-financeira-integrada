@@ -5,18 +5,25 @@ import { AcessoComponent } from '../pages/acesso/acesso.component';
 import { PrivacyComponent } from '../core/privacy/privacy.component';
 import { AuthGuard } from '../../../src/provider/auth.guard';
 import { DashboardComponent } from '../pages/dashboard/dashboard.component';
+import { CategoriasComponent } from '../pages/categorias/categorias.component';
+import { DespesasComponent } from '../pages/despesas/despesas.component';
+import { ReceitasComponent } from '../pages/receitas/receitas.component';
+import { LancamentosComponent } from '../pages/lancamentos/lancamentos.component';
+import { PerfilComponent } from '../pages/perfil/perfil.component';
+import { ConfiguracoesComponent } from '../pages/configuracoes/configuracoes.component';
+import { LoginComponent } from '../pages/login/login.component';
 
 const routes: Routes = [
-  { path: '', loadChildren: () => import('../pages/login/login.module').then(m => m.LoginModule), pathMatch: 'full' },
+  { path: '', component: LoginComponent, pathMatch: 'full' },
   { path: "register", component: AcessoComponent},
   { path: 'dashboard', canActivate: [AuthGuard], component: DashboardComponent  },
-{ path: 'categoria', canActivate: [AuthGuard], loadChildren: () => import('../pages/categorias/categorias.module').then(m => m.CategoriasModule), },
-  { path: 'despesa', canActivate: [AuthGuard], loadChildren: () => import('../pages/despesas/despesas.module').then(m => m.DespesasModule), },
-  { path: 'receita', canActivate: [AuthGuard], loadChildren: () => import('../pages/receitas/receitas.module').then(m => m.ReceitasModule), },
-  { path: 'lancamento', canActivate: [AuthGuard], loadChildren: () => import('../pages/lancamentos/lancamentos.module').then(m => m.LancamentosModule),},
-  { path: 'perfil', canActivate: [AuthGuard], loadChildren: () => import('../pages/perfil/perfil.module').then(m => m.PerfilModule), },
-  { path: 'configuracoes', canActivate: [AuthGuard], loadChildren: () => import('../pages/configuracoes/configuracoes.module').then(m => m.ConfiguracoesModule),},
-    { path: 'privacy', component: PrivacyComponent },
+  { path: 'categoria', canActivate: [AuthGuard], component: CategoriasComponent },
+  { path: 'despesa', canActivate: [AuthGuard], component: DespesasComponent },
+  { path: 'receita', canActivate: [AuthGuard], component: ReceitasComponent },
+  { path: 'lancamento', canActivate: [AuthGuard], component: LancamentosComponent },
+  { path: 'perfil', canActivate: [AuthGuard], component: PerfilComponent },
+  { path: 'configuracoes', canActivate: [AuthGuard], component: ConfiguracoesComponent },
+  { path: 'privacy', component: PrivacyComponent },
   { path: '**', component: PageNotFoundComponent }
 ];
 
