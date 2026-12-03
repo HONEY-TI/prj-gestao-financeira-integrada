@@ -11,7 +11,7 @@ status: open
 ## 📋 Descrição
 
 Implementação do **hotfix - corrigir ambiente e integração com Redis** via feature branch
-`feature/hotix`, com commits agrupados por contexto.
+`feature/hotix`, com commits atômicos por arquivo.
 
 As alterações corrigem o ambiente Dev Container/Docker, configuram certificados TLS para o
 Redis e integram o AppHost/AppServer com Redis externo ou gerenciado pelo Aspire.
@@ -26,9 +26,9 @@ Feature relacionada: `.backlog/features/feature-02-hotix.md`
 | --- | --- |
 | 🌿 Branch de origem | `feature/hotix` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 76 de conteúdo (77 incluindo o commit inicial) |
+| 📝 Total de commits | 80 de conteúdo |
 | 📁 Arquivos alterados | 509 |
-| ➕ Linhas adicionadas | 12292 |
+| ➕ Linhas adicionadas | 12295 |
 | ➖ Linhas removidas | 15029 |
 
 ---
@@ -36,13 +36,13 @@ Feature relacionada: `.backlog/features/feature-02-hotix.md`
 ## 📦 Repositórios/branches atualizados
 
 - **[HONEY-TI/prj-gestao-financeira-integrada](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/hotix`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/hotix)
-  - Commits: 76 de conteúdo
+  - Commits: 80 de conteúdo
   - Arquivos alterados: 509
   - Commit publicado: [449e4ab](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/449e4ab0fe9c600ac6f933a353932a6a23342931)
 
 ## Checklist
 
-- [x] Commits agrupados por contexto
+- [x] Commits separados por arquivo
 - [x] Referência da PR incluída nos commits de conteúdo
 - [x] Alterações revisadas e enviadas para a branch
 - [ ] Revisão funcional
@@ -50,6 +50,8 @@ Feature relacionada: `.backlog/features/feature-02-hotix.md`
 
 ## 📝 Commits
 
+- fix(AppFrontend/src/app/routes): app.routing.module `AppFrontend/src/app/routes/app.routing.module.ts` - 5a6b6b8
+- refactor(.devcontainer): docker compose `.devcontainer/docker-compose.yml` - 56b71ae
 - chore(tooling): atualizar arquivos auxiliares do workspace `.gitignore.codex, .vscode/launch.json, .vscode/tasks.json, warn-frontend.md, xUnit.Test/coverage_report.sh` - 449e4ab
 - chore(database): habilitar scripts de inicialização Oracle `migrations/Oracle/.docker_backup_restore/backup-restore-volume.sh, migrations/Oracle/oracle-database-21c/init-scripts/entrypoint.sh, migrations/Oracle/oracle-database-21c/init-scripts/setup-oracle.sh, migrations/Oracle/oracle-xe/init-scripts/01-entrypoint.sh, migrations/Oracle/oracle-xe/init-scripts/02-create-user.sh` - 9d95702
 - fix(backend): corrigir filtros de domínio e seeders financeiros `AppServer/ApplicationBuilderExtensions.cs, AppServer/generate_coverage_report.sh, migrations/DataSeeders/Seeders/DataSeederDespesa.cs, migrations/DataSeeders/Updaters/DataSeederUpdateDespesa.cs, migrations/DataSeeders/Updaters/DataSeederUpdateReceita.cs, src/Application/Implementations/ReceitaBusinessImpl.cs, src/Repository/Persistency/Implementations/SaldoRepositorioImpl.cs` - ba14629
