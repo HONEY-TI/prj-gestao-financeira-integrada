@@ -29,9 +29,6 @@ services:
       - vsc-apphost-obj:/workspace/AppHost/obj:cached
       - vsc-appserver-bin:/workspace/AppServer/bin:cached
       - vsc-appserver-obj:/workspace/AppServer/obj:cached
-      - vsc-frontend-bin:/workspace/frontend/bin:cached
-      - vsc-frontend-obj:/workspace/frontend/obj:cached
-      - vsc-frontend-angular:/workspace/frontend/.angular:cached
       - vsc-app-frontend-bin:/workspace/AppFrontend/bin:cached
       - vsc-app-frontend-obj:/workspace/AppFrontend/obj:cached
       - vsc-app-frontend-node-modules:/workspace/AppFrontend/node_modules:cached
@@ -123,12 +120,6 @@ volumes:
     name: vsc-appserver-bin
   vsc-appserver-obj:
     name: vsc-appserver-obj
-  vsc-frontend-bin:
-    name: vsc-frontend-bin
-  vsc-frontend-obj:
-    name: vsc-frontend-obj
-  vsc-frontend-angular:
-    name: vsc-frontend-angular
   vsc-dataseeders-bin:
     name: vsc-dataseeders-bin
   vsc-dataseeders-obj:
