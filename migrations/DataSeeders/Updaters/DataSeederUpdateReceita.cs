@@ -1,4 +1,5 @@
 ﻿using Infrastructure.DatabaseContexts;
+using Domain.Core.ValueObject;
 using Domain.Entities;
 using Migrations.DataSeeders.Abstractions;
 
@@ -32,7 +33,7 @@ public class DataSeederUpdateReceita : IUpdater
         for (int mes = 1; mes <= 12; mes++)
         {
             var categoriaIds = _context.Categoria
-                     .Where(c => c.UsuarioId == usuarioId)
+                     .Where(c => c.UsuarioId == usuarioId && c.TipoCategoriaId == (int)TipoCategoria.CategoriaType.Receita)
                      .Select(c => c.Id)
                      .ToList();
 

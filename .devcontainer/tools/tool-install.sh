@@ -33,7 +33,7 @@ main() {
     if [[ ${#tools[@]} -eq 0 ]]; then
         tools=(
             tool-codex
-            tool-antigravity
+            tool-antigravity            
         )
     fi
 

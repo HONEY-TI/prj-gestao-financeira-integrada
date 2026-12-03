@@ -1,0 +1,24 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./out-tsc/app",
+    "types": [
+      "@types/node",
+      "@angular/localize"
+    ],
+    "noImplicitAny": true,
+    "strictNullChecks": true
+  },
+  "files": [
+    "src/main.ts",
+    "src/polyfills.ts"
+  ],
+  "include": [
+    "src/**/*.d.ts",
+    "src/assets"
+  ],
+  "exclude": [
+    "src/**/*.spec.ts"
+  ]
+}

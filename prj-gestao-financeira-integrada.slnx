@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/Solution Items/">
     <File Path="add-devcontainer-to-sln.ps1" />
+    <File Path="warn-frontend.md" />
   </Folder>
   <Folder Name="/src/">
     <File Path="Server/.editorconfig" />
@@ -187,7 +188,7 @@
   <Project Path="migrations/Oracle/Migrations.Oracle.csproj" />
 </Folder>
   <Project Path="AppHost/AppHost.csproj" />
-  <Project Path="frontend/frontend.esproj">
+  <Project Path="AppFrontend/AppFrontend.esproj">
     <Build />
     <Deploy />
   </Project>

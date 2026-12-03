@@ -1,7 +1,6 @@
 ﻿
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.Extensions.DependencyInjection;
 using Repository.Mapping.Abstractions;
 using WebApi.CommonDependenceInject;
 using Migrations.DataSeeders.CommonDependenceInject;
@@ -28,7 +27,10 @@ public static class ApplicationBuilderExtensions
 
         // Segurança
         app.UseHsts();
-        //app.UseHttpsRedirection();
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseHttpsRedirection();
+        }
 
         // Arquivos estáticos
         app.UseDefaultFiles();

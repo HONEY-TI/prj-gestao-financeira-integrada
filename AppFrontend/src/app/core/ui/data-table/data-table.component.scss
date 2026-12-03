@@ -1,0 +1,47 @@
+.data-table-toolbar,
+.data-table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 0;
+}
+
+.page-size-control,
+.search-control,
+.pagination-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.page-size-control select,
+.search-control input {
+  min-height: 2rem;
+  border: 1px solid #ced4da;
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.search-control input {
+  min-width: 14rem;
+}
+
+.data-table-info {
+  color: #495057;
+}
+
+@media (max-width: 576px) {
+  .data-table-toolbar,
+  .data-table-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-control,
+  .search-control input {
+    width: 100%;
+  }
+}
