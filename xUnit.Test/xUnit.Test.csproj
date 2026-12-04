@@ -48,4 +48,10 @@
 		<Using Include="Xunit" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<None Include="..\AppServer\certificate\webapi-cert.pfx"
+		      Link="certificate\webapi-cert.pfx"
+		      CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>
