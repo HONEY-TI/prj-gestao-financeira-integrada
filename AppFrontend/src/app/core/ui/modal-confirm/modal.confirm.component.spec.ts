@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NgbModalConfig, NgbModal, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModalConfig, NgbModal, NgbActiveModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { ModalConfirmComponent } from '..';
 
 describe('Unit Test ModalConfirmComponent', () => {
@@ -36,6 +36,16 @@ describe('Unit Test ModalConfirmComponent', () => {
     expect(modalService.open).toHaveBeenCalled();
     expect(modalService.open).toHaveBeenCalledWith(content);
 
+  });
+
+  it('should allow Escape to dismiss the modal', () => {
+    const componentInstance = { message: '' };
+    const modalRef = jasmine.createSpyObj<NgbModalRef>('NgbModalRef', [], { componentInstance });
+    const openSpy = spyOn(modalService, 'open').and.returnValue(modalRef);
+
+    component.open(ModalConfirmComponent, 'Mensagem');
+
+    expect(openSpy).toHaveBeenCalledWith(ModalConfirmComponent, { keyboard: true });
   });
 
   it('should close modal', () => {
