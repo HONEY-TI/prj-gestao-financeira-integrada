@@ -7,3 +7,4 @@ export * from './modal-form/modal.form.component';
 export * from './modal-confirm/modal.confirm.component';
 export * from './loading-component/loading.component';
 export * from './barra-ferramenta-component/barra-ferramenta.abstract';
+export * from './theme';
