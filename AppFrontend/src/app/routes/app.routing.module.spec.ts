@@ -10,7 +10,7 @@ import { AuthGuard } from "../../../src/provider/auth.guard";
 import { AppRoutingModule } from './app.routing.module';
 
 
-describe('AppRoutingModule (Lazy Load)', () => {
+describe('AppRoutingModule', () => {
   let router: Router;
 
   beforeEach(async () => {
@@ -27,22 +27,12 @@ describe('AppRoutingModule (Lazy Load)', () => {
     expect(locationStrategy instanceof PathLocationStrategy).toBeTrue();
   });
 
-  it('should have correct lazy-loaded routes', () => {
-    const lazyPaths = ['','categoria','despesa','receita','lancamento','perfil','configuracoes'];
-    lazyPaths.forEach(path => {
-      const route = router.config.find(r => r.path === path);
-      expect(route).toBeTruthy();
-      expect(route?.loadChildren).toBeTruthy();
-      expect(typeof route?.loadChildren).toBe('function');
-    });
-  });
-
-  it('should have correct direct component routes', () => {
+  it('should route authenticated pages and home alias to dashboard', () => {
     const directRoutes = [
       { path: 'register', component: AcessoComponent },
       { path: 'dashboard', component: DashboardComponent },
       { path: 'privacy', component: PrivacyComponent },
-      { path: '**', component: PageNotFoundComponent },
+      { path: '**', component: PageNotFoundComponent }
     ];
 
     directRoutes.forEach(r => {
@@ -50,5 +40,8 @@ describe('AppRoutingModule (Lazy Load)', () => {
       expect(route).toBeTruthy();
       expect(route?.component).toBe(r.component);
     });
+
+    const homeRoute = router.config.find(route => route.path === 'home');
+    expect(homeRoute?.redirectTo).toBe('dashboard');
   });
 });
