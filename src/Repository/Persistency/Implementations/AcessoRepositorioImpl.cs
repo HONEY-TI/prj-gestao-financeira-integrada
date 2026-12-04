@@ -56,11 +56,12 @@ public class AcessoRepositorioImpl : IAcessoRepositorioImpl
         await Context.SaveChangesAsync();
     }
 
-    public async Task<Acesso> FindByRefreshToken(string refreshToken)
+    public async Task<Acesso?> FindByRefreshToken(string refreshToken)
     {
-        var acesso = await Context.Acesso.SingleOrDefaultAsync(a => a.RefreshToken == refreshToken);
-        if (acesso is null) return null;
-        return acesso;
+        return await Context.Acesso
+            .Include(c => c.Usuario)
+            .ThenInclude(u => u!.PerfilUsuario)
+            .SingleOrDefaultAsync(a => a.RefreshToken == refreshToken);
     }
 
     public async Task RefreshTokenInfo(Acesso acesso)
