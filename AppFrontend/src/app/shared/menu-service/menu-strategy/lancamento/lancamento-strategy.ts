@@ -7,6 +7,6 @@ export class LancamentoStrategy extends MenuStrategy  {
     }
 
     setMenuName(): string {
-        return 'Lançamentos';
+        return 'lançamento';
     }
 }
