@@ -26,3 +26,64 @@
     box-sizing: 1rem;
     cursor: pointer;
 }
+
+
+
+.theme-toggle {
+    display: inline-grid;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface-strong);
+    color: var(--color-accent-strong);
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+}
+
+.theme-toggle:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 38%, transparent);
+    outline-offset: 3px;
+}
+
+
+.header-actions-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.header-actions-container button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0.25rem;
+  background: transparent;
+  border: none;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.header-actions-container .theme-toggle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  color: inherit;
+}
+
+.header-actions-container .theme-toggle:hover {
+  background-color: rgba(128, 128, 128, 0.15);
+}
+
+.header-actions-container .dropdown-toggle::after {
+  display: none; /* remove a setinha padrão do Bootstrap */
+}
