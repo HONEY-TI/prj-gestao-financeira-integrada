@@ -7,6 +7,6 @@ export class ConfiguracoesStrategy extends MenuStrategy  {
     }
 
     setMenuName(): string {
-        return 'Configurações';
+        return 'configuracoes';
     }
 }
