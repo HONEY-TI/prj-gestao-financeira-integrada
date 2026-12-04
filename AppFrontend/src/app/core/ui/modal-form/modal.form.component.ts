@@ -12,7 +12,7 @@ export class ModalFormComponent {
 	}
 
 	public open(content: any): void  {
-		this.modalService.open(content, { centered: true });
+		this.modalService.open(content, { centered: true, keyboard: true });
 	}
 
   public close(): void {
