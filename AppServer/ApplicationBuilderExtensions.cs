@@ -33,9 +33,12 @@ public static class ApplicationBuilderExtensions
             app.UseHttpsRedirection();
         }
 
-        // Arquivos estáticos
-        app.UseDefaultFiles();
-        app.UseStaticFiles();
+        // Arquivos estáticos da SPA somente no ambiente de produção.
+        if (app.Environment.IsProduction())
+        {
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
+        }
 
         // Certificados e localização
         app.UseCertificateForwarding();
@@ -80,8 +83,9 @@ public static class ApplicationBuilderExtensions
             });
         }
 
-        // SPA fallback
-        app.MapFallbackToFile("index.html");
+        // SPA fallback somente no ambiente de produção.
+        if (app.Environment.IsProduction())
+            app.MapFallbackToFile("index.html");
 
         return app;
     }
