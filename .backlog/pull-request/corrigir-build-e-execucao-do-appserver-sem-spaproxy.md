@@ -15,6 +15,18 @@ SpaProxy em produção.
 
 Feature relacionada: `feature-03-corrigir-build-e-execucao-do-appserver-sem-spaproxy`
 
+## Contexto
+
+O `dotnet run` falhava inicialmente porque não havia um projeto selecionado. Ao
+executar o `AppServer`, o build do Angular falhou com dependências incompletas e
+a inicialização carregou o `Microsoft.AspNetCore.SpaProxy`, embora o frontend já
+fosse compilado e servido pelo próprio AppServer.
+
+## Objetivo
+
+Restaurar as dependências do frontend, validar o build Angular e executar o
+AppServer sem a startup assembly do SpaProxy no perfil de produção.
+
 ## 📊 Estatísticas
 
 | Métrica | Valor |
@@ -27,6 +39,10 @@ Feature relacionada: `feature-03-corrigir-build-e-execucao-do-appserver-sem-spap
 | Linhas removidas | 230 |
 
 ## 🧩 Commits agrupados
+
+### 📦 Repositório/branch
+
+- **[HONEY-TI/prj-gestao-financeira-integrada](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/corrigir-build-e-execucao-do-appserver-sem-spaproxy`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/corrigir-build-e-execucao-do-appserver-sem-spaproxy)
 
 - `4bd6fb3` — raiz: configurações e solução
 - `1d866dd` — frontend: aplicação Angular
