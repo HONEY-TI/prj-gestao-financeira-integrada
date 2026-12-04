@@ -1,9 +1,11 @@
 ﻿import { Component, OnInit } from "@angular/core";
 import { Router, RouterModule } from "@angular/router";
 import { CommonModule } from '@angular/common';
+import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { AuthService } from "../../services/auth";
 import { ImagemPerfilService } from "../../services/imagem-perfil";
 import { MenuService } from "../../shared";
+import { ThemeService } from "../ui/theme/theme.service";
 
 
 @Component({
@@ -11,16 +13,18 @@ import { MenuService } from "../../shared";
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterModule]
+  imports: [CommonModule, RouterModule, NgbDropdownModule]
 })
 
 export class LayoutComponent implements OnInit {
   urlPerfilImage: string = '../../../../assets/perfil_static.png';
+  isOffcanvasOpen = false;
   constructor(
     private authService: AuthService,
     private router: Router,
     public menuService: MenuService,
-    private imagemPerfilService: ImagemPerfilService) { }
+    private imagemPerfilService: ImagemPerfilService,
+    private themeService: ThemeService) { }
 
   public initialize = (): void => {
     this.imagemPerfilService.getImagemPerfilUsuario()
@@ -41,6 +45,23 @@ export class LayoutComponent implements OnInit {
   
   public selectMenu(menu: number) {
     this.menuService.setMenuSelecionado(menu);
+    this.closeOffcanvas();
+  }
+
+  public toggleOffcanvas(): void {
+    this.isOffcanvasOpen = !this.isOffcanvasOpen;
+  }
+
+  public closeOffcanvas(): void {
+    this.isOffcanvasOpen = false;
+  }
+
+  public isDarkMode(): boolean {
+    return this.themeService.isDarkMode();
+  }
+
+  public toggleTheme(): void {
+    this.themeService.toggle();
   }
 
   public onLogoutClick() {
