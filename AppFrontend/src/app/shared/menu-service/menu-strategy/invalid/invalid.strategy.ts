@@ -1,4 +1,3 @@
-import { Router } from '@angular/router';
 import { MenuStrategy } from '..';
 
 export class InvalidStrategy extends MenuStrategy  {
@@ -8,6 +7,6 @@ export class InvalidStrategy extends MenuStrategy  {
     }
 
     setMenuName(): string {
-        return 'Dashboard';
+        return '**';
     }
 }
