@@ -92,7 +92,7 @@ describe('Unit Test DespesaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Despesa/GetByTipoCategoria/1`;
+      const expectedUrl = `${environment.BACKEND_URL}/Categoria/GetByTipoCategoria/1`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
