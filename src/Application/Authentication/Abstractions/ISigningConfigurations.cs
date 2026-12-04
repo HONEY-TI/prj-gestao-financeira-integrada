@@ -5,7 +5,7 @@ namespace Application.Authentication.Abstractions;
 public interface ISigningConfigurations
 {
     public SecurityKey? Key { get; }
-    public TokenConfiguration? TokenConfiguration { get; }
+    public TokenConfiguration TokenConfiguration { get; }
     string CreateAccessToken(ClaimsIdentity identity);
     string GenerateRefreshToken();
     bool ValidateRefreshToken(string refreshToken);
