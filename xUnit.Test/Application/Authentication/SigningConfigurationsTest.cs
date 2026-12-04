@@ -19,7 +19,7 @@ public sealed class SigningConfigurationsTest
             Audience = "testAudience",
             Seconds = 30,
             CertificatePath = "certificate/webapi-cert.pfx",
-            PrivateKeyPath = "12345T!"
+            PrivateKeyPath = Usings.CertificatePassword
         });
     }
 
