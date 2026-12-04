@@ -7,6 +7,6 @@ export class DespesaStrategy extends MenuStrategy  {
     }
 
     public setMenuName(): string {
-        return 'Despesas';
+        return 'despesa';
     }
 }
