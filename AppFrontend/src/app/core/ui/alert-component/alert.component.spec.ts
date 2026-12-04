@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { NgbModal, NgbModalConfig } from "@ng-bootstrap/ng-bootstrap";
+import { NgbModal, NgbModalConfig, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 import { AlertModule } from "./alert.component.module";
 import { AlertComponent, AlertType } from "..";
 
@@ -65,6 +65,16 @@ describe('Test AlertComponent', () => {
     // Assert
     expect(openSpy).toHaveBeenCalledWith(AlertComponent, expectedMessage, AlertType.Warning);
     expect(modalRefMock.componentInstance.message).toBe(expectedMessage);
+  });
+
+  it('should allow Escape to dismiss the modal', () => {
+    const componentInstance = { alertTypeClass: '', message: '' };
+    const modalRef = jasmine.createSpyObj<NgbModalRef>('NgbModalRef', [], { componentInstance });
+    const openSpy = spyOn(modalService, 'open').and.returnValue(modalRef);
+
+    component.open(AlertComponent, 'Mensagem', AlertType.Success);
+
+    expect(openSpy).toHaveBeenCalledWith(AlertComponent, { keyboard: true });
   });
 
   it('should open and close', () => {
