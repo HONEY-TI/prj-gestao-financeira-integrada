@@ -4,14 +4,14 @@
     "production": {
       "commandName": "Project",
       "launchBrowser": true,
-      "launchUrl": "",
+      "launchUrl": "/",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Production",
-        "EXTERNAL_HTTPS_PORT": "7310",
-        "EXTERNAL_HTTP_PORT": "5489"
+        "EXTERNAL_HTTPS_PORT": "443",
+        "EXTERNAL_HTTP_PORT": "80"
       },
       "dotnetRunMessages": true,
-      "applicationUrl": "https://localhost:7309;http://localhost:5488"
+      "applicationUrl": "https://localhost:443;http://localhost:80"
     },
     "development": {
       "commandName": "Project",
