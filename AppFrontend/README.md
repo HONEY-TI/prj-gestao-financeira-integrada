@@ -2,15 +2,22 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
 
-## Development server
+## Production integrada ao AppServer
 
-To start a local development server, run:
+Inicie o perfil `AppServer Debug` (porta 5489) ou `AppServer Release` (porta 5490) no Visual Studio. O build do AppServer compila o Angular e copia os arquivos para `AppServer/wwwroot`; a API serve a aplicação e os endpoints `/api` na mesma origem. Não é necessário iniciar o SpaProxy nem um servidor Angular separado.
+
+Esses perfis locais usam cache em memória e o certificado .NET de localhost para assinatura JWT. Se o certificado não estiver instalado, execute `dotnet dev-certs https --trust`. Implantações Production reais continuam exigindo o certificado PEM configurado.
+
+## Desenvolvimento do frontend
+
+Para executar o Angular separadamente com proxy para o AppServer, inicie o perfil correspondente no Visual Studio e execute na pasta `AppFrontend`:
 
 ```bash
-ng serve
+npm run start:appserver-debug
+npm run start:appserver-release
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Acesse `http://localhost:4201/`. O proxy envia as chamadas `/api` para a porta 5489 (Debug) ou 5490 (Release).
 
 ## Code scaffolding
 
