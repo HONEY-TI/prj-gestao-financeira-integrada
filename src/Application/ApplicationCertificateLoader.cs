@@ -9,6 +9,9 @@ public static class CertificateLoader
 {
     public static X509Certificate2? Load(IOptions<TokenOptions> options)
     {
+        if (options.Value.UseDevelopmentCertificate)
+            return LoadDevelopmentCertificate();
+
         var environment = Environment.GetEnvironmentVariable(
             "ASPNETCORE_ENVIRONMENT");
 
@@ -21,7 +24,7 @@ public static class CertificateLoader
         return null;
     }
 
-    private static X509Certificate2? LoadDevelopmentCertificate()
+    private static X509Certificate2 LoadDevelopmentCertificate()
     {
         using var store = new X509Store(
             StoreName.My,
@@ -35,7 +38,10 @@ public static class CertificateLoader
                 "localhost",
                 validOnly: false)
             .OfType<X509Certificate2>()
-            .FirstOrDefault(c => c.HasPrivateKey);
+            .FirstOrDefault(c => c.HasPrivateKey)
+            ?? throw new InvalidOperationException(
+                "Nenhum certificado localhost com chave privada foi encontrado. " +
+                "Execute 'dotnet dev-certs https --trust' e tente novamente.");
     }
 
     private static X509Certificate2 LoadProductionCertificate(

@@ -8,4 +8,5 @@ public class TokenOptions
     public int DaysToExpiry { get; set; }
     public string? CertificatePath { get; set; }
     public string? PrivateKeyPath { get; set; }
+    public bool UseDevelopmentCertificate { get; set; }
 }

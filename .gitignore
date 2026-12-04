@@ -55,6 +55,7 @@ libpeerconnection.log
 # =========================================================
 **/node_modules/
 **/dist/
+**/dist-server/
 **/dist-ssr/
 **/tmp/
 **/out-tsc/
@@ -225,6 +226,9 @@ docker-compose.local.yml
 # =========================================================
 **/.ai/
 **/.codex/
+**/.github/copilot
+**/.github/skills
+**/.github/copilot-instructions.md
 **/.gemini/
 **/AGENTS.md
 **/GEMINI.md

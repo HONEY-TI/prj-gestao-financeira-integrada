@@ -11,7 +11,7 @@ services:
       - api
     restart: unless-stopped
     volumes:
-      - dotnet-node-modules:/workspace/frontend/node_modules:rw 
+      - dotnet-node-modules:/workspace/AppFrontend/node_modules:rw 
     networks:
       - dotnet-network
     deploy:

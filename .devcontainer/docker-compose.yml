@@ -20,8 +20,7 @@ services:
       UV_THREADPOOL_SIZE: "6"    
     volumes:
       - ../:/workspace:cached
-      - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached
-      - dotnet-node-modules:/workspace/frontend/node_modules:cached 
+      - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached      
       - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached 
       - vsc-nuget-packages:/home/ubuntu/.nuget/packages:cached
       - vsc-aspire-home:/home/ubuntu/.aspire:cached
@@ -31,7 +30,7 @@ services:
       - vsc-appserver-obj:/workspace/AppServer/obj:cached
       - vsc-app-frontend-bin:/workspace/AppFrontend/bin:cached
       - vsc-app-frontend-obj:/workspace/AppFrontend/obj:cached
-      - vsc-app-frontend-node-modules:/workspace/AppFrontend/node_modules:cached
+      - dotnet-node-modules:/workspace/AppFrontend/node_modules:cached 
       - vsc-app-frontend-angular:/workspace/AppFrontend/.angular:cached
       - vsc-dataseeders-bin:/workspace/migrations/DataSeeders/bin:cached
       - vsc-dataseeders-obj:/workspace/migrations/DataSeeders/obj:cached

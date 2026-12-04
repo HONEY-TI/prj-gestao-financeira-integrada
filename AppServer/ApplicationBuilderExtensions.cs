@@ -1,9 +1,10 @@
 ﻿
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Caching.Distributed;
+using Migrations.DataSeeders.CommonDependenceInject;
 using Repository.Mapping.Abstractions;
 using WebApi.CommonDependenceInject;
-using Migrations.DataSeeders.CommonDependenceInject;
 
 namespace Microsoft.Extensions.Hosting;
 
