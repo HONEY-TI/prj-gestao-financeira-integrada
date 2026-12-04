@@ -78,4 +78,53 @@ describe('SaldoService Unit Test', () => {
       httpMock.verify();
     }
   ));
+
+  it('should fetch the annual balance again instead of reusing stale data', inject(
+    [SaldoService, HttpTestingController],
+    (service: SaldoService, httpMock: HttpTestingController) => {
+      const date = `${new Date().getFullYear()}-01-01`;
+      const requestUrl = `${environment.BACKEND_URL}/Saldo/ByAno/${date}`;
+      let firstResponse: unknown;
+      let secondResponse: unknown;
+
+      service.getSaldoAnual(new Date(new Date().getFullYear(), 0, 1)).subscribe((response) => {
+        firstResponse = response;
+      });
+      httpMock.expectOne(requestUrl).flush({ saldo: 100 });
+
+      service.getSaldoAnual(new Date(new Date().getFullYear(), 0, 1)).subscribe((response) => {
+        secondResponse = response;
+      });
+      httpMock.expectOne(requestUrl).flush({ saldo: 200 });
+
+      expect(firstResponse).toEqual({ saldo: 100 });
+      expect(secondResponse).toEqual({ saldo: 200 });
+      httpMock.verify();
+    }
+  ));
+
+  it('should fetch the monthly balance again instead of reusing stale data', inject(
+    [SaldoService, HttpTestingController],
+    (service: SaldoService, httpMock: HttpTestingController) => {
+      const now = new Date();
+      const date = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+      const requestUrl = `${environment.BACKEND_URL}/Saldo/ByMesAno/${date}`;
+      let firstResponse: unknown;
+      let secondResponse: unknown;
+
+      service.getSaldoByMesANo(now).subscribe((response) => {
+        firstResponse = response;
+      });
+      httpMock.expectOne(requestUrl).flush({ saldo: 10 });
+
+      service.getSaldoByMesANo(now).subscribe((response) => {
+        secondResponse = response;
+      });
+      httpMock.expectOne(requestUrl).flush({ saldo: 20 });
+
+      expect(firstResponse).toEqual({ saldo: 10 });
+      expect(secondResponse).toEqual({ saldo: 20 });
+      httpMock.verify();
+    }
+  ));
 });
