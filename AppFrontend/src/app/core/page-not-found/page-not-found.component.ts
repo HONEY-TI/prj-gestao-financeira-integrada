@@ -5,7 +5,7 @@ import { FooterComponent } from '../footer/footer.component';
   selector: 'app-page-not-found',
   templateUrl: './page-not-found.component.html',
   styleUrls: ['./page-not-found.component.scss'],
-  imports: [ FooterComponent],
+  imports: [FooterComponent],
   standalone: true
 })
 export class PageNotFoundComponent {}
