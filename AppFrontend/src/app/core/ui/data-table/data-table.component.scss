@@ -1,11 +1,60 @@
 .data-table-toolbar,
 .data-table-footer {
+  color: var(--color-ink);
+}
+
+#dataTableComponent {
+  --bs-table-color: var(--color-ink);
+  --bs-table-bg: var(--table-row-base);
+  --bs-table-striped-bg: var(--table-row-alt);
+  --bs-table-striped-color: var(--color-ink);
+  --bs-table-hover-bg: var(--table-row-hover);
+  --bs-table-hover-color: var(--color-ink);
+  --bs-table-border-color: var(--table-border);
+  color: var(--color-ink);
+  background-color: var(--table-row-base);
+  border-color: var(--table-border);
+}
+
+#dataTableComponent th,
+#dataTableComponent td {
+  border: 1px solid var(--table-border);
+}
+
+#dataTableComponent thead th {
+  background-color: var(--table-header-surface);
+  font-weight: 600;
+}
+
+#dataTableComponent tbody tr > * {
+  background-color: var(--table-row-base);
+  color: var(--color-ink);
+}
+
+#dataTableComponent tbody tr:nth-child(even) > * {
+  background-color: var(--table-row-alt);
+}
+
+#dataTableComponent tbody tr:hover > * {
+  background-color: var(--table-row-hover);
+  color: var(--color-ink);
+}
+
+.data-table-toolbar,
+.data-table-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
   padding: 0.75rem 0;
+}
+
+.data-table-toolbar {
+  padding: 0.75rem;
+  border: 1px solid var(--table-border);
+  border-radius: 0.5rem;
+  background-color: var(--toolbar-surface);
 }
 
 .page-size-control,
@@ -20,9 +69,11 @@
 .page-size-control select,
 .search-control input {
   min-height: 2rem;
-  border: 1px solid #ced4da;
+  border: 1px solid var(--color-border);
   border-radius: 0.25rem;
   padding: 0.25rem 0.5rem;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
 }
 
 .search-control input {
@@ -30,7 +81,17 @@
 }
 
 .data-table-info {
-  color: #495057;
+  color: var(--color-muted);
+}
+
+.pagination-controls .btn-outline-secondary {
+  --bs-btn-color: var(--color-muted);
+  --bs-btn-border-color: var(--color-border);
+  --bs-btn-hover-color: var(--color-ink);
+  --bs-btn-hover-bg: var(--color-surface-strong);
+  --bs-btn-hover-border-color: var(--color-border);
+  --bs-btn-disabled-color: var(--color-muted);
+  --bs-btn-disabled-border-color: var(--color-border);
 }
 
 @media (max-width: 576px) {
