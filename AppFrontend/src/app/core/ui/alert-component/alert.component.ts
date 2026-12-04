@@ -18,7 +18,7 @@ export class AlertComponent {
 	}
 
 	open(content: any, _message: string, typeAlert: AlertType ) {
-		const modalRef = this.modalService.open(content);
+		const modalRef = this.modalService.open(content, { keyboard: true });
     modalRef.componentInstance.alertTypeClass = AlertTypeClass[typeAlert];
     modalRef.componentInstance.message = _message;
     return modalRef;
