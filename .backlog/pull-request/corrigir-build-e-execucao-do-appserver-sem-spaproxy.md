@@ -21,9 +21,9 @@ Feature relacionada: `feature-03-corrigir-build-e-execucao-do-appserver-sem-spap
 | --- | ---: |
 | Branch de origem | `feature/corrigir-build-e-execucao-do-appserver-sem-spaproxy` |
 | Branch de destino | `develop` |
-| Commits publicados | 76 |
+| Commits publicados | 78 |
 | Arquivos alterados | 650 |
-| Linhas adicionadas | 4472 |
+| Linhas adicionadas | 4474 |
 | Linhas removidas | 230 |
 
 ## 🧩 Commits agrupados
