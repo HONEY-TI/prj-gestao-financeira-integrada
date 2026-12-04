@@ -1,17 +1,19 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { from, throwError } from 'rxjs';
+import { from, of, throwError } from 'rxjs';
 import dayjs from 'dayjs';
 import { ISaldo } from '../../../../model';
 import { SaldoComponent } from '../..';
-import { SaldoService } from '../../../../services';
+import { FilterAnoService, SaldoService } from '../../../../services';
 
 describe('Unit Test SaldoComponent', () => {
   let component: SaldoComponent;
   let fixture: ComponentFixture<SaldoComponent>;
   let saldoService: SaldoService;
+  let filterAnoService: FilterAnoService;
 
   beforeEach(() => {
+    localStorage.removeItem('selectedYear');
     TestBed.configureTestingModule({
       imports: [SaldoComponent, HttpClientTestingModule],
       providers: [SaldoService]
@@ -19,6 +21,7 @@ describe('Unit Test SaldoComponent', () => {
     fixture = TestBed.createComponent(SaldoComponent);
     component = fixture.componentInstance;
     saldoService = TestBed.inject(SaldoService);
+    filterAnoService = TestBed.inject(FilterAnoService);
     fixture.detectChanges();
   });
 
@@ -110,4 +113,16 @@ describe('Unit Test SaldoComponent', () => {
     expect(spyOnHandleSaldoMesano).toHaveBeenCalledWith(dayjs(dayjs().format(`YYYY-${mes}-01`)).toDate());
     expect(component.filterMesService.selectMonth).toEqual(Number(mes));
   });
+
+  it('should reload annual and monthly balances when the selected year changes', fakeAsync(() => {
+    const annualSpy = spyOn(saldoService, 'getSaldoAnual').and.returnValue(of({ saldo: 10 }));
+    const monthlySpy = spyOn(saldoService, 'getSaldoByMesANo').and.returnValue(of({ saldo: 4 }));
+    const selectedMonth = component.filterMesService.selectMonth;
+
+    filterAnoService.dataAno = '2022';
+    flush();
+
+    expect(annualSpy).toHaveBeenCalledWith(new Date(2022, 0, 1));
+    expect(monthlySpy).toHaveBeenCalledWith(new Date(2022, selectedMonth - 1, 1));
+  }));
 });
