@@ -6,9 +6,7 @@ export class MenuStrategy implements OnInit {
   
   protected router = inject(Router);
 
-  constructor(public url: string)  { 
-    this.navigate();
-  }
+  constructor(public url: string) {}
 
   ngOnInit() {
     this.navigate();
@@ -17,4 +15,5 @@ export class MenuStrategy implements OnInit {
   public navigate() {
     this.router.navigate([this.url]);
   }
+
 }
