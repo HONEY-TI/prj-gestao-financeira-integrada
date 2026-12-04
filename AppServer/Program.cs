@@ -66,12 +66,6 @@ builder.AddHealthCheckConfigurations();
 var app = builder.Build();
 
 // ============================================================
-// MIDDLEWARES
-// ============================================================
-app.UseGlobalExceptionHandler();
-app.UseApplicationConfiguration();
-
-// ============================================================
 // ENDPOINTS
 // ============================================================
 app.MapApplicationEndpoints();
@@ -85,5 +79,11 @@ if (app.Environment.IsDevelopment()
         return await cache.GetStringAsync("teste:ok");
     }).AllowAnonymous();
 }
+
+// ============================================================
+// MIDDLEWARES
+// ============================================================
+app.UseGlobalExceptionHandler();
+app.UseApplicationConfiguration();
 
 app.Run();
