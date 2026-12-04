@@ -14,6 +14,32 @@
   font-weight: 300;
 }
 
+.saldo-month-toggle {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.saldo-month-menu {
+  max-height: 16rem;
+  overflow-y: auto;
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.saldo-month-menu .dropdown-item {
+  cursor: pointer;
+  color: var(--color-ink);
+}
+
+.saldo-month-menu .dropdown-item:hover,
+.saldo-month-menu .dropdown-item:focus {
+  background-color: var(--color-surface-strong);
+  color: var(--color-ink);
+}
 
 @media screen and (max-width: 653px) {
   h2 {
