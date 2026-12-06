@@ -85,7 +85,7 @@ export class CategoriasComponent implements BarraFerramentaBase, OnInit, AfterVi
   }
 
   onClickNovo = () => {
-    const modalRef = this.modalForm.modalService.open(CategoriasFormComponent, { centered: true });
+    const modalRef = this.modalForm.modalService.open(CategoriasFormComponent, { centered: true, keyboard: true });
     modalRef.shown.subscribe(() => {
       modalRef.componentInstance.setAction(Action.Create);
       modalRef.componentInstance.setRefresh(this.updateDatatable);
@@ -106,7 +106,7 @@ export class CategoriasComponent implements BarraFerramentaBase, OnInit, AfterVi
   }
 
   editCategoria = (categoria: ICategoria) => {
-    const modalRef = this.modalForm.modalService.open(CategoriasFormComponent, { centered: true });
+    const modalRef = this.modalForm.modalService.open(CategoriasFormComponent, { centered: true, keyboard: true });
     modalRef.shown.subscribe(() => {
       modalRef.componentInstance.setAction(Action.Edit);
       modalRef.componentInstance.setRefresh(this.updateDatatable);
