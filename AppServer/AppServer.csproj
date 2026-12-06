@@ -9,6 +9,10 @@
     <FrontendDistRoot>$(SpaRoot)\dist\browser</FrontendDistRoot>
     <!-- Gerar DLL sem executável auxiliar -->
     <UseAppHost>false</UseAppHost>
+    <PublishDir>$(MSBuildProjectDirectory)/bin/publish/</PublishDir>
+    <CertificateScript>
+      $(MSBuildProjectDirectory)/certificate/gencert.sh
+    </CertificateScript>
   </PropertyGroup>
 
   <ItemGroup>
@@ -40,27 +44,65 @@
     <ProjectReference Include="..\src\Application\Application.csproj" />
   </ItemGroup>
 
-
   <ItemGroup>
     <Content Include="certificate\webapi-cert.pem">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <CopyToPublishDirectory>never</CopyToPublishDirectory>
     </Content>
     <Content Include="certificate\webapi-cert.key">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <CopyToPublishDirectory>never</CopyToPublishDirectory>
     </Content>
   </ItemGroup>
 
-  <Target Name="BuildFrontend" BeforeTargets="Build" Condition="'$(DesignTimeBuild)' != 'true'">
-    <Exec WorkingDirectory="$(SpaRoot)\" Command="npm ci" Condition="!Exists('$(SpaRoot)\node_modules\@angular\build')" />
-    <Exec WorkingDirectory="$(SpaRoot)\" Command="npm run build" />
+  <Target Name="GenerateCertificate"
+        BeforeTargets="Build;Publish"
+        Condition="'$(DesignTimeBuild)' != 'true' AND '$(IsDockerBuild)' != 'true'">
+
+    <Exec
+        Condition="$([MSBuild]::IsOSPlatform('Linux'))"
+        WorkingDirectory="$(MSBuildProjectDirectory)/certificate"
+        Command="bash gencert.sh" />
+
+    <Exec
+        Condition="$([MSBuild]::IsOSPlatform('Windows'))"
+        WorkingDirectory="$(MSBuildProjectDirectory)\certificate"
+        Command="&quot;C:\Program Files\Git\bin\bash.exe&quot; gencert.sh" />
+
+  </Target>
+  <PropertyGroup>
+    <IsDockerBuild Condition="'$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">true</IsDockerBuild>
+    <IsDockerBuild Condition="'$(IsDockerBuild)' == ''">false</IsDockerBuild>
+  </PropertyGroup>
+  <Target Name="BuildFrontend"
+          BeforeTargets="Build"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <!-- Docker: instala dependências sempre -->
+    <Exec
+        WorkingDirectory="$(SpaRoot)\"
+        Command="npm ci"
+        Condition="'$(IsDockerBuild)' == 'true'" />
+    <!-- Local: instala somente se node_modules não existir -->
+    <Exec
+        WorkingDirectory="$(SpaRoot)\"
+        Command="npm ci"
+        Condition="'$(IsDockerBuild)' != 'true' AND !Exists('$(SpaRoot)/node_modules')" />
+    <!-- Build Angular -->
+    <Exec
+        WorkingDirectory="$(SpaRoot)\"
+        Command="npm run build" />
+
     <ItemGroup>
-      <FrontendFiles Include="$(FrontendDistRoot)\**\*" />
+      <FrontendFiles Include="$(FrontendDistRoot)/**/*" />
     </ItemGroup>
-    <Copy SourceFiles="@(FrontendFiles)" DestinationFiles="@(FrontendFiles->'$(MSBuildProjectDirectory)\wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+
+    <Copy
+        SourceFiles="@(FrontendFiles)"
+        DestinationFiles="@(FrontendFiles->'$(MSBuildProjectDirectory)/wwwroot/%(RecursiveDir)%(Filename)%(Extension)')"
+        SkipUnchangedFiles="true" />
+
   </Target>
 
   <Target Name="PublishFrontend" AfterTargets="ComputeFilesToPublish">
