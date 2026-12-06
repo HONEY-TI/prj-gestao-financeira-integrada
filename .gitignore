@@ -107,6 +107,7 @@ publish/
 PublishScripts/
 artifacts/
 **/wwwroot/*
+!**/wwwroot/.gitkeep
 .vs/
 .vscode/*
 
