@@ -41,7 +41,8 @@ export class AuthGoogleService extends AuthServiceBase {
           if (response.credential) {
             this.handleCredentialResponse(response).subscribe({
               next: (auth) => {
-                this.login(auth);
+                this.accessTokenSubject.next(auth.accessToken);
+                this.isAuthenticated$.next(true);
               },
               error: (err) => console.error('Erro ao processar credencial:', err)
             });
