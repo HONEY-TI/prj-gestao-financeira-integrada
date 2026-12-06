@@ -1,19 +1,57 @@
-FROM alexfariakof/dotnet-sdk-10-with-node:latest
-USER root
-WORKDIR /src
+FROM alexfariakof/node-base:latest AS node
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /app
 
-COPY . .
-RUN dotnet build 
-RUN dotnet publish AppServer/AppServer.csproj \
+# =============================================================================
+# Node.js, npm, npx, Angular CLI e NestJS CLI
+# =============================================================================
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+
+RUN ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
+    && if [ -f /usr/local/lib/node_modules/@angular/cli/bin/ng.js ]; then \
+        ln -sf /usr/local/lib/node_modules/@angular/cli/bin/ng.js /usr/local/bin/ng; \
+    fi 
+
+COPY AppFrontend/ AppFrontend/
+COPY AppServer/ AppServer/
+COPY src/ src/
+COPY migrations/ migrations/
+
+WORKDIR /app/AppServer
+
+RUN dotnet build
+RUN dotnet publish AppServer.csproj \
     --configuration Release \
-    --no-restore \
-    --output /app/publish
-
+    --no-restore
+    
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-ENV ASPNETCORE_HTTP_PORTS=80
-ENV ASPNETCORE_HTTPS_PORTS=443
-EXPOSE 80
-EXPOSE 443
-COPY --from=build /app/publish .
-ENTRYPOINT ["dotnet", "AppServer.dll"]
+COPY --from=build /app/AppServer/bin/publish/ .
+
+# =============================================================================
+# 🔄 AUTO SWITCH — ROOT ➜ ubuntu
+# =============================================================================
+#  📌 false = DESATIVADO | true = ATIVADO
+#=============================================================================
+ARG ENABLE_SWITCH_USER=false
+ENV ENABLE_SWITCH_USER=${ENABLE_SWITCH_USER}
+
+RUN if [ "${ENABLE_SWITCH_USER}" = "true" ]; then \
+        echo "🔄 Configurando auto switch: root ➜ ubuntu"; \
+        printf '%s\n' \
+            'if [ "${AUTO_SWITCHED}" != "1" ]; then' \
+            '    export AUTO_SWITCHED=1' \
+            '    exec su --whitelist-environment=VSCODE_IPC_HOOK_CLI,REMOTE_CONTAINERS_IPC,BROWSER,GIT_ASKPASS,VSCODE_GIT_ASKPASS_NODE,VSCODE_GIT_ASKPASS_MAIN,VSCODE_GIT_IPC_HANDLE -l ubuntu' \
+            'fi' \
+            > /root/.switch_user; \
+        echo "source /root/.switch_user" >> /root/.bashrc; \
+        echo "source /root/.switch_user" >> /root/.bash_profile; \
+        echo ". /root/.switch_user" >> /root/.profile; \
+    else \
+        echo "⏭️  Auto switch root ➜ ubuntu: DESATIVADO"; \
+    fi    
+
+CMD ["/bin/bash"]
+#ENTRYPOINT ["dotnet", "AppServer.dll"]
