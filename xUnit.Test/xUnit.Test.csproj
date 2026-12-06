@@ -1,57 +1,57 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-		<IsPackable>false</IsPackable>
-		<IsTestProject>true</IsTestProject>
-	</PropertyGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Aspire.Hosting.Testing" Version="13.6.5" />
-		<PackageReference Include="Bogus" Version="35.6.5" />
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" Version="13.6.5" />
+    <PackageReference Include="Bogus" Version="35.6.5" />
 
-		<PackageReference Include="coverlet.collector" Version="10.1.0">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
+    <PackageReference Include="coverlet.collector" Version="10.1.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
 
-		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0" />
 
-		<PackageReference Include="Moq.EntityFrameworkCore" Version="10.0.0.2" />
+    <PackageReference Include="Moq.EntityFrameworkCore" Version="10.0.0.2" />
 
-		<PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit" Version="2.9.3" />
 
-		<PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-		</PackageReference>
-	</ItemGroup>
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\AppServer\AppServer.csproj" />
-		<ProjectReference Include="..\src\Application\Application.csproj" />
-		<ProjectReference Include="..\src\CrossCutting\CrossCutting.csproj" />
-		<ProjectReference Include="..\src\Domain\Domain.csproj" />
-		<ProjectReference Include="..\src\GlobalException\GlobalException.csproj" />
-		<ProjectReference Include="..\src\Infrastructure\Infrastructure.csproj" />
-		<ProjectReference Include="..\src\Repository.Mapping\Repository.Mapping.csproj" />
-		<ProjectReference Include="..\src\Repository\Repository.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AppServer\AppServer.csproj" />
+    <ProjectReference Include="..\src\Application\Application.csproj" />
+    <ProjectReference Include="..\src\CrossCutting\CrossCutting.csproj" />
+    <ProjectReference Include="..\src\Domain\Domain.csproj" />
+    <ProjectReference Include="..\src\GlobalException\GlobalException.csproj" />
+    <ProjectReference Include="..\src\Infrastructure\Infrastructure.csproj" />
+    <ProjectReference Include="..\src\Repository.Mapping\Repository.Mapping.csproj" />
+    <ProjectReference Include="..\src\Repository\Repository.csproj" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<Using Include="System.Net" />
-		<Using Include="Microsoft.Extensions.DependencyInjection" />
-		<Using Include="Aspire.Hosting.ApplicationModel" />
-		<Using Include="Aspire.Hosting.Testing" />
-		<Using Include="Xunit" />
-	</ItemGroup>
+  <ItemGroup>
+    <Using Include="System.Net" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Aspire.Hosting.ApplicationModel" />
+    <Using Include="Aspire.Hosting.Testing" />
+    <Using Include="Xunit" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<None Include="..\AppServer\certificate\webapi-cert.pfx"
+  <ItemGroup>
+    <None Include="..\AppServer\certificate\webapi-cert.pfx"
 		      Link="certificate\webapi-cert.pfx"
 		      CopyToOutputDirectory="PreserveNewest" />
-	</ItemGroup>
+  </ItemGroup>
 
 </Project>
