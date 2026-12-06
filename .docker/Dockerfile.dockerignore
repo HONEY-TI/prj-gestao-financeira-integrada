@@ -1,0 +1,54 @@
+
+# Dependências e builds
+**/node_modules/
+**/bin/
+**/obj/
+**/dist/
+**/build/
+**/coverage/
+**/.angular/
+**/TestResults/
+**/packages/
+**/*.ps1
+**/*.sh
+**/.gitKepp
+
+# Controle de versão
+**/.git/
+.git/
+.gitignore
+
+# IDEs
+**/.vs/
+**/.idea/
+**/.vscode/
+
+# Arquivos temporários
+**/*.user
+**/*.suo
+**/*.log
+**/*.bak
+**/.DS_Store
+**/Thumbs.db
+**/core
+**/core.*
+!AppFrontend/src/app/core/
+!AppFrontend/src/app/core/**
+
+# Configurações locais
+**/.env
+**/.env.*
+!**/.env.example
+
+# Testes
+xUnit.Test/
+
+# Documentação
+docs/
+README.md
+**/README.md
+AGENTS.md
+
+# Arquivos auxiliares
+add-folder-to-sln.ps1
+aspire.config.json
