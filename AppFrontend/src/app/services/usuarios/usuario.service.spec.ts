@@ -37,7 +37,7 @@ describe('Unit Test UsuarioService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Usuario`;
+      const expectedUrl = `${environment.backend_url}/Usuario`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
@@ -62,7 +62,7 @@ describe('Unit Test UsuarioService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Usuario`;
+      const expectedUrl = `${environment.backend_url}/Usuario`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
 
@@ -88,7 +88,7 @@ describe('Unit Test UsuarioService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Usuario`;
+      const expectedUrl = `${environment.backend_url}/Usuario`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('PUT');
 
@@ -116,7 +116,7 @@ describe('Unit Test UsuarioService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Usuario`;
+      const expectedUrl = `${environment.backend_url}/Usuario`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('DELETE');
 
