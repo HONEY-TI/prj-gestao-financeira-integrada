@@ -84,7 +84,7 @@ export class ReceitasComponent implements BarraFerramentaBase, OnInit, AfterView
   }
 
   onClickNovo = () => {
-    const modalRef = this.modalForm.modalService.open(ReceitasFormComponent, { centered: true });
+    const modalRef = this.modalForm.modalService.open(ReceitasFormComponent, { centered: true, keyboard: true });
     modalRef.shown.subscribe(() => {
       modalRef.componentInstance.action = Action.Create;
       modalRef.componentInstance.setRefresh(this.updateDatatable);
@@ -92,7 +92,7 @@ export class ReceitasComponent implements BarraFerramentaBase, OnInit, AfterView
   }
 
   onClickEdit = (idReceita: number) => {
-    const modalRef = this.modalForm.modalService.open(ReceitasFormComponent, { centered: true });
+    const modalRef = this.modalForm.modalService.open(ReceitasFormComponent, { centered: true, keyboard: true });
     modalRef.shown.subscribe(() => {
       modalRef.componentInstance.action = Action.Edit;
       modalRef.componentInstance.setRefresh(this.updateDatatable);
