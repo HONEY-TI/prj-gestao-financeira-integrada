@@ -7,8 +7,8 @@ services:
       context: ..
       dockerfile: .docker/Dockerfile
     ports:
-      - 7309:7309
-      - 5488:5488
+      - 7309
+      - 5488
     expose:
       - "7309"
       - "5488"
@@ -16,7 +16,7 @@ services:
       - pem
       - key 
     restart: unless-stopped
-    entrypoint: ["dotnet", "AppServer.dll"]
+    #entrypoint: ["dotnet", "AppServer.dll"]
     volumes:
       - ./config/appsettings.json:/app/appsettings.json:ro      
     tmpfs:
