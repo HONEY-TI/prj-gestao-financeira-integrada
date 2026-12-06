@@ -58,45 +58,34 @@ export class ChangeAvatarComponent implements OnInit {
   }
 
   handleImagePerfil = (): void => {
-    if (this.file !== null) {
-      if (this.urlPerfilImage === undefined || this.urlPerfilImage === null || this.urlPerfilImage === '../../../../assets/perfil_static.png') {
-        this.imagemPerfilService.updateImagemPerfilUsuario(this.file)
-          .subscribe({
-            next: (response) => {
-              if (response) {
-                this.file = null;
-                this.fileLoaded = false;
-                const blob = new Blob([response], { type: 'image/png' });
-                this.urlPerfilImage = URL.createObjectURL(blob);
-                this.modalAlert.open(AlertComponent, 'Imagem adicionada com sucesso!', AlertType.Success);
-              }
-            },
-            error: (errorMessage: string) => {
-              this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
-            }
-          });
-      }
-      else {
-        this.imagemPerfilService.updateImagemPerfilUsuario(this.file)
-          .subscribe({
-            next: (response) => {
-              if (response) {
-                this.file = null;
-                this.fileLoaded = false;
-                const blob = new Blob([response], { type: 'image/png' });
-                this.urlPerfilImage = URL.createObjectURL(blob);
-                this.modalAlert.open(AlertComponent, 'Imagem de perfil usuário alterada com sucesso!', AlertType.Success);
-              }
-            },
-            error: (errorMessage: string) => {
-              this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
-            }
-          });
-      }
-    }
-    else {
+    if (this.file === null) {
       this.modalAlert.open(AlertComponent, 'É preciso carregar uma nova imagem!', AlertType.Warning);
+      return;
     }
+
+    const file = this.file;
+    this.imagemPerfilService.updateImagemPerfilUsuario(file)
+      .subscribe({
+        next: (response: ArrayBuffer) => {
+          // O endpoint só responde com sucesso depois de persistir os bytes no banco.
+          this.file = null;
+          this.fileLoaded = false;
+
+          if (response && response.byteLength > 0) {
+            const blob = new Blob([response], { type: file.type || 'image/png' });
+            this.urlPerfilImage = URL.createObjectURL(blob);
+          }
+
+          this.modalAlert.open(
+            AlertComponent,
+            'Imagem de perfil usuário alterada com sucesso!',
+            AlertType.Success
+          );
+        },
+        error: (errorMessage: string) => {
+          this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+        }
+      });
   }
 
   handleDeleteImagePerfil = (): void => {
