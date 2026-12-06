@@ -31,7 +31,7 @@ describe('Unit Test LancamentoService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Lancamento/${mockDate.getFullYear()}-${String(mockDate.getMonth() + 1).padStart(2, '0')}-01`;
+      const expectedUrl = `${environment.backend_url}/Lancamento/${mockDate.getFullYear()}-${String(mockDate.getMonth() + 1).padStart(2, '0')}-01`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
