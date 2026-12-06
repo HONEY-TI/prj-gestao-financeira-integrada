@@ -66,6 +66,12 @@ builder.AddHealthCheckConfigurations();
 var app = builder.Build();
 
 // ============================================================
+// MIDDLEWARES
+// ============================================================
+app.UseGlobalExceptionHandler();
+app.UseApplicationConfiguration();
+
+// ============================================================
 // ENDPOINTS
 // ============================================================
 app.MapApplicationEndpoints();
@@ -75,15 +81,15 @@ if (app.Environment.IsDevelopment()
 {
     app.MapGet("/api/teste/redis", async (IDistributedCache cache) =>
     {
-        await cache.SetStringAsync("teste:ok", DateTime.UtcNow.ToString("O"));
+        await cache.SetStringAsync(
+            "teste:ok",
+            DateTime.UtcNow.ToString("O"));
+
         return await cache.GetStringAsync("teste:ok");
     }).AllowAnonymous();
 }
 
 // ============================================================
-// MIDDLEWARES
+// EXECUÇÃO
 // ============================================================
-app.UseGlobalExceptionHandler();
-app.UseApplicationConfiguration();
-
 app.Run();
