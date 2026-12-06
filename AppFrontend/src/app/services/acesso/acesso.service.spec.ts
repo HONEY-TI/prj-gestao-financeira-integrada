@@ -33,7 +33,7 @@ describe('Unit Test AcessoService', () => {
       service.signIn(loginData).subscribe((response: any) => {
         expect(response).toBeTruthy();
       });
-      const expectedUrl = `${environment.BACKEND_URL}/acesso/SignIn`;
+      const expectedUrl = `${environment.backend_url}/acesso/SignIn`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       req.flush(mockResponse);
@@ -57,7 +57,7 @@ describe('Unit Test AcessoService', () => {
       service.createUsuario(AcessoData).subscribe((response: any) => {
         expect(response).toBeTruthy();
       });
-      const expectedUrl = `${environment.BACKEND_URL}/acesso`;
+      const expectedUrl = `${environment.backend_url}/acesso`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       req.flush(mockResponse);
@@ -78,7 +78,7 @@ describe('Unit Test AcessoService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/acesso/ChangePassword`;
+      const expectedUrl = `${environment.backend_url}/acesso/ChangePassword`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       req.flush(mockResponse);
