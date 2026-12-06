@@ -6,6 +6,6 @@ export class DashboardStrategy extends MenuStrategy  {
         super(url);
     }
     setMenuName(): string {
-        return 'Dashboard';
+        return 'dashboard';
     }
 }

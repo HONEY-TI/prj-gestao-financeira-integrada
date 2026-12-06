@@ -112,4 +112,13 @@ describe('AuthServiceBase Unit Test', () => {
     // Assert
     expect(logoutSpy).toHaveBeenCalled();
   }));  
+
+  it('should navigate to dashboard when an access token already exists', fakeAsync(async () => {
+    tokenStorage.getAccessToken.and.returnValue('token');
+
+    await service.autoLogin();
+    flush();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
+  }));
 });

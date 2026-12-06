@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
 	<PropertyGroup>
-		<TargetFrameworks>net10.0</TargetFrameworks>
+		<Configuration>Release</Configuration>
+		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -9,12 +9,6 @@
 
 	<ItemGroup>
 		<PackageReference Include="EasyCryptoSalt" Version="1.0.4" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="..\..\.editorconfig" Link=".editorconfig">
-			<DependentUpon>$(MSBuildProjectDirectory)</DependentUpon>
-		</None>
 	</ItemGroup>
 
 	<ItemGroup>

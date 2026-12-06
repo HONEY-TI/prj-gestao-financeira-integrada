@@ -35,7 +35,7 @@ describe('Unit Test ReceitaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Receita`;
+      const expectedUrl = `${environment.backend_url}/Receita`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
@@ -61,7 +61,7 @@ describe('Unit Test ReceitaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Receita/GetById/${idReceita}`;
+      const expectedUrl = `${environment.backend_url}/Receita/GetById/${idReceita}`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
@@ -91,7 +91,7 @@ describe('Unit Test ReceitaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Categoria/GetByTipoCategoria/2`;
+      const expectedUrl = `${environment.backend_url}/Categoria/GetByTipoCategoria/2`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
@@ -116,7 +116,7 @@ describe('Unit Test ReceitaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Receita`;
+      const expectedUrl = `${environment.backend_url}/Receita`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
 
@@ -141,7 +141,7 @@ describe('Unit Test ReceitaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Receita`;
+      const expectedUrl = `${environment.backend_url}/Receita`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('PUT');
 
@@ -161,7 +161,7 @@ describe('Unit Test ReceitaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Receita/${ idReceita }`;
+      const expectedUrl = `${environment.backend_url}/Receita/${ idReceita }`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('DELETE');
 

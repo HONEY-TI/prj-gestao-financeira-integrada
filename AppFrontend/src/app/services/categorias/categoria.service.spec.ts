@@ -43,7 +43,7 @@ describe('Unit Test CategoriaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Categoria`;
+      const expectedUrl = `${environment.backend_url}/Categoria`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
@@ -68,7 +68,7 @@ describe('Unit Test CategoriaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Categoria/GetById/${idCategoria}`;
+      const expectedUrl = `${environment.backend_url}/Categoria/GetById/${idCategoria}`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('GET');
 
@@ -91,7 +91,7 @@ describe('Unit Test CategoriaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Categoria`;
+      const expectedUrl = `${environment.backend_url}/Categoria`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
 
@@ -114,7 +114,7 @@ describe('Unit Test CategoriaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Categoria`;
+      const expectedUrl = `${environment.backend_url}/Categoria`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('PUT');
 
@@ -134,7 +134,7 @@ describe('Unit Test CategoriaService', () => {
         expect(response).toBeTruthy();
       });
 
-      const expectedUrl = `${environment.BACKEND_URL}/Categoria/${idCategoria}`;
+      const expectedUrl = `${environment.backend_url}/Categoria/${idCategoria}`;
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('DELETE');
 

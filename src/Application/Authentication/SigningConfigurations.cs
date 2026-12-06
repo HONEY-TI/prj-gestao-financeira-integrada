@@ -14,7 +14,7 @@ namespace Application.Authentication;
 public class SigningConfigurations : ISigningConfigurations
 {
     public SecurityKey? Key { get; }
-    public TokenConfiguration? TokenConfiguration { get; private set; }
+    public TokenConfiguration TokenConfiguration { get; private set; }
     public SigningCredentials? SigningCredentials { get; private set; }
 
     public SigningConfigurations(

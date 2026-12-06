@@ -95,6 +95,7 @@ describe('ChangeAvatarComponent', () => {
     component.handleImagePerfil();
 
     // Assert
+    expect(imagemPerfilServiceSpy.updateImagemPerfilUsuario).toHaveBeenCalledOnceWith(file);
     expect(alertSpy.open).toHaveBeenCalledWith(
       AlertComponent,
       'Imagem de perfil usuário alterada com sucesso!',

@@ -8,6 +8,6 @@ export class CategoriaStrategy extends MenuStrategy  implements OnInit {
     }
 
     public setMenuName(): string {
-        return 'Categorias';
+        return 'categoria';
     }
 }

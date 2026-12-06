@@ -1,17 +1,18 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { from, throwError } from 'rxjs';
-import dayjs from 'dayjs';
+import { from, of, throwError } from 'rxjs';
 import { ISaldo } from '../../../../model';
 import { SaldoComponent } from '../..';
-import { SaldoService } from '../../../../services';
+import { FilterAnoService, SaldoService } from '../../../../services';
 
 describe('Unit Test SaldoComponent', () => {
   let component: SaldoComponent;
   let fixture: ComponentFixture<SaldoComponent>;
   let saldoService: SaldoService;
+  let filterAnoService: FilterAnoService;
 
   beforeEach(() => {
+    localStorage.removeItem('selectedYear');
     TestBed.configureTestingModule({
       imports: [SaldoComponent, HttpClientTestingModule],
       providers: [SaldoService]
@@ -19,6 +20,7 @@ describe('Unit Test SaldoComponent', () => {
     fixture = TestBed.createComponent(SaldoComponent);
     component = fixture.componentInstance;
     saldoService = TestBed.inject(SaldoService);
+    filterAnoService = TestBed.inject(FilterAnoService);
     fixture.detectChanges();
   });
 
@@ -37,7 +39,9 @@ describe('Unit Test SaldoComponent', () => {
 
     // Assert
     expect(spyOnGetSaldoAnual).toHaveBeenCalled();
-    expect(spyOnGetSaldoAnual).toHaveBeenCalledWith(dayjs(dayjs().format('YYYY-01-01')).toDate());
+    expect(spyOnGetSaldoAnual).toHaveBeenCalledWith(
+      new Date(Number(filterAnoService.dataAno), 0, 1)
+    );
     expect(component.saldoAnual).toEqual(mockResponse.saldo.toLocaleString('pt-br', {
       style: 'currency',
       currency: 'BRL',
@@ -48,7 +52,6 @@ describe('Unit Test SaldoComponent', () => {
 
   it('should try initialize and throws error and set saldo = 0', fakeAsync(() => {
     // Arrange
-    const mockResponse: ISaldo = { saldo: 4.0 } ;
     const spyOnGetSaldoAnual = spyOn(saldoService, 'getSaldoAnual').and.returnValue(throwError('Erro initialize saldo'));
 
     // Act
@@ -57,14 +60,16 @@ describe('Unit Test SaldoComponent', () => {
 
     // Assert
     expect(spyOnGetSaldoAnual).toHaveBeenCalled();
-    expect(spyOnGetSaldoAnual).toHaveBeenCalledWith(dayjs(dayjs().format('YYYY-01-01')).toDate());
+    expect(spyOnGetSaldoAnual).toHaveBeenCalledWith(
+      new Date(Number(filterAnoService.dataAno), 0, 1)
+    );
     expect(component.saldoAnual).toEqual(0);
   }));
 
   it('should handleSaldoMesAno and update saldoMensal ', fakeAsync(() => {
     // Arrange
     const mockResponse: ISaldo =  { saldo : 4.55};
-    const mockMesAno = dayjs();
+    const mockMesAno = new Date(2024, 5, 1);
     const spyOnGetSaldoByMesAno = spyOn(saldoService, 'getSaldoByMesANo').and.returnValue(from(Promise.resolve(mockResponse)));
 
     // Act
@@ -84,7 +89,7 @@ describe('Unit Test SaldoComponent', () => {
 
   it('should try handleSaldoMesAno throws error and set saldoMensal = 0', fakeAsync(() => {
     // Arrange
-    const mockMesAno = dayjs();
+    const mockMesAno = new Date(2024, 5, 1);
     const spyOnGetSaldoByMesAno = spyOn(saldoService, 'getSaldoByMesANo').and.returnValue(throwError('Erro handleSaldoMesAno'));
 
     // Act
@@ -107,7 +112,21 @@ describe('Unit Test SaldoComponent', () => {
 
     // Assert
     expect(spyOnHandleSaldoMesano).toHaveBeenCalled();
-    expect(spyOnHandleSaldoMesano).toHaveBeenCalledWith(dayjs(dayjs().format(`YYYY-${mes}-01`)).toDate());
+    expect(spyOnHandleSaldoMesano).toHaveBeenCalledWith(
+      new Date(Number(filterAnoService.dataAno), Number(mes) - 1, 1)
+    );
     expect(component.filterMesService.selectMonth).toEqual(Number(mes));
   });
+
+  it('should reload annual and monthly balances when the selected year changes', fakeAsync(() => {
+    const annualSpy = spyOn(saldoService, 'getSaldoAnual').and.returnValue(of({ saldo: 10 }));
+    const monthlySpy = spyOn(saldoService, 'getSaldoByMesANo').and.returnValue(of({ saldo: 4 }));
+    const selectedMonth = component.filterMesService.selectMonth;
+
+    filterAnoService.dataAno = '2022';
+    flush();
+
+    expect(annualSpy).toHaveBeenCalledWith(new Date(2022, 0, 1));
+    expect(monthlySpy).toHaveBeenCalledWith(new Date(2022, selectedMonth - 1, 1));
+  }));
 });

@@ -29,6 +29,8 @@
     "onAutoForward": "ignore"
   },
   "forwardPorts": [
+    80,
+    443,
     17015,
     7309,
     6379,
@@ -73,6 +75,7 @@
         "kreativ-software.csharpextensions",
         "ms-azuretools.vscode-containers",
         // --- Angular / TypeScript ---
+        "johnpapa.angular-essentials",
         "Angular.ng-template",
         "alexiv.vscode-angular2-files@1.6.4",
         "infinity1207.angular2-switcher@0.4.0",

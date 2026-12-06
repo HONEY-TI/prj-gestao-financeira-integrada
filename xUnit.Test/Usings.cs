@@ -21,6 +21,8 @@ using Microsoft.Extensions.Logging;
 
 public sealed class Usings
 {
+    public const string CertificatePassword = "12345!";
+
     private Usings() { }
 
     public static Mock<DbSet<T>> MockDbSet<T>(List<T> data, DbContext? context = null)
@@ -91,11 +93,17 @@ public sealed class Usings
             Audience = "testAudience",
             Seconds = 30,
             CertificatePath = "certificate/webapi-cert.pfx",
-            PrivateKeyPath = "12345!"
+            PrivateKeyPath = CertificatePassword
         });
 
         string certificatePath = Path.Combine(AppContext.BaseDirectory, options.Value.CertificatePath);
-        return new X509Certificate2(certificatePath, options.Value.PrivateKeyPath, X509KeyStorageFlags.Exportable | X509KeyStorageFlags.MachineKeySet);
+        if (!File.Exists(certificatePath))
+            throw new FileNotFoundException("Certificado de teste não encontrado.", certificatePath);
+
+        return new X509Certificate2(
+            certificatePath,
+            options.Value.PrivateKeyPath,
+            X509KeyStorageFlags.Exportable | X509KeyStorageFlags.MachineKeySet);
     }
 
     public static string GenerateJwtToken(Guid userId)

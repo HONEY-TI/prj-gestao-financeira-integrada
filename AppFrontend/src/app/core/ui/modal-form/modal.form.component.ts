@@ -8,11 +8,11 @@ export class ModalFormComponent {
 
   constructor(public config: NgbModalConfig, public modalService: NgbModal) {
 		config.backdrop = 'static';
-    config.keyboard = false;
+		config.keyboard = true;
 	}
 
 	public open(content: any): void  {
-		this.modalService.open(content, { centered: true });
+		this.modalService.open(content, { centered: true, keyboard: true });
 	}
 
   public close(): void {

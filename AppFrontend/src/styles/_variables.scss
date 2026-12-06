@@ -48,6 +48,12 @@ body {
   --color-accent-strong: #0c438b;
   --color-accent-soft: #cfe3ff;
   --color-success: #0f765d;
+  --table-row-base: #f7f7f7;
+  --table-row-alt: #e8e8e8;
+  --table-row-hover: #dedede;
+  --table-header-surface: #cccccc;
+  --table-border: #c6c6c6;
+  --toolbar-surface: #eeeeee;
   --shadow-panel: 0 14px 34px rgba(24, 43, 67, 0.14);
   --feature-gap: 0.65rem;
   --feature-gap-tight: 0.45rem;
@@ -103,6 +109,12 @@ body.dark-mode {
   --color-accent-strong: #9bcaff;
   --color-accent-soft: #173352;
   --color-success: #60c5a8;
+  --table-row-base: #252525;
+  --table-row-alt: #333333;
+  --table-row-hover: #484848;
+  --table-header-surface: #1c1c1c;
+  --table-border: #515151;
+  --toolbar-surface: #2b2b2b;
   --shadow-panel: 0 18px 48px rgba(0, 0, 0, 0.24);
 }
 

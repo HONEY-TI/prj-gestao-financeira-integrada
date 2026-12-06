@@ -1,5 +1,26 @@
+:host {
+  color: var(--color-ink);
+}
+
+:host > div[barraFerramenta] {
+  padding: 0.5rem;
+  border: 1px solid var(--table-border);
+  border-radius: 0.5rem;
+  background-color: var(--toolbar-surface);
+}
+
 .btn-barra-ferramenta {
   margin-right: 4px;
+}
+
+.md-form .form-control {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.md-form .form-label {
+  color: var(--color-muted);
 }
 
 .filterDataAno {

@@ -41,7 +41,7 @@ describe('ImagemPerfilService Unit Test', () => {
       expect(response.byteLength).toBe(mockResponse.byteLength);
     });
 
-    const expectedUrl = `${environment.BACKEND_URL}/Usuario/GetProfileImage`;
+    const expectedUrl = `${environment.backend_url}/Usuario/GetProfileImage`;
     const req = httpMock.expectOne(expectedUrl);
     expect(req.request.method).toBe('GET');
 
@@ -56,7 +56,7 @@ describe('ImagemPerfilService Unit Test', () => {
       expect(response.byteLength).toBe(mockResponse.byteLength);
     });
 
-    const expectedUrl = `${environment.BACKEND_URL}/Usuario/UpdateProfileImage`;
+    const expectedUrl = `${environment.backend_url}/Usuario/UpdateProfileImage`;
     const req = httpMock.expectOne(expectedUrl);
     expect(req.request.method).toBe('PUT');
     expect(req.request.body.has('file')).toBeTrue();
@@ -73,6 +73,6 @@ describe('ImagemPerfilService Unit Test', () => {
       expect(response).toBe(cached);
     });
 
-    httpMock.expectNone(`${environment.BACKEND_URL}/Usuario/GetProfileImage`);
+    httpMock.expectNone(`${environment.backend_url}/Usuario/GetProfileImage`);
   });
 });

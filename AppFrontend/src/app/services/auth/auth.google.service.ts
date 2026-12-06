@@ -126,8 +126,7 @@ export class AuthGoogleService extends AuthServiceBase {
 
         this.handleCredentialResponse(response).subscribe({
           next: (auth) => {
-            this.accessTokenSubject.next(auth.accessToken);
-            this.isAuthenticated$.next(true);
+            this.login(auth);
             observer.next(auth);
             observer.complete();
           },

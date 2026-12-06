@@ -15,8 +15,9 @@ import { LoginComponent } from '../pages/login/login.component';
 
 const routes: Routes = [
   { path: '', component: LoginComponent, pathMatch: 'full' },
-  { path: "register", component: AcessoComponent},
-  { path: 'dashboard', canActivate: [AuthGuard], component: DashboardComponent  },
+  { path: "register", component: AcessoComponent },
+  { path: 'home', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: 'dashboard', canActivate: [AuthGuard], component: DashboardComponent },
   { path: 'categoria', canActivate: [AuthGuard], component: CategoriasComponent },
   { path: 'despesa', canActivate: [AuthGuard], component: DespesasComponent },
   { path: 'receita', canActivate: [AuthGuard], component: ReceitasComponent },
@@ -24,7 +25,8 @@ const routes: Routes = [
   { path: 'perfil', canActivate: [AuthGuard], component: PerfilComponent },
   { path: 'configuracoes', canActivate: [AuthGuard], component: ConfiguracoesComponent },
   { path: 'privacy', component: PrivacyComponent },
-  { path: '**', component: PageNotFoundComponent }
+  { path: 'blocked', title: 'Página não encontrada', component: PageNotFoundComponent },
+  { path: '**', title: 'Página não encontrada', component: PageNotFoundComponent },
 ];
 
 @NgModule({

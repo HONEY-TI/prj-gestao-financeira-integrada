@@ -1,39 +1,120 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
-	<PropertyGroup>
-		<TargetFramework>net10.0</TargetFramework>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-	</PropertyGroup>
+  <PropertyGroup>
+    <Configuration>Release</Configuration>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <SpaRoot>..\AppFrontend</SpaRoot>
+    <FrontendDistRoot>$(SpaRoot)\dist\browser</FrontendDistRoot>
+    <!-- Gerar DLL sem executável auxiliar -->
+    <UseAppHost>false</UseAppHost>
+    <PublishDir>$(MSBuildProjectDirectory)/bin/publish/</PublishDir>
+    <CertificateScript>
+      $(MSBuildProjectDirectory)/certificate/gencert.sh
+    </CertificateScript>
+  </PropertyGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" Version="13.6.4" />
-		<PackageReference Include="Aspire.StackExchange.Redis.OutputCaching" Version="13.6.4" />
-		<PackageReference Include="AspNetCore.HealthChecks.UI" Version="9.0.0" />
-		<PackageReference Include="KubernetesClient" Version="17.0.14" />
-		<PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
-		<PackageReference Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="9.0.0" />
-		<PackageReference Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" />
-		<PackageReference Include="AutoMapper" Version="16.3.0" />
-		<PackageReference Include="DotNetEnv" Version="3.2.0" />
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
-		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
-		<PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.0" />
-		<PackageReference Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.0" />
-		<PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
-		<PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.20.1" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.20.1" />
-		<PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.20.1" />
-		<PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.3.1" />
-		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.3.1" />
-		<PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
-	</ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Aspire.StackExchange.Redis.DistributedCaching" Version="13.6.4" />
+    <PackageReference Include="Aspire.StackExchange.Redis.OutputCaching" Version="13.6.4" />
+    <PackageReference Include="AspNetCore.HealthChecks.UI" Version="9.0.0" />
+    <PackageReference Include="KubernetesClient" Version="17.0.14" />
+    <PackageReference Include="AspNetCore.HealthChecks.UI.Client" Version="9.0.0" />
+    <PackageReference Include="AspNetCore.HealthChecks.UI.InMemory.Storage" Version="9.0.0" />
+    <PackageReference Include="AspNetCore.HealthChecks.Uris" Version="9.0.0" />
+    <PackageReference Include="AutoMapper" Version="16.3.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.11.0" />
+    <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" Version="10.11.0" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Http" Version="1.20.1" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" Version="1.20.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore.Swagger" Version="10.3.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerGen" Version="10.3.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
+  </ItemGroup>
 
-	<ItemGroup>
-		<ProjectReference Include="..\migrations\DataSeeders\Migrations.DataSeeders.csproj" />
-		<ProjectReference Include="..\src\Application\Application.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\migrations\DataSeeders\Migrations.DataSeeders.csproj" />
+    <ProjectReference Include="..\src\Application\Application.csproj" />
+  </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="certificate\webapi-cert.pem">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>never</CopyToPublishDirectory>
+    </Content>
+    <Content Include="certificate\webapi-cert.key">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>never</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <Target Name="GenerateCertificate"
+        BeforeTargets="Build;Publish"
+        Condition="'$(DesignTimeBuild)' != 'true' AND '$(IsDockerBuild)' != 'true'">
+
+    <Exec
+        Condition="$([MSBuild]::IsOSPlatform('Linux'))"
+        WorkingDirectory="$(MSBuildProjectDirectory)/certificate"
+        Command="bash gencert.sh" />
+
+    <Exec
+        Condition="$([MSBuild]::IsOSPlatform('Windows'))"
+        WorkingDirectory="$(MSBuildProjectDirectory)\certificate"
+        Command="&quot;C:\Program Files\Git\bin\bash.exe&quot; gencert.sh" />
+
+  </Target>
+  <PropertyGroup>
+    <IsDockerBuild Condition="'$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">true</IsDockerBuild>
+    <IsDockerBuild Condition="'$(IsDockerBuild)' == ''">false</IsDockerBuild>
+  </PropertyGroup>
+  <Target Name="BuildFrontend"
+          BeforeTargets="Build"
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <!-- Docker: instala dependências sempre -->
+    <Exec
+        WorkingDirectory="$(SpaRoot)\"
+        Command="npm ci"
+        Condition="'$(IsDockerBuild)' == 'true'" />
+    <!-- Local: instala somente se node_modules não existir -->
+    <Exec
+        WorkingDirectory="$(SpaRoot)\"
+        Command="npm ci"
+        Condition="'$(IsDockerBuild)' != 'true' AND !Exists('$(SpaRoot)/node_modules')" />
+    <!-- Build Angular -->
+    <Exec
+        WorkingDirectory="$(SpaRoot)\"
+        Command="npm run build" />
+
+    <ItemGroup>
+      <FrontendFiles Include="$(FrontendDistRoot)/**/*" />
+    </ItemGroup>
+
+    <Copy
+        SourceFiles="@(FrontendFiles)"
+        DestinationFiles="@(FrontendFiles->'$(MSBuildProjectDirectory)/wwwroot/%(RecursiveDir)%(Filename)%(Extension)')"
+        SkipUnchangedFiles="true" />
+
+  </Target>
+
+  <Target Name="PublishFrontend" AfterTargets="ComputeFilesToPublish">
+    <!-- Include the frontend files generated by BuildFrontend in the publish output -->
+    <ItemGroup>
+      <DistFiles Include="$(FrontendDistRoot)\**\*" />
+      <ResolvedFileToPublish Include="@(DistFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>wwwroot\%(RecursiveDir)%(FileName)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
 
 </Project>

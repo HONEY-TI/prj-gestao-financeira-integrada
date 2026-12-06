@@ -34,7 +34,7 @@ describe('ModalFormComponent', () => {
 
     // Assert
     expect(component.modalService.open).toHaveBeenCalled();
-    expect(component.modalService.open).toHaveBeenCalledWith(content, { centered: true });
+    expect(component.modalService.open).toHaveBeenCalledWith(content, { centered: true, keyboard: true });
   });
 
   it('should close modal', () => {

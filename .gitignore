@@ -55,6 +55,7 @@ libpeerconnection.log
 # =========================================================
 **/node_modules/
 **/dist/
+**/dist-server/
 **/dist-ssr/
 **/tmp/
 **/out-tsc/
@@ -105,8 +106,11 @@ x86/
 publish/
 PublishScripts/
 artifacts/
+**/wwwroot/*
+!**/wwwroot/.gitkeep
 .vs/
 .vscode/*
+
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
@@ -225,6 +229,9 @@ docker-compose.local.yml
 # =========================================================
 **/.ai/
 **/.codex/
+**/.github/copilot
+**/.github/skills
+**/.github/copilot-instructions.md
 **/.gemini/
 **/AGENTS.md
 **/GEMINI.md

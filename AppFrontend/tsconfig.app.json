@@ -4,7 +4,6 @@
     "rootDir": "./src",
     "outDir": "./out-tsc/app",
     "types": [
-      "@types/node",
       "@angular/localize"
     ],
     "noImplicitAny": true,
@@ -16,7 +15,9 @@
   ],
   "include": [
     "src/**/*.d.ts",
-    "src/assets"
+    "src/assets",
+    "src/styles"
+
   ],
   "exclude": [
     "src/**/*.spec.ts"

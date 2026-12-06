@@ -1,9 +1,10 @@
 ﻿
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Caching.Distributed;
+using Migrations.DataSeeders.CommonDependenceInject;
 using Repository.Mapping.Abstractions;
 using WebApi.CommonDependenceInject;
-using Migrations.DataSeeders.CommonDependenceInject;
 
 namespace Microsoft.Extensions.Hosting;
 
@@ -27,14 +28,14 @@ public static class ApplicationBuilderExtensions
 
         // Segurança
         app.UseHsts();
-        if (!app.Environment.IsDevelopment())
+        //if (!app.Environment.IsDevelopment())
+        //    app.UseHttpsRedirection();
+                // Arquivos estáticos da SPA somente no ambiente de produção.
+        if (app.Environment.IsProduction())
         {
-            app.UseHttpsRedirection();
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
         }
-
-        // Arquivos estáticos
-        app.UseDefaultFiles();
-        app.UseStaticFiles();
 
         // Certificados e localização
         app.UseCertificateForwarding();
@@ -79,8 +80,9 @@ public static class ApplicationBuilderExtensions
             });
         }
 
-        // SPA fallback
-        app.MapFallbackToFile("index.html");
+        // SPA fallback somente no ambiente de produção.
+        if (app.Environment.IsProduction())
+            app.MapFallbackToFile("index.html");
 
         return app;
     }

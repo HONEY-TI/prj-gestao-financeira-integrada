@@ -6,7 +6,9 @@
   <Folder Name="/src/">
     <File Path="Server/.editorconfig" />
     <Project Path="src/Application/Application.csproj" />
-    <Project Path="src/CrossCutting/CrossCutting.csproj" />
+    <Project Path="src/CrossCutting/CrossCutting.csproj">
+      <Build Solution="Release|*" Project="false" />
+    </Project>
     <Project Path="src/Domain/Domain.csproj" />
     <Project Path="src/GlobalException/GlobalException.csproj" />
     <Project Path="src/Infrastructure/Infrastructure.csproj" />
@@ -183,9 +185,15 @@
   </Folder>
 <Folder Name="/migrations/">
   <Project Path="migrations/DataSeeders/Migrations.DataSeeders.csproj" />
-  <Project Path="migrations/MsSqlServer/Migrations.MsSqlServer.csproj" />
-  <Project Path="migrations/MySqlServer/Migrations.MySqlServer.csproj" />
-  <Project Path="migrations/Oracle/Migrations.Oracle.csproj" />
+  <Project Path="migrations/MsSqlServer/Migrations.MsSqlServer.csproj">
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+  <Project Path="migrations/MySqlServer/Migrations.MySqlServer.csproj">
+    <Build Solution="Release|*" Project="false" />
+  </Project>
+  <Project Path="migrations/Oracle/Migrations.Oracle.csproj">
+    <Build Solution="Release|*" Project="false" />
+  </Project>
 </Folder>
   <Project Path="AppHost/AppHost.csproj" />
   <Project Path="AppFrontend/AppFrontend.esproj">
@@ -194,6 +202,6 @@
   </Project>
   <Project Path="AppServer/AppServer.csproj" />
   <Project Path="xUnit.Test/xUnit.Test.csproj" Id="b64d91bb-9ced-477f-9b36-12923f3981b5">
-    <Build Solution="Debug|*" Project="false" />
+    <Build Project="false" />
   </Project>
 <Folder Name="/docs/"><File Path="docs/01-inventario.md" /><File Path="docs/02-arquitetura-atual.md" /><File Path="docs/03-plano-refatoracao.md" /><File Path="docs/04-arquitetura-destino.md" /><File Path="docs/05-mapeamento-componentes.md" /><File Path="docs/06-validacao.md" /></Folder></Solution>

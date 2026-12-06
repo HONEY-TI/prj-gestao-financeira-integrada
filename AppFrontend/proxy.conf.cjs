@@ -5,7 +5,7 @@ const target =
     env['services__server__https__0'] ||
     env['services__server__http__0'] ||
     env['API_URL'] ||
-    'https://localhost:7309';
+    'http://localhost:5489';
 
 console.log(`[Angular Proxy] API target: ${target}`);
 

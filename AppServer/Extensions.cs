@@ -3,15 +3,81 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Infrastructure.CommonInjectDependence;
 using WebApi.CommonDependenceInject;
 
 namespace Microsoft.Extensions.Hosting;
 
 public static class Extensions
 {
+    private const string DatabaseProviderConfigurationKey = "Database:Provider";
+    private const string RedisEnabledConfigurationKey = "Features:Redis:Enabled";
     private const string HealthEndpointPath = "/health";
     private const string AlivenessEndpointPath = "/alive";
+    private const string TelemetryEnabledConfigurationKey = "Telemetry:Enabled";
+    private const string TraceSamplingRatioConfigurationKey = "Telemetry:Tracing:SamplingRatio";
+
+
+    public static WebApplicationBuilder AddPersistenceConfiguration(
+        this WebApplicationBuilder builder)
+    {
+        var configuredProvider = builder.Configuration["Database:Provider"];
+
+        if (string.IsNullOrWhiteSpace(configuredProvider))
+        {
+            throw new InvalidOperationException(
+                "Configure 'DatabaseProvider' com Oracle, SqlServer, MySql ou InMemory.");
+        }
+
+        var provider = configuredProvider.Trim().ToLowerInvariant();
+
+        if (provider == "oracle")
+        {
+            builder.Services.ConfigureOracleServerContext(builder.Configuration);
+        }
+        else if (provider == "sqlserver")
+        {
+            builder.Services.ConfigureMsSqlServerContext(builder.Configuration);
+        }
+        else if (provider == "mysql")
+        {
+            builder.Services.ConfigureMySqlServerContext(builder.Configuration);
+        }
+        else if (provider == "inmemory")
+        {
+            builder.Services.ConfigureInMemoryServerContext(builder.Configuration);
+        }
+        else
+        {
+            throw new InvalidOperationException(
+                $"Provedor de banco '{configuredProvider}' inválido. " +
+                "Use Oracle, SqlServer, MySql ou InMemory.");
+        }
+
+        return builder;
+    }
+
+
+    public static WebApplicationBuilder AddCachingConfiguration(
+        this WebApplicationBuilder builder)
+    {
+        if (builder.Configuration.GetValue(RedisEnabledConfigurationKey, true))
+        {
+            builder.AddRedisClientBuilder("cache")
+                .WithDistributedCache()
+                .WithOutputCache();
+        }
+        else
+        {
+            builder.Services
+                .AddDistributedMemoryCache()
+                .AddOutputCache();
+        }
+
+        return builder;
+    }
 
     // ============================================================
     // SERVICE DEFAULTS
@@ -21,7 +87,10 @@ public static class Extensions
         this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
-        builder.ConfigureOpenTelemetry();
+        if (builder.Configuration.GetValue(TelemetryEnabledConfigurationKey, true))
+        {
+            builder.ConfigureOpenTelemetry();
+        }
 
         builder.AddDefaultHealthChecks();
         builder.Services.AddSwaggerApiVersioning();
@@ -44,6 +113,17 @@ public static class Extensions
         this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
     {
+        var defaultSamplingRatio = builder.Environment.IsDevelopment() ? 1.0 : 0.1;
+        var samplingRatio = builder.Configuration.GetValue(
+            TraceSamplingRatioConfigurationKey,
+            defaultSamplingRatio);
+
+        if (!double.IsFinite(samplingRatio) || samplingRatio is < 0 or > 1)
+        {
+            throw new InvalidOperationException(
+                $"'{TraceSamplingRatioConfigurationKey}' deve estar entre 0 e 1.");
+        }
+
         builder.Logging.AddOpenTelemetry(options =>
         {
             options.IncludeFormattedMessage = true;
@@ -52,6 +132,14 @@ public static class Extensions
 
         builder.Services
             .AddOpenTelemetry()
+            .ConfigureResource(resource => resource
+                .AddService(serviceName: builder.Environment.ApplicationName)
+                .AddAttributes(
+                [
+                    new KeyValuePair<string, object>(
+                        "deployment.environment.name",
+                        builder.Environment.EnvironmentName)
+                ]))
             .WithMetrics(metrics =>
             {
                 metrics
@@ -62,6 +150,8 @@ public static class Extensions
             .WithTracing(tracing =>
             {
                 tracing
+                    .SetSampler(new ParentBasedSampler(
+                        new TraceIdRatioBasedSampler(samplingRatio)))
                     .AddSource(builder.Environment.ApplicationName)
                     .AddAspNetCoreInstrumentation(options =>
                     {
@@ -126,24 +216,14 @@ public static class Extensions
     public static WebApplication MapDefaultEndpoints(
         this WebApplication app)
     {
-        // Os endpoints de saúde padrão são disponibilizados
-        // somente em Development.
+        app.MapHealthChecks(HealthEndpointPath);
 
-        if (app.Environment.IsDevelopment())
-        {
-            // Readiness
-            app.MapHealthChecks(HealthEndpointPath);
-            
-
-            // Liveness
-            app.MapHealthChecks(
-                AlivenessEndpointPath,
-                new HealthCheckOptions
-                {
-                    Predicate = check =>
-                        check.Tags.Contains("live")
-                });
-        }
+        app.MapHealthChecks(
+            AlivenessEndpointPath,
+            new HealthCheckOptions
+            {
+                Predicate = check => check.Tags.Contains("live")
+            });
 
         return app;
     }

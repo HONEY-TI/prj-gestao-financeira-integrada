@@ -28,7 +28,7 @@ describe('BaseService', () => {
   });
 
   it('deve expor a URL base do backend configurada no environment', () => {
-    expect(service.getBackendUrl()).toBe(`${environment.BACKEND_URL}/test`);
+    expect(service.getBackendUrl()).toBe(`${environment.backend_url}/test`);
   });
 
   it('deve manter o HttpClient recebido pelas classes concretas', () => {

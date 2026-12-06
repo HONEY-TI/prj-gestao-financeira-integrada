@@ -43,7 +43,7 @@ export class LoginComponent implements OnInit {
     }
 
     public onLoginClick(): void {
-        let login: ILogin = this.loginForm.getRawValue();
+        const login: ILogin = this.loginForm.getRawValue();
 
         this.acessoService.signIn(login).pipe(
             map((response: IAuth) => {

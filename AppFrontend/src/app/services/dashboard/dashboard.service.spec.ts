@@ -25,7 +25,7 @@ describe('Unit Test DashboardService', () => {
     (service: DashboardService, httpMock: HttpTestingController) => {
       service.getDataGraphicByYear(new Date(2026, 0, 1)).subscribe();
 
-      const req = httpMock.expectOne(`${environment.BACKEND_URL}/graficos/Bar/2026-01-01`);
+      const req = httpMock.expectOne(`${environment.backend_url}/graficos/Bar/2026-01-01`);
       expect(req.request.method).toBe('GET');
       req.flush({});
       httpMock.verify();

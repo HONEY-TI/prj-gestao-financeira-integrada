@@ -34,12 +34,17 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
 
     private Task<AuthenticationDto> AuthenticationSuccess(Acesso acesso)
     {
+        var usuario = acesso.Usuario
+            ?? throw new UsuarioInexistenteException();
+        var perfilUsuario = usuario.PerfilUsuario
+            ?? throw new UsuarioInexistenteException();
+
         ClaimsIdentity identity = new ClaimsIdentity(new[]
         {
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
-            new Claim("role",  ((Perfil)acesso.Usuario.PerfilUsuario.Id).ToString()),
+            new Claim("role", ((Perfil)perfilUsuario.Id).ToString()),
             new Claim(JwtRegisteredClaimNames.Sub, acesso.UsuarioId.ToString()),
-            new Claim(JwtRegisteredClaimNames.AuthTime, acesso.RefreshTokenExpiry == null ? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString() : acesso.RefreshTokenExpiry.ToString()),
+            new Claim(JwtRegisteredClaimNames.AuthTime, acesso.RefreshTokenExpiry?.ToString() ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
         });
 
@@ -157,7 +162,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
                                refreshToken.Equals(baseLogin.RefreshToken) &&
                                _singingConfiguration.ValidateRefreshToken(refreshToken);
 
-        if (credentialsValid)
+        if (credentialsValid && baseLogin is not null)
             return await AuthenticationSuccess(baseLogin);
         else if (baseLogin is not null)
             await RevokeToken(baseLogin.Id);
@@ -182,7 +187,9 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         try
         {
             await _repositorio.RecoveryPassword(email, newPassword);
-            _emailSender.SendEmailPassword(acesso.Usuario, newPassword);
+            var usuario = acesso.Usuario
+                ?? throw new UsuarioInexistenteException();
+            _emailSender.SendEmailPassword(usuario, newPassword);
         }
         catch 
         {

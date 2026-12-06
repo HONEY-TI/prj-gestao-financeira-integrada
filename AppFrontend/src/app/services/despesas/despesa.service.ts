@@ -22,7 +22,7 @@ export class DespesaService extends BaseService {
   }
 
   getDespesasCategorias(): any {
-    return this.httpClient.get(`${ this.backendUrl.replace('/despesa', '/categoria') }/GetByTipoCategoria/1`);
+    return this.httpClient.get(`${ this.backendUrl.replace('/Despesa', '/Categoria') }/GetByTipoCategoria/1`);
   }
 
   postDespesa(despesa: IDespesa): any {

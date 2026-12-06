@@ -7,6 +7,6 @@ export class PerfilStrategy extends MenuStrategy  {
     }
 
     setMenuName(): string {
-        return 'Perfil';
+        return 'perfil';
     }
 }

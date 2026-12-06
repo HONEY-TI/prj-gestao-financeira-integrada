@@ -7,3 +7,4 @@ export * from './lancamento/lancamento-strategy';
 export * from './perfil/perfil-strategy';
 export * from './receita/receita-strategy';
 export *  from './invalid/invalid.strategy';
+export * from './dashboard/dashboard.strategy';

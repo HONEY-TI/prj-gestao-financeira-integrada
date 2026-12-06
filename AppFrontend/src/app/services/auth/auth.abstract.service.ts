@@ -45,6 +45,7 @@ async autoLogin(): Promise<void> {
     if (accessToken) {
       this.accessTokenSubject.next(accessToken);
       this.isAuthenticated$.next(true);
+      this.router.navigate(['/dashboard']);
       return;
     }
 

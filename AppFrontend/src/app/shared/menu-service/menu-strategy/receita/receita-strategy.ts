@@ -7,6 +7,6 @@ export class ReceitaStrategy extends MenuStrategy  {
     }
 
     setMenuName(): string {
-        return 'Receitas';
+        return 'receita';
     }
 }

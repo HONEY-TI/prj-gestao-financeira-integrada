@@ -13,11 +13,11 @@ export class ModalConfirmComponent {
 
   constructor(config: NgbModalConfig, public modalService: NgbModal, public activeModal: NgbActiveModal) {
     config.backdrop = 'static';
-    config.keyboard = false;
+    config.keyboard = true;
   }
 
   public open(content: any, _message: string): NgbModalRef {
-    let modalRef = this.modalService.open(content);
+    let modalRef = this.modalService.open(content, { keyboard: true });
     modalRef.componentInstance.message = _message;
     return modalRef;
   }

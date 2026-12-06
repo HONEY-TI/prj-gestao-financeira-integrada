@@ -2,7 +2,6 @@ using Application.CommonDependenceInject;
 using CrossCutting.CommonDependenceInject;
 using GlobalException.CommonDependenceInject;
 using Infrastructure.CommonDependenceInject;
-using Infrastructure.CommonInjectDependence;
 using Repository.CommonDependenceInject;
 using WebApi.CommonDependenceInject;
 using Migrations.DataSeeders.CommonDependenceInject;
@@ -15,9 +14,7 @@ var builder = WebApplication.CreateBuilder(args);
 // ============================================================
 
 builder.AddServiceDefaults();
-builder.AddRedisClientBuilder("cache")
-    .WithDistributedCache()
-    .WithOutputCache();
+builder.AddCachingConfiguration();
 
 // ============================================================
 // SERVIÇOS
@@ -37,23 +34,7 @@ builder.AddCORSConfigurations();
 // PERSISTÊNCIA
 // ============================================================
 
-// InMemory
-builder.Services.ConfigureInMemoryServerContext(
-    builder.Configuration);
-
-// Oracle
-// builder.Services.ConfigureOracleServerMigrationsContext(
-//     builder.Configuration);
-
-// SQL Server
-// builder.Services.ConfigureMsSqlServerContext(
-//     builder.Configuration);
-
-// MySQL
-// builder.Services.ConfigureMySqlServerContext(
-//     builder.Configuration);
-
-
+builder.AddPersistenceConfiguration();
 
 // ============================================================
 // SEGURANÇA
@@ -94,9 +75,21 @@ app.UseApplicationConfiguration();
 // ENDPOINTS
 // ============================================================
 app.MapApplicationEndpoints();
-app.MapGet("/api/teste/redis", async (Microsoft.Extensions.Caching.Distributed.IDistributedCache c) =>
+
+if (app.Environment.IsDevelopment()
+    && builder.Configuration.GetValue("Features:Redis:Enabled", true))
 {
-    await c.SetStringAsync("teste:ok", DateTime.UtcNow.ToString("O"));
-    return await c.GetStringAsync("teste:ok");
-}).AllowAnonymous();
+    app.MapGet("/api/teste/redis", async (IDistributedCache cache) =>
+    {
+        await cache.SetStringAsync(
+            "teste:ok",
+            DateTime.UtcNow.ToString("O"));
+
+        return await cache.GetStringAsync("teste:ok");
+    }).AllowAnonymous();
+}
+
+// ============================================================
+// EXECUÇÃO
+// ============================================================
 app.Run();

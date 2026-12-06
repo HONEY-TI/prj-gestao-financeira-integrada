@@ -25,6 +25,12 @@ $my-theme: mat.define-theme((color: (theme-type: light,
       ),
       density: (scale: -5)));
 
+$my-dark-theme: mat.define-theme((color: (theme-type: dark,
+        primary: mat.$azure-palette),
+      typography: (brand-family: 'sans-serif'
+      ),
+      density: (scale: -5)));
+
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
@@ -32,11 +38,16 @@ html {
   @include mat.all-component-themes($my-theme);
 }
 
+body.dark-mode {
+  @include mat.all-component-themes($my-dark-theme);
+}
+
 html,
 body {
   height: v.$height-full;
   overflow: hidden;
-  color: v.$text-color;
+  color: var(--color-ink);
+  background-color: var(--color-page);
 }
 
 body {
@@ -112,4 +123,9 @@ h2 {
 .loading-modal .modal-content {
   background-color: transparent;
   text-align: center;
+}
+
+.modal-header{
+  font-size: x-large;
+  font-weight: bold;  
 }

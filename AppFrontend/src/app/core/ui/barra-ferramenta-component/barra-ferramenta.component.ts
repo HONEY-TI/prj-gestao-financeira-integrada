@@ -28,6 +28,13 @@ export class BarraFerramentaComponent implements BarraFerramentaBase {
   constructor(public filterAnoService: FilterAnoService,
               public filterMesAnoService: FilterMesAnoService) {}
 
+  public onYearInputChange(value: string | number): void {
+    const year = String(value).trim();
+    if (/^\d{4}$/.test(year)) {
+      this.filterAnoService.dataAno = year;
+    }
+  }
+
   public clickBtnNovo = () => {
     if (this.onClickNovo) {
       this.onClickNovo();

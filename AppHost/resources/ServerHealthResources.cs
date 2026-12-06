@@ -1,4 +1,5 @@
 ﻿
+using System.Collections.Immutable;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AppHost.resources;
@@ -14,11 +15,20 @@ internal static class ServerHealthResources
         IResourceBuilder<ProjectResource> server,
         params (string Name, string Path, string DisplayText)[] endpoints)
     {
-        var https = server.GetEndpoint("https");
+        var endpointReferences = new[]
+        {
+            server.GetEndpoint("https"),
+            server.GetEndpoint("http")
+        };
+
+        // HTTPS é preferido para o health check, mas os dois endpoints são
+        // publicados no dashboard para que os links funcionem em ambos os
+        // perfis do AppHost.
+        var healthEndpoint = endpointReferences[0];
 
         foreach (var (name, path, displayText) in endpoints)
         {
-            AddHealthResource(builder, server, https, name, path, displayText);
+            AddHealthResource(builder, server, healthEndpoint, name, path, displayText);
         }
 
         return builder;
@@ -27,7 +37,7 @@ internal static class ServerHealthResources
     private static void AddHealthResource(
         IDistributedApplicationBuilder builder,
         IResourceBuilder<ProjectResource> server,
-        EndpointReference https,
+        EndpointReference healthEndpoint,
         string name,
         string path,
         string displayText)
@@ -36,7 +46,7 @@ internal static class ServerHealthResources
 
         // 1) Registra o health check ANTES de referenciá-lo
         builder.Services.AddHealthChecks()
-            .AddCheck(checkName, new EndpointHealthCheck(https, path));
+            .AddCheck(checkName, new EndpointHealthCheck(healthEndpoint, path));
 
         // 2) Cria o recurso filho usando exatamente o mesmo nome
         var resource = builder.AddResource(new EndpointResource(name))
@@ -60,18 +70,32 @@ internal static class ServerHealthResources
             if (!notifications.TryGetCurrentState(server.Resource.Name, out var current))
                 return;
 
-            var baseUrl = current.Snapshot.Urls
-                .Where(u => !u.IsInternal && u.Url.StartsWith("https://"))
-                .OrderByDescending(u => u.Url.Contains(".dev.localhost"))
-                .Select(u => u.Url)
-                .FirstOrDefault();
+            var baseUrls = current.Snapshot.Urls
+                .Where(u => !u.IsInternal &&
+                            (u.Url.StartsWith("https://") || u.Url.StartsWith("http://")))
+                .OrderByDescending(u => u.Url.StartsWith("https://"))
+                .ThenByDescending(u => u.Url.Contains(".dev.localhost"))
+                .Select(u => u.Url.TrimEnd('/'))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
 
-            if (baseUrl is null)
+            if (baseUrls.Length == 0)
                 return;
 
             await notifications.PublishUpdateAsync(resource.Resource, snapshot => snapshot with
             {
-                Urls = [new UrlSnapshot(displayText, $"{baseUrl.TrimEnd('/')}/{path.TrimStart('/')}", IsInternal: false)]
+                Urls = baseUrls
+                    .Select(baseUrl =>
+                    {
+                        var scheme = baseUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                            ? "HTTPS"
+                            : "HTTP";
+                        return new UrlSnapshot(
+                            $"{displayText} ({scheme})",
+                            $"{baseUrl}/{path.TrimStart('/')}",
+                            IsInternal: false);
+                    })
+                    .ToImmutableArray()
             });
         });
     }

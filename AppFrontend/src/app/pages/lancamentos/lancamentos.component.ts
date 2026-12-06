@@ -92,7 +92,7 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
   public onClickEdit = (id: number, tipoCategoria: string) => {
     let modalRef: any;
     if (tipoCategoria === 'Despesa') {
-      modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true });
+      modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true, keyboard: true });
       modalRef.shown.subscribe(() => {
         modalRef.componentInstance.action = Action.Edit;
         modalRef.componentInstance.setRefresh(this.updateDatatable);
@@ -100,7 +100,7 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
       });
     }
     else {
-      modalRef = this.modalForm.modalService.open(ReceitasFormComponent, { centered: true });
+      modalRef = this.modalForm.modalService.open(ReceitasFormComponent, { centered: true, keyboard: true });
       modalRef.shown.subscribe(() => {
         modalRef.componentInstance.action = Action.Edit;
         modalRef.componentInstance.setRefresh(this.updateDatatable);

@@ -6,34 +6,35 @@
       <div id="saldoAnual" class="m-0 p-0 headerSaldo">
         Anual: <span class="textSaldo" [ngClass]="saldoAnualNegativo">{{ saldoAnual }} </span>/
       </div>
-      <div class="dropdown headerSaldo m-0 mx-1 p-0">
-        <div type="button" id="ddbSaldoMensal" data-bs-toggle="dropdown" aria-expanded="false"
-          class="dropdown-toggle headerSaldo">
+      <div class="dropdown headerSaldo m-0 mx-1 p-0 saldo-month-dropdown">
+        <button
+          type="button"
+          id="ddbSaldoMensal"
+          class="dropdown-toggle headerSaldo saldo-month-toggle"
+          aria-controls="saldoMensalOptions"
+          [attr.aria-expanded]="isMonthDropdownOpen"
+          (click)="toggleMonthDropdown()">
           <span class="headerSaldo">
             Mês de {{ filterMesService.selectMonthExt }}</span>
           <span class="textSaldo" [ngClass]="saldoMensalNegativo">: {{ saldoMensal }}</span>
-        </div>
-        <ul class="dropdown-menu" aria-labelledby="ddbSaldoMensal">
-          <li class="dropdown-item" (click)="handleSelectMes('01')">Janeiro</li>
-          <li class="dropdown-item" (click)="handleSelectMes('02')">
-            Fevereiro
-          </li>
-          <li class="dropdown-item" (click)="handleSelectMes('03')">Março</li>
-          <li class="dropdown-item" (click)="handleSelectMes('04')">Abril</li>
-          <li class="dropdown-item" (click)="handleSelectMes('05')">Maio</li>
-          <li class="dropdown-item" (click)="handleSelectMes('06')">Junho</li>
-          <li class="dropdown-item" (click)="handleSelectMes('07')">Julho</li>
-          <li class="dropdown-item" (click)="handleSelectMes('08')">Agosto</li>
-          <li class="dropdown-item" (click)="handleSelectMes('09')">
-            Setembro
-          </li>
-          <li class="dropdown-item" (click)="handleSelectMes('10')">Outubro</li>
-          <li class="dropdown-item" (click)="handleSelectMes('11')">
-            Novembro
-          </li>
-          <li class="dropdown-item" (click)="handleSelectMes('12')">
-            Dezembro
-          </li>
+        </button>
+        <ul
+          id="saldoMensalOptions"
+          class="dropdown-menu saldo-month-menu"
+          [class.show]="isMonthDropdownOpen"
+          aria-labelledby="ddbSaldoMensal">
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('01')">Janeiro</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('02')">Fevereiro</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('03')">Março</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('04')">Abril</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('05')">Maio</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('06')">Junho</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('07')">Julho</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('08')">Agosto</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('09')">Setembro</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('10')">Outubro</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('11')">Novembro</button></li>
+          <li><button type="button" class="dropdown-item" (click)="handleSelectMes('12')">Dezembro</button></li>
         </ul>
       </div>
     </div>
