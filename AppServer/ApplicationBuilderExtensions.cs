@@ -28,12 +28,9 @@ public static class ApplicationBuilderExtensions
 
         // Segurança
         app.UseHsts();
-        if (!app.Environment.IsDevelopment())
-        {
-            app.UseHttpsRedirection();
-        }
-
-        // Arquivos estáticos da SPA somente no ambiente de produção.
+        //if (!app.Environment.IsDevelopment())
+        //    app.UseHttpsRedirection();
+                // Arquivos estáticos da SPA somente no ambiente de produção.
         if (app.Environment.IsProduction())
         {
             app.UseDefaultFiles();
