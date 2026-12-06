@@ -8,7 +8,7 @@ export class ModalFormComponent {
 
   constructor(public config: NgbModalConfig, public modalService: NgbModal) {
 		config.backdrop = 'static';
-    config.keyboard = false;
+		config.keyboard = true;
 	}
 
 	public open(content: any): void  {
