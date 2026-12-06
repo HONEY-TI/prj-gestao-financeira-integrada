@@ -106,8 +106,10 @@ x86/
 publish/
 PublishScripts/
 artifacts/
+**/wwwroot/*
 .vs/
 .vscode/*
+
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
