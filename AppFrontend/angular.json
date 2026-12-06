@@ -111,7 +111,10 @@
               "Cross-Origin-Embedder-Policy": "unsafe-none"
             },
             "allowedHosts": [
-              ".localhost"
+              "localhost",
+              "alexfariakof",
+              "alexfariakof.com",
+              ".localhost",
             ],
             "verbose": true
           },
