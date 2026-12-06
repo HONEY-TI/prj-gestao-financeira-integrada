@@ -5,7 +5,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "https://prj-gestao-financeira-integrada.dev.localhost:17015;http://prj-gestao-financeira-integrada.dev.localhost:15183",
+      "applicationUrl": "https://aspire.localhost:17015;http://aspire.localhost:15183",
       "environmentVariables": {
         "DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
         "RUNNING_IN_DEVCONTAINER": "false",
@@ -19,9 +19,10 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "http://prj-gestao-financeira-integrada.dev.localhost:15183",
+      "applicationUrl": "http://aspire.localhost:15183",
       "environmentVariables": {
         "DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
+        "ASPIRE_ALLOW_UNSECURED_TRANSPORT": "true",
         "RUNNING_IN_DEVCONTAINER": "false",
         "ASPNETCORE_ENVIRONMENT": "Development",
         "DOTNET_ENVIRONMENT": "Development",
@@ -33,7 +34,7 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "https://prj-gestao-financeira-integrada.dev.localhost:17015;http://prj-gestao-financeira-integrada.dev.localhost:15183",
+      "applicationUrl": "https://aspire.localhost:17015;http://aspire.localhost:15183",
       "environmentVariables": {
         "DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
         "RUNNING_IN_DEVCONTAINER": "true",
