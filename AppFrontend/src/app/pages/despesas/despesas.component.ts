@@ -85,7 +85,7 @@ export class DespesasComponent implements BarraFerramentaBase, OnInit, AfterView
   }
 
   public onClickNovo = (): void => {
-    const modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true });
+    const modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true, keyboard: true });
     modalRef.shown.subscribe(() => {
       modalRef.componentInstance.action = Action.Create;
       modalRef.componentInstance.setRefresh(this.updateDatatable);
@@ -93,7 +93,7 @@ export class DespesasComponent implements BarraFerramentaBase, OnInit, AfterView
   }
 
   public onClickEdit = (idDespesa: number): void => {
-    const modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true });
+    const modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true, keyboard: true });
     modalRef.shown.subscribe(() => {
       modalRef.componentInstance.action = Action.Edit;
       modalRef.componentInstance.setRefresh(this.updateDatatable);
