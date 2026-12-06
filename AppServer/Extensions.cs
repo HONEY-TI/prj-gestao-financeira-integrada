@@ -23,7 +23,7 @@ public static class Extensions
     public static WebApplicationBuilder AddPersistenceConfiguration(
         this WebApplicationBuilder builder)
     {
-        var configuredProvider = builder.Configuration["DatabaseProvider"];
+        var configuredProvider = builder.Configuration["Database:Provider"];
 
         if (string.IsNullOrWhiteSpace(configuredProvider))
         {
