@@ -33,9 +33,9 @@ AppServer sem a startup assembly do SpaProxy no perfil de produção.
 | --- | ---: |
 | Branch de origem | `feature/corrigir-build-e-execucao-do-appserver-sem-spaproxy` |
 | Branch de destino | `develop` |
-| Total de commits | 220 |
-| Arquivos alterados | 654 |
-| Linhas adicionadas | 4196 |
+| Total de commits | 223 |
+| Arquivos alterados | 655 |
+| Linhas adicionadas | 4206 |
 | Linhas removidas | 737 |
 
 ## 🧩 Commits agrupados
@@ -73,6 +73,7 @@ Todos os commits de conteúdo incluem descrições em Markdown e referência à 
 - [x] Documentação local atualizada
 - [x] PR #3 reutilizada; nenhuma nova PR criada
 - [x] Artefatos versionados de `AppServer/wwwroot` removidos
+- [x] `.gitkeep` adicionado para preservar a pasta `wwwroot`
 - [ ] Revisão funcional
 - [ ] Merge por squash após confirmação explícita
 
