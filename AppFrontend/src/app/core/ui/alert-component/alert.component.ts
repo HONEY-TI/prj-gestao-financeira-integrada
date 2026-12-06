@@ -14,7 +14,7 @@ export class AlertComponent {
 
   constructor(config: NgbModalConfig, public modalService: NgbModal, public activeModal: NgbActiveModal) {
 		config.backdrop = 'static';
-    config.keyboard = false;
+		config.keyboard = true;
 	}
 
 	open(content: any, _message: string, typeAlert: AlertType ) {
