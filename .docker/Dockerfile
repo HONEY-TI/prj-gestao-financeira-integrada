@@ -53,5 +53,5 @@ RUN if [ "${ENABLE_SWITCH_USER}" = "true" ]; then \
         echo "⏭️  Auto switch root ➜ ubuntu: DESATIVADO"; \
     fi    
 
-CMD ["/bin/bash"]
-#ENTRYPOINT ["dotnet", "AppServer.dll"]
+#CMD ["/bin/bash"]
+ENTRYPOINT ["dotnet", "AppServer.dll"]
