@@ -83,7 +83,7 @@ describe('Unit Test PerfilComponent', () => {
 
   it('should modify data when onSaveClick and show successfully message', fakeAsync(() => {
     // Arrange
-    let mockUsuario: IUsuario = {
+    const mockUsuario: IUsuario = {
       id : 22,
       email: 'user@example.com',
       nome: 'Teste Usuário',
