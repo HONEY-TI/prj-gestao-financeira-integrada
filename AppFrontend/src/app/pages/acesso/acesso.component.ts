@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from "@angular/core";
+﻿import { Component, inject, OnInit } from "@angular/core";
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule, FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { map, catchError } from "rxjs";
@@ -14,26 +14,26 @@ import { AcessoService } from "../../services/acesso";
 
 @Component({
   selector: 'app-acesso',
-  imports: [CommonModule, ReactiveFormsModule,  FormsModule, MatIconModule, MatFormFieldModule, MatInputModule, FooterComponent ],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, MatIconModule, MatFormFieldModule, MatInputModule, FooterComponent],
   templateUrl: './acesso.component.html',
   styleUrls: ['./acesso.component.scss'],
   standalone: true
 })
 
-export class AcessoComponent  implements OnInit {
-  createAccountFrom!: FormGroup & IAcesso;
-  eyeIconClass: string = 'bi-eye';
-  eyeIconClassConfirmaSenha: string = 'bi-eye';
-  showSenha = false;
-  showConfirmaSenha = false;
+export class AcessoComponent implements OnInit {
+  private createAccountFrom!: FormGroup & IAcesso;
+  private eyeIconClass: string = 'bi-eye';
+  private eyeIconClassConfirmaSenha: string = 'bi-eye';
+  private showSenha = false;
+  private showConfirmaSenha = false;
+  private formbuilder: FormBuilder = inject(FormBuilder)
+  private router: Router = inject(Router);
+  private acessoService: AcessoService = inject(AcessoService);
+  private modalALert: AlertComponent = inject(AlertComponent);
 
-  constructor(
-    public formbuilder: FormBuilder,
-    public router: Router,
-    public acessoService: AcessoService,
-    public modalALert: AlertComponent) {}
+  constructor() { }
 
-  public ngOnInit(): void{
+  public ngOnInit(): void {
     this.createAccountFrom = this.formbuilder.group({
       email: ['', [Validators.required, Validators.email]],
       nome: ['', [Validators.required]],
@@ -43,11 +43,11 @@ export class AcessoComponent  implements OnInit {
       confirmaSenha: ['', [Validators.required]]
     }, {
       validator: CustomValidators.isValidPassword
-    })as FormGroup & IAcesso;
+    }) as FormGroup & IAcesso;
   }
 
-  public onSaveClick() {
-    let acesso: IAcesso = this.createAccountFrom.getRawValue();
+  public onSaveClick(): void {
+    const acesso: IAcesso = this.createAccountFrom.getRawValue();
     this.acessoService.createUsuario(acesso).pipe(
       map((response: boolean) => {
         if (response) {
@@ -68,23 +68,23 @@ export class AcessoComponent  implements OnInit {
         throw (error);
       })
     )
-    .subscribe({
-      next: (result: boolean) => {
-        if (result){
-          this.modalALert.open(AlertComponent, "Cadastro realizado com sucesso!", AlertType.Success);
-          this.router.navigate(['/']);
-        }
-      },
-      error: (errorMessage: string) =>  this.modalALert.open(AlertComponent, errorMessage, AlertType.Warning)
-    });
+      .subscribe({
+        next: (result: boolean) => {
+          if (result) {
+            this.modalALert.open(AlertComponent, "Cadastro realizado com sucesso!", AlertType.Success);
+            this.router.navigate(['/']);
+          }
+        },
+        error: (errorMessage: string) => this.modalALert.open(AlertComponent, errorMessage, AlertType.Warning)
+      });
   }
 
-  public onToogleSenha() {
+  public onToogleSenha(): void {
     this.showSenha = !this.showSenha;
     this.eyeIconClass = (this.eyeIconClass === 'bi-eye') ? 'bi-eye-slash' : 'bi-eye';
   }
 
-  public onToogleConfirmaSenha(){
+  public onToogleConfirmaSenha(): void {
     this.showConfirmaSenha = !this.showConfirmaSenha;
     this.eyeIconClassConfirmaSenha = (this.eyeIconClassConfirmaSenha === 'bi-eye') ? 'bi-eye-slash' : 'bi-eye';
   }
