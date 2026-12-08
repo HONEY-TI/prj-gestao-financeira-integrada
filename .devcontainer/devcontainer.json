@@ -77,16 +77,17 @@
         // --- Angular / TypeScript ---
         "johnpapa.angular-essentials",
         "Angular.ng-template",
-        "alexiv.vscode-angular2-files@1.6.4",
         "infinity1207.angular2-switcher@0.4.0",
         "john-crowson.angular-file-changer@0.0.4",
-        "natewallace.angular2-inline@0.0.17",
-        "hardikpthv.ngrxsnippets@9.1.0",
-        "baflo.jasminesnippetsts@1.3.0",
-        "mattpocock.ts-error-translator@0.10.1",
-        "ms-vscode.vscode-typescript-next@6.0.20260416",
-        "typescriptteam.native-preview@0.20260611.2",
-        "dskwrk.vscode-generate-getter-setter@0.5.0",
+        "natewallace.angular2-inline",
+        "hardikpthv.ngrxsnippets",
+        "baflo.jasminesnippetsts",
+        "mattpocock.ts-error-translator",
+        "ms-vscode.vscode-typescript-next",
+        "typescriptteam.native-preview",
+        "dskwrk.vscode-generate-getter-setter",
+        "baryshevrs.angular-auto-import",
+        "alexiv.vscode-angular2-files",
         // --- Lint / formatação ---
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
@@ -103,14 +104,12 @@
         "openai.chatgpt@26.810.52044",
         // --- Visual / utilitários ---        
         "ms-dotnettools.csdevkit",
-        "Angular.ng-template",
         "openai.chatgpt@26.810.52044",
         "dbaeumer.vscode-eslint",
         "esbenp.prettier-vscode",
-        "alexiv.vscode-angular2-files@1.6.4",
         "anseki.vscode-color@0.4.5",
         "baflo.jasminesnippetsts@1.3.0",
-        "bierner.emojisense@0.10.0",
+        "pkief.material-icon-theme",
         "bierner.markdown-checkbox@0.4.0",
         "dbaeumer.vscode-eslint@3.0.24",
         "dskwrk.vscode-generate-getter-setter@0.5.0",
@@ -123,7 +122,6 @@
         "ms-vscode.vscode-typescript-next@6.0.20260416",
         "natewallace.angular2-inline@0.0.17",
         "naumovs.color-highlight@2.8.0",
-        "oderwat.indent-rainbow@8.3.1",
         "pkosta2006.rxjs-snippets@0.0.2",
         "shd101wyy.markdown-preview-enhanced@0.8.30",
         "typescriptteam.native-preview@0.20260611.2",
@@ -131,7 +129,7 @@
         "arturock.gitstash@6.13.0",
         "donjayamanne.githistory@0.6.20",
         "arturock.gitstash@6.13.0",
-        "eamodio.gitlens@19.0.1"
+        "eamodio.gitlens@19.0.1"        
       ]
     }
   }
