@@ -22,9 +22,9 @@ describe('Unit Test CategoriasComponent', () => {
   let component: CategoriasComponent;
   let fixture: ComponentFixture<CategoriasComponent>;
   let categoriaService: CategoriaService;
-  let mockCategoriaData: CategoriaDataSet = { id: 1, descricao: 'Teste Categoria', tipoCategoria: 'Despesas' };
-  let mockCategoria: ICategoria = { id: 1, descricao: 'Teste Categoria Despesas', idTipoCategoria: 1 };
-  let mockCategorias: ICategoria[] = [
+  const mockCategoriaData: CategoriaDataSet = { id: 1, descricao: 'Teste Categoria', tipoCategoria: 'Despesas' };
+  const mockCategoria: ICategoria = { id: 1, descricao: 'Teste Categoria Despesas', idTipoCategoria: 1 };
+  const mockCategorias: ICategoria[] = [
     { id: 1, descricao: 'Teste Categoria Despesas', idTipoCategoria: 1 },
     { id: 2, descricao: 'Teste Categoria Receitas', idTipoCategoria: 2 }
   ];
