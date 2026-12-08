@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, ViewChild, OnInit } from '@angular/core';
 import { BarraFerramentaComponent, BarChartComponent, AlertComponent, AlertType } from '../../core/ui';
 import { MenuService, FilterAnoService, DashboardService } from '../../services';
 import { dateFromYear } from '../../shared/ultils/date.utils';
@@ -9,7 +9,7 @@ import { dateFromYear } from '../../shared/ultils/date.utils';
   styleUrls: ['./dashboard.component.scss'],
   standalone: false
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   @ViewChild(BarraFerramentaComponent) barraFerramenta!: BarraFerramentaComponent;
   @ViewChild(BarChartComponent) baseChart!: BarChartComponent;
   barChartDatasets: any[] = [];
