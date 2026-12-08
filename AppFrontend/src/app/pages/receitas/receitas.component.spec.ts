@@ -26,12 +26,12 @@ describe('Unit Test ReceitasComponent', () => {
   let component: ReceitasComponent;
   let fixture: ComponentFixture<ReceitasComponent>;
   let receitaService: ReceitaService;
-  let mockReceitas: IReceita[] = [
+  const mockReceitas: IReceita[] = [
     { id: 1, data: new Date(), descricao: 'Teste Receitas 1', valor: 1.05, categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 2 } },
     { id: 2, data: new Date(), descricao: 'Teste Receitas 2', valor: 2.05, categoria: { id: 2, descricao: 'Categoria 2', idTipoCategoria: 2 } },
     { id: 3, data: new Date(), descricao: 'Teste Receitas 3', valor: 3.05, categoria: { id: 4, descricao: 'Categoria 4', idTipoCategoria: 2 } },
   ];
-  let mockReceitasData: ReceitaDataSet[] = [
+  const mockReceitasData: ReceitaDataSet[] = [
     { id: 1, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Receitas 1', valor: 'R$ 1.05', categoria: 'Categoria 1' },
     { id: 2, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Receitas 2', valor: 'R$ 2.05', categoria: 'Categoria 2' },
     { id: 3, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Receitas 3', valor: 'R$ 3.05', categoria: 'Categroia 3' }
