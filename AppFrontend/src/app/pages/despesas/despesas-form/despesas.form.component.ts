@@ -1,4 +1,4 @@
-﻿import { Component } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { AlertComponent, AlertType } from '../../../core/ui';
@@ -14,7 +14,7 @@ import { formatDateForInput } from '../../../shared/ultils/date.utils';
   standalone: false
 })
 
-export class DespesasFormComponent {
+export class DespesasFormComponent implements OnInit {
   categorias: ICategoria[] = [];
   despesaForm!: FormGroup & IDespesa;
   action: Action | undefined = Action.Create;
