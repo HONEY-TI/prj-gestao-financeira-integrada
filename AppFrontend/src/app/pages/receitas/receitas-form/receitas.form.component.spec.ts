@@ -20,12 +20,12 @@ describe('Unit Test ReceitasFormComponent', () => {
   let component: ReceitasFormComponent;
   let fixture: ComponentFixture<ReceitasFormComponent>;
   let receitaService: ReceitaService;
-  let mockReceitas: IReceita[] = [
+  const mockReceitas: IReceita[] = [
     { id: 1, data: new Date(), descricao: 'Teste Receitas 1', valor: 1.05, categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 2 }},
     { id: 2, data: new Date(), descricao: 'Teste Receitas 2', valor: 2.05, categoria: { id: 2, descricao: 'Categoria 2', idTipoCategoria: 2 }},
     { id: 3, data: new Date(), descricao: 'Teste Receitas 3', valor: 3.05, categoria: { id: 4, descricao: 'Categoria 4', idTipoCategoria: 2 }},
   ];
-  let mockCategorias: ICategoria[] = [
+  const mockCategorias: ICategoria[] = [
     { id: 1, descricao: 'Teste Categoria Recaita 1', idTipoCategoria: 2},
     { id: 2, descricao: 'Teste Categoria Receita 2', idTipoCategoria: 2}
   ];
