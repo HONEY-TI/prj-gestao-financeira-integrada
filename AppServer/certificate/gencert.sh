@@ -8,8 +8,8 @@ set -e
 arquivo_base="${1:-webapi-cert}"
 senha="${2:-12345!}"
 
-chave_privada="${arquivo_base}.key"
-certificado="${arquivo_base}.pem"
+chave_privada="key.pem"
+certificado="cert.pem"
 arquivo_pfx="${arquivo_base}.pfx"
 
 # 🔑 Chave privada (sem prompt de senha)
