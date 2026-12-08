@@ -23,11 +23,11 @@ describe('Unit Test LancamentosComponent', () => {
   let component: LancamentosComponent;
   let fixture: ComponentFixture<LancamentosComponent>;
   let lancamentoService: LancamentoService;
-  let mockLancamentos: ILancamento[] = [
+  const mockLancamentos: ILancamento[] = [
     { id: 1, idDespesa: 1, idReceita: 0, data: formatDateForInput(new Date()), tipoCategoria: 'Despesa', categoria: 'Tipo Catgeoria 1', descricao: 'Teste Descrição categoria 1', valor: 50.98 },
     { id: 2, idDespesa: 0, idReceita: 1, data: formatDateForInput(new Date()), tipoCategoria: 'Receita', categoria: 'Tipo Catgeoria 2', descricao: 'Teste Descrição categoria 2', valor: 100.41 },
   ];
-  let mockLancamentosData: LancamentoDataSet[] = [
+  const mockLancamentosData: LancamentoDataSet[] = [
     { id: 1, data: formatDateForInput(new Date()), tipoCategoria: 'Despesa', categoria: 'Tipo Catgeoria 1', descricao: 'Teste Descrição categoria 1', valor: 'R$ 50.98' },
     { id: 1, data: formatDateForInput(new Date()), tipoCategoria: 'Receita', categoria: 'Tipo Catgeoria 2', descricao: 'Teste Descrição categoria 2', valor: 'R$ 100.41' },
 
@@ -97,7 +97,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should updateDatatable when is called', fakeAsync(() => {
     // Arrange
-    let mockDAtaMesAno = new Date().toISOString();
+    const mockDAtaMesAno = new Date().toISOString();
     const getLancamntosByMesAnoSpy = spyOn(lancamentoService, 'getLancamentosByMesAno').and.returnValue(from(Promise.resolve(mockLancamentos)));
 
     // Act
