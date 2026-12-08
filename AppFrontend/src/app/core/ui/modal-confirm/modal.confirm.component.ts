@@ -17,7 +17,7 @@ export class ModalConfirmComponent {
   }
 
   public open(content: any, _message: string): NgbModalRef {
-    let modalRef = this.modalService.open(content, { keyboard: true });
+    const modalRef = this.modalService.open(content, { keyboard: true });
     modalRef.componentInstance.message = _message;
     return modalRef;
   }
