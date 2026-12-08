@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-footer',
@@ -6,9 +6,4 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./footer.component.scss'],
   standalone: true
 })
-export class FooterComponent implements OnInit {
-
-  constructor() { }
-
-  public ngOnInit(): void { }
-}
+export class FooterComponent { }
