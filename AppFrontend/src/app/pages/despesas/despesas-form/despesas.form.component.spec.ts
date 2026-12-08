@@ -20,12 +20,12 @@ describe('Unit Test DespesasFormComponent', () => {
   let component: DespesasFormComponent;
   let fixture: ComponentFixture<DespesasFormComponent>;
   let despesaService: DespesaService;
-  let mockDespesas: IDespesa[] = [
+  const mockDespesas: IDespesa[] = [
     { id: 1, data: new Date(), descricao: 'Teste Despesas 1', valor: 1.05, dataVencimento: new Date(), categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 1 }},
     { id: 2, data: new Date(), descricao: 'Teste Despesas 2', valor: 2.05, dataVencimento: new Date(), categoria: { id: 2, descricao: 'Categoria 2', idTipoCategoria: 1 }},
     { id: 3, data: new Date(), descricao: 'Teste Despesas 3', valor: 3.05, dataVencimento: new Date(), categoria: { id:41, descricao: 'Categoria 4', idTipoCategoria: 1 }},
   ];
-  let mockCategorias: ICategoria[] = [
+  const mockCategorias: ICategoria[] = [
     { id: 1, descricao: 'Teste Categoria Despesas 1', idTipoCategoria: 1 },
     { id: 2, descricao: 'Teste Categoria Despesas 2', idTipoCategoria: 2 }
   ];
