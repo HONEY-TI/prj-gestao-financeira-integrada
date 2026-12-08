@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { DevToolsGuardService } from './shared/dev-tools-guard-service/dev-tools-guard.service';
+
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
@@ -7,5 +8,5 @@ import { DevToolsGuardService } from './shared/dev-tools-guard-service/dev-tools
 })
 
 export class AppComponent {
-  constructor(private devToolsGuard: DevToolsGuardService) { }
+  private readonly devToolsGuard = inject(DevToolsGuardService);
 }
