@@ -26,14 +26,14 @@ describe('Unit Test DespesasComponent', () => {
   let component: DespesasComponent;
   let fixture: ComponentFixture<DespesasComponent>;
   let despesaService: DespesaService;
-  let mockDespesas: IDespesa[] = [
+  const mockDespesas: IDespesa[] = [
     { id: 1, data: new Date(), descricao: 'Teste Despesas 1', valor: 1.05, dataVencimento: new Date(), categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 1 }},
     { id: 2, data: new Date(), descricao: 'Teste Despesas 2', valor: 2.05, dataVencimento: new Date(), categoria: { id: 2, descricao: 'Categoria 2', idTipoCategoria: 1 }},
     { id: 3, data: new Date(), descricao: 'Teste Despesas 3', valor: 3.05, dataVencimento: null, categoria: { id: 4, descricao: 'Categoria 4', idTipoCategoria: 1 }},
     { id: 4, data: new Date(), descricao: 'Teste Despesas 4', valor: 4.44, dataVencimento: null, categoria: { id: 5, descricao: 'Categoria 5', idTipoCategoria: 1 }},
     { id: 5, data: new Date(), descricao: 'Teste Despesas 5', valor: 5.55, dataVencimento: null, categoria: { id: 6, descricao: 'Categoria 6', idTipoCategoria: 1 }},
   ];
-  let mockDespesasData: DespesaDataSet[] = [
+  const mockDespesasData: DespesaDataSet[] = [
     { id: 1, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Despesas 1', valor: 'R$ 1.05', dataVencimento: formatDateForDisplay(new Date()) ?? '', categoria: 'Categoria 1' },
     { id: 2, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Despesas 2', valor: 'R$ 2.05', dataVencimento: formatDateForDisplay(new Date()) ?? '', categoria: 'Categoria 2' },
     { id: 3, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Despesas 3', valor: 'R$ 3.05', dataVencimento: '', categoria: 'Categroia 3' }
