@@ -44,8 +44,8 @@ export class CategoriasFormComponent implements OnInit {
   }
 
   onSaveClick = () => {
-    let rawValue = this.categoriatForm.getRawValue();
-    let categoria: ICategoria = {
+    const rawValue = this.categoriatForm.getRawValue();
+    const categoria: ICategoria = {
       ...rawValue,
       idTipoCategoria: Number(rawValue.idTipoCategoria)
     };
