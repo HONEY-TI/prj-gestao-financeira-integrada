@@ -45,12 +45,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="certificate\webapi-cert.pem">
+    <Content Include="certificate\cert.pem">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToPublishDirectory>never</CopyToPublishDirectory>
     </Content>
-    <Content Include="certificate\webapi-cert.key">
+    <Content Include="certificate\key.pem">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToPublishDirectory>never</CopyToPublishDirectory>
@@ -73,9 +73,10 @@
 
   </Target>
   <PropertyGroup>
-    <IsDockerBuild Condition="'$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">true</IsDockerBuild>
+    <IsDockerBuild Condition="'$(IsDockerBuild)' == '' and '$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">true</IsDockerBuild>
     <IsDockerBuild Condition="'$(IsDockerBuild)' == ''">false</IsDockerBuild>
   </PropertyGroup>
+
   <Target Name="BuildFrontend"
           BeforeTargets="Build"
           Condition="'$(DesignTimeBuild)' != 'true'">
