@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LoadingComponent } from '..';
 
-
 describe('Unit Test LoadingComponent', () => {
   let component: LoadingComponent;
 
