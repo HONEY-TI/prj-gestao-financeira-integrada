@@ -1,4 +1,4 @@
-import { TestBed, inject } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { CustomInterceptor } from '..';
@@ -67,7 +67,7 @@ describe('ImagemPerfilService Unit Test', () => {
   it('should return cached image if already fetched', () => {
     const cached = new ArrayBuffer(4);
     // Forçar cache
-    (service as any).cachedImage = cached;
+    (service as unknown).cachedImage = cached;
 
     service.getImagemPerfilUsuario().subscribe((response: ArrayBuffer) => {
       expect(response).toBe(cached);
