@@ -98,7 +98,7 @@ export class DespesasFormComponent implements OnInit {
     });
   };
 
-  public editDespesa = (idDespesa: number): void => {
+  public editDespesa = (idDespesa: string | number): void => {
     this.despesaService.getDespesaById(idDespesa).subscribe({
       next: (response: IDespesa) => {
         if (response !== undefined && response !== null) {
@@ -118,7 +118,7 @@ export class DespesasFormComponent implements OnInit {
     });
   };
 
-  deleteDespesa = (idDespesa: number, callBack: () => void) => {
+  deleteDespesa = (idDespesa: string | number, callBack: () => void) => {
     this.despesaService.deleteDespesa(idDespesa).subscribe({
       next: (response: unknown) => {
         if (response) {
