@@ -211,7 +211,7 @@ describe('Unit Test DespesasFormComponent', () => {
   it('should execute editDespesa and setFormDespesas', fakeAsync(() => {
     // Arrange
     const mockDespesa: IDespesa = mockDespesas[0];
-    const mockResponse: any =  mockDespesa;
+    const mockResponse: unknown =  mockDespesa;
     const getDespesasById = spyOn(despesaService, 'getDespesaById').and.returnValue(from(Promise.resolve(mockResponse)));
     const editDespesa = spyOn(component, 'editDespesa').and.callThrough();
 
