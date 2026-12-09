@@ -8,6 +8,7 @@ import { LancamentoDataSet, LancamentoColumns, ILancamento, Action } from "../..
 import { FilterMesAnoService } from "../../services";
 import { LancamentoService } from "../../services/lancamentos";
 import { MenuService } from "../../shared";
+import { formatDateForDisplay } from '../../shared/ultils/date.utils';
 
 @Component({
   selector: 'app-lancamentos',
@@ -76,8 +77,8 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
 
   private parseToLancamentosData(lancamentos: ILancamento[]): LancamentoDataSet[] {
     return lancamentos.map((lancamento: ILancamento) => ({
-      id: lancamento.idDespesa === null ? lancamento.idReceita : lancamento.idDespesa,
-      data: String(lancamento.data ?? ''),
+      id: lancamento.idDespesa ?? lancamento.idReceita ?? '',
+      data: formatDateForDisplay(lancamento.data) ?? '',
       tipoCategoria: lancamento.tipoCategoria,
       categoria: lancamento.categoria,
       descricao: lancamento.descricao,
@@ -90,7 +91,7 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
     }));
   }
 
-  public onClickEdit = (id: number, tipoCategoria: string) => {
+  public onClickEdit = (id: string | number, tipoCategoria: string) => {
     let modalRef: NgbModalRef;
     if (tipoCategoria === 'Despesa') {
       modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true, keyboard: true });
@@ -110,7 +111,7 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
     }
   }
 
-  public onClickDelete = (id: number, tipoCategoria: string) => {
+  public onClickDelete = (id: string | number, tipoCategoria: string) => {
     let modalRef: NgbModalRef;
     if (tipoCategoria === 'Despesa') {
       modalRef = this.modalConfirm.open(ModalConfirmComponent, `Deseja excluir a despesa ${this.dataTable.row.descricao} ?`);
