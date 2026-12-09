@@ -22,13 +22,13 @@ Feature relacionada: `.backlog/features/feature-04-ajuste-ambiente-angular.md`
 | --- | --- |
 | 🌿 Branch de origem | `feature/ajuste-ambiente-angular` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 142 |
+| 📝 Total de commits | 148 |
 | 📁 Arquivos alterados | 107 |
 
 ## 📦 Repositórios/branches atualizados
 
 - **[Repositório principal](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/ajuste-ambiente-angular`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/ajuste-ambiente-angular)
-  - Commits: 142
+  - Commits: 148
   - Arquivos alterados: 107 — ambiente Docker, AppServer, frontend Angular, configurações e testes.
 
 ## Checklist
@@ -182,3 +182,9 @@ Feature relacionada: `.backlog/features/feature-04-ajuste-ambiente-angular.md`
 - `fix(appserver): atualizar appsettings.Development` `AppServer/appsettings.Development.json` - d72918b
 - `fix(appserver): atualizar appsettings` `AppServer/appsettings.json` - 1364d29
 - `chore(appserver): remover gencert` `AppServer/certificate/gencert.sh` - 98f207b
+- `docs(backlog): atualizar documentação da PR 4` `.backlog/pull-request/ajuste-ambiente-angular.md` - 134bb15
+- `fix(categorias): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/categorias/categorias.component.ts` - 0b80d91
+- `fix(despesas): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/despesas/despesas.component.ts` - ed6579d
+- `fix(receitas): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/receitas/receitas.component.ts` - 0d765cc
+- `fix(lancamentos): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/lancamentos/lancamentos.component.ts` - 2c50dce
+- `fix(interceptor): compartilhar refresh e omitir token ausente` `AppFrontend/src/app/shared/interceptors/http.interceptor.service.ts` - bfcccba
