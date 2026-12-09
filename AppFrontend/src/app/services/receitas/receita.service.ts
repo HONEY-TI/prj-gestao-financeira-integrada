@@ -24,7 +24,7 @@ export class ReceitaService extends BaseService {
     return this.httpClient.get<IReceita[]>(`${this.backendUrl}`);
   }
 
-  getReceitaById(idReceita: number): Observable<IReceita> {
+  getReceitaById(idReceita: string | number): Observable<IReceita> {
     return this.httpClient.get<IReceita>(`${this.backendUrl}/GetById/${idReceita}`);
   }
 
@@ -49,7 +49,7 @@ export class ReceitaService extends BaseService {
     };
   }
 
-  deleteReceita(idReceita: number): Observable<boolean> {
+  deleteReceita(idReceita: string | number): Observable<boolean> {
     return this.httpClient.delete<boolean>(`${this.backendUrl}/${idReceita}`);
   }
 }
