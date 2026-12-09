@@ -22,24 +22,37 @@ Feature relacionada: `.backlog/features/feature-04-ajuste-ambiente-angular.md`
 | --- | --- |
 | 🌿 Branch de origem | `feature/ajuste-ambiente-angular` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 148 |
-| 📁 Arquivos alterados | 107 |
+| 📝 Total de commits | 201 |
+| 📁 Arquivos alterados | 138 |
+| ➕ Linhas adicionadas | 2815 |
+| ➖ Linhas removidas | 1999 |
 
 ## 📦 Repositórios/branches atualizados
 
 - **[Repositório principal](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/ajuste-ambiente-angular`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/ajuste-ambiente-angular)
-  - Commits: 148
-  - Arquivos alterados: 107 — ambiente Docker, AppServer, frontend Angular, configurações e testes.
+  - Commits: 201
+  - Arquivos alterados: 138 — ambiente, AppServer, frontend Angular, IDs GUID, testes mockados e testes de integração.
 
 ## Checklist
 
 - [x] Commits separados por arquivo
 - [x] Referência da PR incluída nos commits de conteúdo
 - [x] Alterações revisadas e enviadas para a branch
+- [x] Testes mockados e de integração separados em diretórios próprios
+- [x] Datas de lançamentos exibidas sem horário
 - [ ] Revisão funcional
 - [ ] Validação em ambiente Linux/jail
 
 ## 📝 Commits
+
+Os commits desta atualização foram publicados atomicamente por arquivo, com referência à PR #4.
+Os principais grupos documentados são:
+
+- `test(AppFrontend/e2e/mock)`: testes com API simulada separados em `e2e/mock/`.
+- `test(AppFrontend/e2e/integration)`: testes contra backend real separados em `e2e/integration/`.
+- `refactor(AppFrontend/src/app/core/ui/data-table)`: preservação de GUIDs e rastreamento estável das linhas.
+- `fix(AppFrontend/src/app/pages/lancamentos)`: formatação da data para `dd/MM/yyyy`.
+- `fix(AppFrontend/src/app/model)`: IDs compatíveis com GUIDs e valores numéricos legados.
 
 - `fix(.devcontainer): devcontainer` `.devcontainer/devcontainer.json` - 4fa0c8e
 - `fix(AppFrontend/.vscode): settings` `AppFrontend/.vscode/settings.json` - 98c0743
