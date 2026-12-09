@@ -61,7 +61,7 @@ describe('AcessoComponent', () => {
     spyOn(acessoService, 'createUsuario').and.returnValue(of(response));
 
     // Act
-    (component as any).createAccountFrom.patchValue(controleAcesso);
+    (component as unknown).createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
 
     // Assert
@@ -86,7 +86,7 @@ describe('AcessoComponent', () => {
     spyOn(acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
 
     // Act
-    (component as any).createAccountFrom.patchValue(controleAcesso);
+    (component as unknown).createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
     flush();
 
@@ -96,7 +96,7 @@ describe('AcessoComponent', () => {
 
   it('should toggle senha visibility', () => {
     // Arrange
-    const instance = component as any;
+    const instance = component as unknown;
     instance.showSenha = false;
     instance.eyeIconClass = 'bi-eye';
 
@@ -117,7 +117,7 @@ describe('AcessoComponent', () => {
 
   it('should toggle confirma senha visibility', () => {
     // Arrange
-    const instance = component as any;
+    const instance = component as unknown;
     instance.showConfirmaSenha = false;
     instance.eyeIconClassConfirmaSenha = 'bi-eye';
 
@@ -155,7 +155,7 @@ describe('AcessoComponent', () => {
     spyOn(acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
 
     // Act
-    (component as any).createAccountFrom.patchValue(controleAcesso);
+    (component as unknown).createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
     flush();
 
