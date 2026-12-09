@@ -31,7 +31,7 @@ describe('Unit Test DespesaService', () => {
         { id: 3, data: new Date(), descricao: 'Teste Despesas 3', valor: 3.05, dataVencimento: new Date(), categoria: { id: 4, descricao: 'Categoria 4', idTipoCategoria: 1 } },
       ];
 
-      service.getDespesas().subscribe((response: any) => {
+      service.getDespesas().subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -58,7 +58,7 @@ describe('Unit Test DespesaService', () => {
         categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 1 }
       };
 
-      service.getDespesaById(1).subscribe((response: any) => {
+      service.getDespesaById(1).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -88,7 +88,7 @@ describe('Unit Test DespesaService', () => {
         }
       ];
 
-      service.getDespesasCategorias().subscribe((response: any) => {
+      service.getDespesasCategorias().subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -114,7 +114,7 @@ describe('Unit Test DespesaService', () => {
       };
 
       const mockResponse = { message: true, Despesa: despesa  };
-      service.postDespesa(despesa).subscribe((response: any) => {
+      service.postDespesa(despesa).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -140,7 +140,7 @@ describe('Unit Test DespesaService', () => {
       };
 
       const mockResponse = { message: true, Despesa: despesa  };
-      service.putDespesa(despesa).subscribe((response: any) => {
+      service.putDespesa(despesa).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -159,7 +159,7 @@ describe('Unit Test DespesaService', () => {
       const mockResponse = true;
       const mockIdDespesa = 200;
 
-      service.deleteDespesa(mockIdDespesa).subscribe((response: any) => {
+      service.deleteDespesa(mockIdDespesa).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
