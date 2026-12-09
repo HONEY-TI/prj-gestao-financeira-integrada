@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 
-const dir = 'dist/frontend/browser';
+const dir = 'dist/browser';
 
 const mainFile = fs.readdirSync(dir)
   .find(file => file.startsWith('main') && file.endsWith('.js'));
