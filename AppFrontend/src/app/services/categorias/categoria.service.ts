@@ -22,7 +22,7 @@ export class CategoriaService extends BaseService {
     return this.httpClient.get<ICategoria[]>(`${this.backendUrl}`);
   }
 
-  getCategoriaById(idCategoria: number): Observable<ICategoria> {
+  getCategoriaById(idCategoria: string | number): Observable<ICategoria> {
     return this.httpClient.get<ICategoria>(`${this.backendUrl}/GetById/${idCategoria}`);
   }
 
@@ -34,7 +34,7 @@ export class CategoriaService extends BaseService {
     return this.httpClient.put<ICategoria>(`${this.backendUrl}`, categoria);
   }
 
-  deleteCategoria(idCategoria: number): Observable<void> {
+  deleteCategoria(idCategoria: string | number): Observable<void> {
     return this.httpClient.delete<void>(`${this.backendUrl}/${idCategoria}`);
   }
 }
