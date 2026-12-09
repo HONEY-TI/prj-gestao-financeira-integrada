@@ -9,7 +9,8 @@ import {
 } from '@angular/core';
 import { JQueryService } from '../../../shared/ultils';
 
-export interface DataTableRow { id?: number; tipoCategoria?: string; descricao?: string; data?: string; valor?: string; categoria?: string; dataVencimento?: string; }
+export type DataTableId = string | number;
+export interface DataTableRow { id?: DataTableId; tipoCategoria?: string; descricao?: string; data?: string; valor?: string; categoria?: string; dataVencimento?: string; }
 
 @Component({
   selector: 'app-data-table',
@@ -26,8 +27,8 @@ export class DataTableComponent implements OnInit, OnChanges {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly jqueryService = inject(JQueryService);
 
-  @Input() editAction: (id: number, category: string) => void = () => {};
-  @Input() deleteAction: (id: number, category: string) => void = () => {};
+  @Input() editAction: (id: DataTableId, category: string) => void = () => {};
+  @Input() deleteAction: (id: DataTableId, category: string) => void = () => {};
   @Input() columns: { title: string; data: string }[] = [];
   @Input() data: DataTableRow[] = [];
   row: DataTableRow = {};
@@ -130,7 +131,7 @@ export class DataTableComponent implements OnInit, OnChanges {
     this.changeDetectorRef.detectChanges();
   }
 
-  handleAction(action: string, id: number, _row: DataTableRow, tipoCategoria: string) {
+  handleAction(action: string, id: DataTableId, _row: DataTableRow, tipoCategoria: string) {
     this.row = _row;
     if (action === 'edit') {
       this.editAction(id, tipoCategoria);
