@@ -1,27 +1,40 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  inject,
+} from '@angular/core';
 import { JQueryService } from '../../../shared/ultils';
+
+export interface DataTableRow { id?: number; tipoCategoria?: string; descricao?: string; data?: string; valor?: string; categoria?: string; dataVencimento?: string; }
 
 @Component({
   selector: 'app-data-table',
   templateUrl: './data-table.component.html',
   styleUrls: ['./data-table.component.scss'],
-  standalone: false
+  standalone: false,
 })
-
 export class DataTableComponent implements OnInit, OnChanges {
-  @Input() editAction: Function = () => { };
-  @Input() deleteAction: Function = () => { };
+  protected readonly Number = Number;
+  protected readonly String = String;
+  cellValue(row: DataTableRow, key: string): string | number | undefined {
+    return row[key as keyof DataTableRow] as string | number | undefined;
+  }
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly jqueryService = inject(JQueryService);
+
+  @Input() editAction: (id: number, category: string) => void = () => {};
+  @Input() deleteAction: (id: number, category: string) => void = () => {};
   @Input() columns: { title: string; data: string }[] = [];
-  @Input() data: any[] = [];
-  row: any = [];
+  @Input() data: DataTableRow[] = [];
+  row: DataTableRow = {};
   readonly pageSizeOptions = [5, 10, 25, 50, -1];
   pageSize = 5;
   currentPage = 1;
   searchTerm = '';
-
-  constructor(
-    private readonly changeDetectorRef: ChangeDetectorRef,
-    private readonly jqueryService: JQueryService) { }
 
   ngOnInit(): void {
     this.jqueryService.initializeDataTables();
@@ -39,14 +52,19 @@ export class DataTableComponent implements OnInit, OnChanges {
     this.changeDetectorRef.detectChanges();
   }
 
-  get filteredData(): any[] {
+  get filteredData(): DataTableRow[] {
     const term = this.searchTerm.trim().toLocaleLowerCase();
     if (!term) {
       return this.data;
     }
 
-    return this.data.filter(item => this.columns.some(column =>
-      String(item?.[column.data] ?? '').toLocaleLowerCase().includes(term)));
+    return this.data.filter((item) =>
+      this.columns.some((column) =>
+        String(this.cellValue(item, column.data) ?? '')
+          .toLocaleLowerCase()
+          .includes(term),
+      ),
+    );
   }
 
   get totalPages(): number {
@@ -57,7 +75,7 @@ export class DataTableComponent implements OnInit, OnChanges {
     return Math.max(1, Math.ceil(this.filteredData.length / this.pageSize));
   }
 
-  get paginatedData(): any[] {
+  get paginatedData(): DataTableRow[] {
     if (this.pageSize === -1) {
       return this.filteredData;
     }
@@ -106,13 +124,13 @@ export class DataTableComponent implements OnInit, OnChanges {
     this.currentPage = Math.min(this.currentPage, this.totalPages);
   }
 
-  loadData(newData: any[]) {
+  loadData(newData: DataTableRow[]) {
     this.data = [...newData];
     this.currentPage = 1;
     this.changeDetectorRef.detectChanges();
   }
 
-  handleAction(action: string, id: number, _row: any, tipoCategoria: string) {
+  handleAction(action: string, id: number, _row: DataTableRow, tipoCategoria: string) {
     this.row = _row;
     if (action === 'edit') {
       this.editAction(id, tipoCategoria);
