@@ -1,19 +1,23 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 import { BaseService } from '../abstract/base.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class ImagemPerfilService extends BaseService {
+  httpClient: HttpClient;
+
   private cachedImage: ArrayBuffer | null = null;
 
-  
-    constructor(public httpClient: HttpClient) {
-      super(httpClient, 'Usuario');
-    }
+  constructor() {
+    const httpClient = inject(HttpClient);
+
+    super(httpClient, 'Usuario');
+
+    this.httpClient = httpClient;
+  }
   getImagemPerfilUsuario(): Observable<ArrayBuffer> {
     if (this.cachedImage) {
       return of(this.cachedImage);
@@ -26,7 +30,7 @@ export class ImagemPerfilService extends BaseService {
           if (response && response.byteLength >= 0) {
             this.cachedImage = response;
           }
-        })
+        }),
       );
   }
 
@@ -41,7 +45,7 @@ export class ImagemPerfilService extends BaseService {
           if (response && response.byteLength >= 0) {
             this.cachedImage = response;
           }
-        })
+        }),
       );
   }
 }
