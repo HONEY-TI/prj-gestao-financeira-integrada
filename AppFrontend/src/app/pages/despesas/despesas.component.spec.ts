@@ -145,7 +145,7 @@ describe('Unit Test DespesasComponent', () => {
     spyOn(component.modalForm.modalService, 'open').and.returnValue({
       shown: { subscribe: () => {} },
       componentInstance: {}
-    } as any);
+    } as unknown);
 
     // Act
     component.onClickNovo();
@@ -160,7 +160,7 @@ describe('Unit Test DespesasComponent', () => {
     spyOn(component.modalForm.modalService, 'open').and.returnValue({
       shown: { subscribe: () => {} },
       componentInstance: {}
-    } as any);
+    } as unknown);
 
     // Act
     component.onClickEdit(mockDespesas[1].id!);
@@ -175,7 +175,7 @@ describe('Unit Test DespesasComponent', () => {
     spyOn(component.modalConfirm, 'open').and.returnValue({
       shown: { subscribe: () => {} },
       componentInstance: {}
-    } as any);
+    } as unknown);
 
     // Act
     component.onClickDelete(mockDespesas[0].id!);
