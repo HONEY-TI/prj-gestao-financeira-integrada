@@ -108,7 +108,7 @@ describe('Unit Test CategoriasFormComponent', () => {
 
     // Act
     component.ngOnInit();
-    const formGroup = component.setCategoria(categoria);
+    component.setCategoria(categoria);
 
     // Assert
     expect(spyFormGroup).toHaveBeenCalled();
