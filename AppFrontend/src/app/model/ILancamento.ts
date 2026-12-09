@@ -1,7 +1,7 @@
 ﻿export interface ILancamento {
-  id: number;
-  idDespesa: number;
-  idReceita: number;
+  id: string | number;
+  idDespesa: string | number | null;
+  idReceita: string | number | null;
   data: Date | string | null;
   tipoCategoria: string;
   categoria: string;
