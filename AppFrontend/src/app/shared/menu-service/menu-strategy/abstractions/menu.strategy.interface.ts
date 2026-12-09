@@ -3,15 +3,16 @@ import { Router } from '@angular/router';
 
 @Directive()
 export class MenuStrategy implements OnInit {
-  
+
   protected router = inject(Router);
 
-  constructor(public url: string) {}
+  public url: string;
+  constructor(url: string) { this.url = url; }
 
   ngOnInit() {
     this.navigate();
   }
-  
+
   public navigate() {
     this.router.navigate([this.url]);
   }
