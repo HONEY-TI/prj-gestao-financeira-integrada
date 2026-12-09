@@ -30,7 +30,7 @@ describe('Unit Test AcessoService', () => {
       };
 
       const mockResponse = { message: true };
-      service.signIn(loginData).subscribe((response: any) => {
+      service.signIn(loginData).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
       const expectedUrl = `${environment.backend_url}/acesso/SignIn`;
@@ -54,7 +54,7 @@ describe('Unit Test AcessoService', () => {
       };
 
       const mockResponse = { message: true };
-      service.createUsuario(AcessoData).subscribe((response: any) => {
+      service.createUsuario(AcessoData).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
       const expectedUrl = `${environment.backend_url}/acesso`;
@@ -74,7 +74,7 @@ describe('Unit Test AcessoService', () => {
       };
 
       const mockResponse = { message: true };
-      service.changePassword(login).subscribe((response: any) => {
+      service.changePassword(login).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
