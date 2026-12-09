@@ -1,6 +1,5 @@
 ﻿import { Component, OnInit, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { AuthService } from '../../services/auth';
 import { ImagemPerfilService } from '../../services/imagem-perfil';
@@ -14,29 +13,29 @@ import { ThemeService } from '../ui/theme/theme.service';
   standalone: true,
   imports: [RouterModule, NgbDropdownModule],
 })
+
 export class LayoutComponent implements OnInit {
   private authService = inject(AuthService);
   private router = inject(Router);
-  menuService = inject(MenuService);
+  private menuService = inject(MenuService);
   private imagemPerfilService = inject(ImagemPerfilService);
   private themeService = inject(ThemeService);
 
   urlPerfilImage: string = '../../../../assets/perfil_static.png';
   isOffcanvasOpen = false;
 
+  public ngOnInit(): void {
+    this.initialize();
+  }
+
   public initialize = (): void => {
-    this.imagemPerfilService.getImagemPerfilUsuario().subscribe({
-      next: (response: ArrayBuffer) => {
-        if (response && response.byteLength > 0 && response.byteLength > 1) {
-          const blob = new Blob([response], { type: 'image/png' });
-          this.urlPerfilImage = URL.createObjectURL(blob);
-        } else {
-          this.urlPerfilImage = '../../../../assets/perfil_static.png';
-        }
-      },
-      error: () => {
+    this.imagemPerfilService.getImagemPerfilUsuario().subscribe((response) => {
+      if (response && response.byteLength > 1) {
+        const blob = new Blob([response], { type: 'image/png' });
+        this.urlPerfilImage = URL.createObjectURL(blob);
+      } else {
         this.urlPerfilImage = '../../../../assets/perfil_static.png';
-      },
+      }
     });
   };
 
@@ -61,12 +60,8 @@ export class LayoutComponent implements OnInit {
     this.themeService.toggle();
   }
 
-  public onLogoutClick() {
+  public onLogoutClick(): void {
     this.authService.logout();
     this.router.navigate(['/']);
-  }
-
-  public ngOnInit(): void {
-    this.initialize();
   }
 }
