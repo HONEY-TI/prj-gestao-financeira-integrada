@@ -29,7 +29,7 @@
 <table id="dataTableComponent" class="table table-striped row-border hover">
   <thead>
     <tr>
-      @for (column of columns; track column) {
+      @for (column of columns; track column.data) {
         <th style="width: auto">{{ column.title }}</th>
       }
       <th style="width: 2px"></th>
@@ -37,12 +37,12 @@
     </tr>
   </thead>
   <tbody>
-    @for (row of paginatedData; track row) {
+    @for (row of paginatedData; track row.id) {
       <tr
-        (dblclick)="handleAction('edit', Number(row['id']), row, String(row['tipoCategoria'] ?? ''))"
+        (dblclick)="handleAction('edit', row['id']!, row, String(row['tipoCategoria'] ?? ''))"
         style="cursor: pointer"
       >
-        @for (column of columns; track column) {
+        @for (column of columns; track column.data) {
           <td>
           <span style="cursor: text">{{ cellValue(row, column.data) }}</span>
           </td>
@@ -52,7 +52,7 @@
             class="bg-warning bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1"
           >
             <button type="button" class="btn p-0 border-0 bg-transparent" aria-label="Editar registro"
-              (click)="handleAction('edit', Number(row['id']), row, String(row['tipoCategoria'] ?? ''))"><i
+              (click)="handleAction('edit', row['id']!, row, String(row['tipoCategoria'] ?? ''))"><i
               class="bi bi-pencil-square"
               style="cursor: pointer"
             ></i></button>
@@ -63,7 +63,7 @@
             class="bg-danger bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1"
           >
             <button type="button" class="btn p-0 border-0 bg-transparent" aria-label="Excluir registro"
-              (click)="handleAction('delete', Number(row['id']), row, String(row['tipoCategoria'] ?? ''))"><i
+              (click)="handleAction('delete', row['id']!, row, String(row['tipoCategoria'] ?? ''))"><i
               class="bi bi-trash"
               style="cursor: pointer"
             ></i></button>
