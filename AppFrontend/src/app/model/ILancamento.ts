@@ -2,7 +2,7 @@
   id: number;
   idDespesa: number;
   idReceita: number;
-  data: string;
+  data: Date | string | null;
   tipoCategoria: string;
   categoria: string;
   descricao: string;
