@@ -97,7 +97,7 @@ export class CategoriasComponent implements BarraFerramentaBase, OnInit, AfterVi
     });
   };
 
-  onClickEdit = (idCategoria: number) => {
+  onClickEdit = (idCategoria: string | number) => {
     this.categoriaService.getCategoriaById(idCategoria).subscribe({
       next: (categoria: ICategoria) => {
         if (categoria !== undefined && categoria !== null) this.editCategoria(categoria);
@@ -120,7 +120,7 @@ export class CategoriasComponent implements BarraFerramentaBase, OnInit, AfterVi
     });
   };
 
-  onClickDelete = (idCategoria: number) => {
+  onClickDelete = (idCategoria: string | number) => {
     const modalRef = this.modalConfirm.open(
       ModalConfirmComponent,
       `Deseja excluir a categoria ${this.dataTable.row.descricao} ?`,
@@ -128,7 +128,7 @@ export class CategoriasComponent implements BarraFerramentaBase, OnInit, AfterVi
     modalRef.componentInstance.setConfirmButton(() => this.deleteCategoria(idCategoria));
   };
 
-  deleteCategoria = (idCategoria: number) => {
+  deleteCategoria = (idCategoria: string | number) => {
     this.categoriaService.deleteCategoria(idCategoria).subscribe({
       next: (response: unknown) => {
         if (response === true) {
