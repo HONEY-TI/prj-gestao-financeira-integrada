@@ -96,7 +96,7 @@ export class ReceitasFormComponent implements OnInit {
     });
   };
 
-  public editReceita = (idReceita: number) => {
+  public editReceita = (idReceita: string | number) => {
     this.receitaService.getReceitaById(idReceita).subscribe({
       next: (response: IReceita) => {
         if (response && response !== undefined && response !== null) {
@@ -116,7 +116,7 @@ export class ReceitasFormComponent implements OnInit {
     });
   };
 
-  public deleteReceita = (idReceita: number, callBack: () => void) => {
+  public deleteReceita = (idReceita: string | number, callBack: () => void) => {
     this.receitaService.deleteReceita(idReceita).subscribe({
       next: (response: boolean) => {
         if (response) {
