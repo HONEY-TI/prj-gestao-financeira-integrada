@@ -65,7 +65,7 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
         next: (response: ILancamento[]) => {
           if (response) {
             this.lancamentosData = this.parseToLancamentosData(response);
-            this.dataTable.rerender();
+            this.dataTable.loadData(this.lancamentosData);
           }
         },
         error: (errorMessage: string) => {
