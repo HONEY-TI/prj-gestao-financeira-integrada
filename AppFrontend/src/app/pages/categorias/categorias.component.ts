@@ -49,7 +49,6 @@ export class CategoriasComponent implements BarraFerramentaBase, OnInit, AfterVi
       next: (response: ICategoria[]) => {
         if (response) {
           this.catgoriasData = this.parseToCategoriaData(response);
-          this.updateDatatable();
           this.dataTable.loadData(this.catgoriasData);
           this.dataTable.rerender();
           this.barraFerramenta.setOnChangeDataAno(this.updateDatatable);
@@ -66,7 +65,7 @@ export class CategoriasComponent implements BarraFerramentaBase, OnInit, AfterVi
       next: (response: ICategoria[]) => {
         if (response) {
           this.catgoriasData = this.parseToCategoriaData(response);
-          this.dataTable.rerender();
+          this.dataTable.loadData(this.catgoriasData);
         }
       },
       error: (errorMessage: string) => {
