@@ -1,30 +1,35 @@
-﻿import { Injectable } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
+﻿import { Injectable, inject } from '@angular/core';
+import {
+  HttpInterceptor,
+  HttpRequest,
+  HttpHandler,
+  HttpEvent,
+  HttpErrorResponse,
+} from '@angular/common/http';
 import { Injector } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, finalize,  switchMap, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, finalize, switchMap, throwError } from 'rxjs';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { LoadingComponent } from '../../core/ui';
 import { IAuth } from '../../model';
 import { AcessoService } from '../../services/acesso';
 import { TokenStorageService } from '../../services/auth';
-
+import { environment } from '../../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CustomInterceptor implements HttpInterceptor {
+  private tokenService = inject(TokenStorageService);
+  private modalService = inject(NgbModal);
+  private injector = inject(Injector);
+
   private activeRequests = 0;
   private isModalOpen$ = new BehaviorSubject<boolean>(false);
   private refreshInProgress = false;
   private refreshCall$: Observable<IAuth> | null = null;
-  private loadingModalRef: any = null;
+  private loadingModalRef: import('@ng-bootstrap/ng-bootstrap').NgbModalRef | null = null;
 
-  constructor(
-    private tokenService: TokenStorageService,
-    private modalService: NgbModal,
-    private injector: Injector) { }
-
-  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     this.showLoader();
 
     // 🔹 Identifica se a requisição é para refresh token
@@ -39,25 +44,28 @@ export class CustomInterceptor implements HttpInterceptor {
         }
         return this.handleStandardError(error);
       }),
-      finalize(() => this.hideLoader())
+      finalize(() => this.hideLoader()),
     );
   }
 
-  private conolseLog = (error: unknown): void => {
-    //console.log(error);
-  }
+  private conolseLog = (message: string): void => {
+    if (!environment.production) {
+      console.log(message);
+    }
+  };
 
   /**
    * 🔹 Trata apenas erros normais (400, 403, 404 etc.)
    */
   private handleStandardError(error: HttpErrorResponse) {
-    if (error.ok === false && error.status === 0) return throwError(() => 'Erro de conexão, tente mais tarde.');
+    if (error.ok === false && error.status === 0)
+      return throwError(() => 'Erro de conexão, tente mais tarde.');
     if (error.status === 400) return throwError(() => error.error);
     if (error.status === 403) return throwError(() => 'Acesso não autorizado!');
     if (error.status === 500) {
       this.conolseLog(error.message);
       return throwError(() => error.error);
-    };
+    }
     if (error.status === 404) {
       this.tokenService.signOut();
       return throwError(() => 'Recurso não encontrado.');
@@ -69,7 +77,7 @@ export class CustomInterceptor implements HttpInterceptor {
    * 🔹 Trata especificamente erro 401 (AccessToken inválido/expirado)
    * 🔹 Aguarda a conclusão de qualquer refresh em andamento antes de refazer a requisição
    */
-  private handleRefreshToken(request: HttpRequest<any>, next: HttpHandler) {
+  private handleRefreshToken(request: HttpRequest<unknown>, next: HttpHandler) {
     // Resolve lazily to avoid a cycle while HttpClient builds the interceptor chain.
     const acessoService = this.injector.get(AcessoService);
     const refreshToken = this.tokenService.getRefreshToken();
@@ -86,7 +94,7 @@ export class CustomInterceptor implements HttpInterceptor {
         finalize(() => {
           this.refreshInProgress = false;
           this.refreshCall$ = null;
-        })
+        }),
       );
     }
 
@@ -100,18 +108,18 @@ export class CustomInterceptor implements HttpInterceptor {
       catchError(() => {
         this.tokenService.clear();
         return throwError(() => 'Sessão expirada, faça login novamente.');
-      })
+      }),
     );
   }
 
   /**
    * 🔹 Clona a request e adiciona o Authorization Header
    */
-  private setModifiedRequest(request: HttpRequest<any>) {
+  private setModifiedRequest(request: HttpRequest<unknown>) {
     return request.clone({
       setHeaders: {
-        Authorization: `Bearer ${this.tokenService.getAccessToken()}`
-      }
+        Authorization: `Bearer ${this.tokenService.getAccessToken()}`,
+      },
     });
   }
 
@@ -127,7 +135,7 @@ export class CustomInterceptor implements HttpInterceptor {
         fullscreen: true,
         windowClass: 'loading-modal',
         backdrop: 'static',
-        keyboard: false
+        keyboard: false,
       });
     }
   }
