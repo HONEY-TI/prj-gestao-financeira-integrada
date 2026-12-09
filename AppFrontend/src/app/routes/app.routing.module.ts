@@ -15,6 +15,7 @@ import { LoginComponent } from '../pages/login/login.component';
 
 const routes: Routes = [
   { path: '', component: LoginComponent, pathMatch: 'full' },
+  { path: 'login', component: LoginComponent, pathMatch: 'full' },
   { path: "register", component: AcessoComponent },
   { path: 'home', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'dashboard', canActivate: [AuthGuard], component: DashboardComponent },
@@ -25,6 +26,7 @@ const routes: Routes = [
   { path: 'perfil', canActivate: [AuthGuard], component: PerfilComponent },
   { path: 'configuracoes', canActivate: [AuthGuard], component: ConfiguracoesComponent },
   { path: 'privacy', component: PrivacyComponent },
+  { path: 'pagenotfound', title: 'Página não encontrada', component: PageNotFoundComponent },
   { path: 'blocked', title: 'Página não encontrada', component: PageNotFoundComponent },
   { path: '**', title: 'Página não encontrada', component: PageNotFoundComponent },
 ];
