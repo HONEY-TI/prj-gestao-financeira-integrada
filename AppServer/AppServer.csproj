@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-
   <PropertyGroup>
     <Configuration>Release</Configuration>
     <TargetFramework>net10.0</TargetFramework>
@@ -44,33 +43,28 @@
     <ProjectReference Include="..\src\Application\Application.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Content Include="certificate\cert.pem">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToPublishDirectory>never</CopyToPublishDirectory>
-    </Content>
-    <Content Include="certificate\key.pem">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      <CopyToPublishDirectory>never</CopyToPublishDirectory>
-    </Content>
-  </ItemGroup>
-
   <Target Name="GenerateCertificate"
-        BeforeTargets="Build;Publish"
-        Condition="'$(DesignTimeBuild)' != 'true' AND '$(IsDockerBuild)' != 'true'">
-
+          AfterTargets="PrepareForBuild" >
     <Exec
-        Condition="$([MSBuild]::IsOSPlatform('Linux'))"
+        Condition="$([MSBuild]::IsOSPlatform('Linux')) OR $([MSBuild]::IsOSPlatform('OSX'))"
         WorkingDirectory="$(MSBuildProjectDirectory)/certificate"
         Command="bash gencert.sh" />
-
     <Exec
         Condition="$([MSBuild]::IsOSPlatform('Windows'))"
         WorkingDirectory="$(MSBuildProjectDirectory)\certificate"
         Command="&quot;C:\Program Files\Git\bin\bash.exe&quot; gencert.sh" />
-
+    <ItemGroup>
+      <Content Include="certificate\cert.pem">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        <CopyToPublishDirectory>never</CopyToPublishDirectory>
+      </Content>
+      <Content Include="certificate\key.pem">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+        <CopyToPublishDirectory>never</CopyToPublishDirectory>
+      </Content>
+    </ItemGroup>
   </Target>
   <PropertyGroup>
     <IsDockerBuild Condition="'$(IsDockerBuild)' == '' and '$(DOTNET_RUNNING_IN_CONTAINER)' == 'true'">true</IsDockerBuild>
@@ -80,30 +74,32 @@
   <Target Name="BuildFrontend"
           BeforeTargets="Build"
           Condition="'$(DesignTimeBuild)' != 'true'">
-    <!-- Docker: instala dependências sempre -->
+    <!-- Instala dependências somente for Debug  -->
+    <Exec
+        WorkingDirectory="$(SpaRoot)\"
+        Command="npm i"
+        Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Debug'" />
+
+    <!-- Instala dependências somente for Release -->
     <Exec
         WorkingDirectory="$(SpaRoot)\"
         Command="npm ci"
-        Condition="'$(IsDockerBuild)' == 'true'" />
-    <!-- Local: instala somente se node_modules não existir -->
+        Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
+    <ItemGroup>
+      <NodeModulesFiles Include="$(SpaRoot)\node_modules\**\*" />
+    </ItemGroup>
     <Exec
-        WorkingDirectory="$(SpaRoot)\"
-        Command="npm ci"
-        Condition="'$(IsDockerBuild)' != 'true' AND !Exists('$(SpaRoot)/node_modules')" />
-    <!-- Build Angular -->
-    <Exec
-        WorkingDirectory="$(SpaRoot)\"
-        Command="npm run build" />
+    WorkingDirectory="$(SpaRoot)\"
+    Command="npm ci"
+    Condition="'$(IsDockerBuild)' != 'true' AND '@(NodeModulesFiles)' == ''" />
 
     <ItemGroup>
       <FrontendFiles Include="$(FrontendDistRoot)/**/*" />
     </ItemGroup>
-
     <Copy
         SourceFiles="@(FrontendFiles)"
         DestinationFiles="@(FrontendFiles->'$(MSBuildProjectDirectory)/wwwroot/%(RecursiveDir)%(Filename)%(Extension)')"
         SkipUnchangedFiles="true" />
-
   </Target>
 
   <Target Name="PublishFrontend" AfterTargets="ComputeFilesToPublish">
@@ -117,5 +113,4 @@
       </ResolvedFileToPublish>
     </ItemGroup>
   </Target>
-
 </Project>
