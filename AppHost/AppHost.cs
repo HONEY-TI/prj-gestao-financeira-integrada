@@ -7,7 +7,7 @@ var cache = builder.AddRedisCache("cache",
     useExternalByDefault: true);
 
 var server = builder
-    .AddProject<Projects.AppServer>("backend")
+    .AddProject<Projects.AppServer>("server")
     .WithReference(cache)
     .WaitFor(cache)
     .WithExternalHttpEndpoints();
@@ -20,8 +20,8 @@ builder.AddServerHealthResources(
     ("health-details", "/health/details", "Health Details"),
     ("health-ui", "/health-ui", "Health Checks UI"));
 
-var webfrontend = builder
-    .AddNpmApp("frontend", "../AppFrontend", "start")
+builder
+    .AddNpmApp("webfrontend", "../AppFrontend", "start")
     .WithReference(server)
     .WaitFor(server)
     .WithHttpEndpoint(env: "PORT")
