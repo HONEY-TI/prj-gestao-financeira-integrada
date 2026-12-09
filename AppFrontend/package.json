@@ -11,7 +11,7 @@
     "start:appserver-debug": "cross-env API_URL=http://localhost:5489 ng serve --port 4201",
     "start:appserver-release": "cross-env API_URL=http://localhost:5490 ng serve --port 4201",
     "audit": "npm audit --omit=dev",
-    "build": "ng build && tsx obfuscate.ts",
+    "build": "ng build",
     "lint": "npx eslint src --ext .ts --fix",
     "lint:check": "npx eslint src --ext .ts",
     "watch": "ng build --watch --configuration development",
@@ -79,7 +79,6 @@
     "karma-jasmine-html-reporter": "^2.3.0",
     "prettier": "^3.8.1",
     "run-script-os": "^1.1.6",
-    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2"
   },
