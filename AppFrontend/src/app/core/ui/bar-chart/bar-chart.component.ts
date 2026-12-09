@@ -1,5 +1,5 @@
-import { ChangeDetectorRef, Component, Input, OnInit, ViewChild } from '@angular/core';
-import { ChartData, ChartEvent, ChartType } from 'chart.js';
+import { ChangeDetectorRef, Component, Input, OnInit, ViewChild, inject } from '@angular/core';
+import { ChartData, ChartDataset, ChartOptions } from 'chart.js';
 import { BaseChartDirective, NgChartsModule } from 'ng2-charts';
 import DataLabelsPlugin from 'chartjs-plugin-datalabels';
 import { ViewportRuler } from '@angular/cdk/scrolling';
@@ -9,17 +9,17 @@ import { ViewportRuler } from '@angular/cdk/scrolling';
   templateUrl: './bar-chart.component.html',
   styleUrls: ['./bar-chart.component.scss'],
   imports: [NgChartsModule],
-  standalone: true
+  standalone: true,
 })
-
 export class BarChartComponent implements OnInit {
+  private viewportRuler = inject(ViewportRuler);
+  private cdr = inject(ChangeDetectorRef);
+
   @ViewChild(BaseChartDirective) chart: BaseChartDirective | undefined;
-  @Input() datasets: any[] = [];
-  private resizeTimeout: any;
+  @Input() datasets: ChartDataset<'bar'>[] = [];
+  private resizeTimeout: ReturnType<typeof setTimeout> | undefined;
 
-  constructor(private viewportRuler: ViewportRuler, private cdr: ChangeDetectorRef) { }
-
-  public barChartOptions: any = {
+  public barChartOptions: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -27,24 +27,24 @@ export class BarChartComponent implements OnInit {
         display: true,
         labels: {
           font: {
-            size: 14
-          }
-        }
+            size: 14,
+          },
+        },
       },
       datalabels: {
         font: {
-          size: 8
+          size: 8,
         },
         anchor: 'end',
         align: 'end',
-        formatter: (value: number, _context: unknown) => {
+        formatter: (value: number) => {
           return new Intl.NumberFormat('pt-BR', {
             style: 'currency',
             currency: 'BRL',
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
           }).format(value);
-        }
+        },
       },
       tooltip: {
         callbacks: {
@@ -55,40 +55,50 @@ export class BarChartComponent implements OnInit {
               label += ': ';
             }
             if (context.parsed.y !== null) {
-              label += new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(context.parsed.y);
+              label += new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+              }).format(context.parsed.y);
             }
             return label;
-          }
-        }
-      }
-    }
+          },
+        },
+      },
+    },
   };
 
-  public barChartType: ChartType = 'bar';
+  public barChartType = 'bar' as const;
   public barChartPlugins = [DataLabelsPlugin];
 
   public barChartData: ChartData<'bar'> = {
-    labels: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
-    datasets: this.datasets
+    labels: [
+      'Janeiro',
+      'Fevereiro',
+      'Março',
+      'Abril',
+      'Maio',
+      'Junho',
+      'Julho',
+      'Agosto',
+      'Setembro',
+      'Outubro',
+      'Novembro',
+      'Dezembro',
+    ],
+    datasets: this.datasets,
   };
 
-  public chartClicked({ event, active }: { event?: ChartEvent, active?: {}[] }): void {
-    /* Controle de Eventos  OnCliked */
-    //console.log(event, active);
-  }
+  public chartClicked(event: object): void { void event; }
 
-  public chartHovered({ event, active }: { event?: ChartEvent, active?: {}[] }): void {
-      /* Controle de Eventos  OnHover */
-      //console.log(event, active);
-  }
+  public chartHovered(event: object): void { void event; }
 
-  public loadBarChart(lables: any[], datasetes: any[]): void {
+  public loadBarChart(lables: (string | number)[], datasetes: ChartDataset<'bar'>[]): void {
     this.barChartData.labels = lables;
     this.barChartData.datasets = datasetes;
     this.chart?.update();
   }
 
-  public updateBarChart(datasetes: any[]): void {
+  public updateBarChart(datasetes: ChartDataset<'bar'>[]): void {
     this.barChartData.datasets = datasetes;
     this.chart?.update();
   }
