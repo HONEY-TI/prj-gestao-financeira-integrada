@@ -24,7 +24,7 @@ export class DespesaService extends BaseService {
     return this.httpClient.get<IDespesa[]>(`${this.backendUrl}`);
   }
 
-  getDespesaById(idDespesa: number): Observable<IDespesa> {
+  getDespesaById(idDespesa: string | number): Observable<IDespesa> {
     return this.httpClient.get<IDespesa>(`${this.backendUrl}/GetById/${idDespesa}`);
   }
 
@@ -50,7 +50,7 @@ export class DespesaService extends BaseService {
     };
   }
 
-  deleteDespesa(idDespesa: number): Observable<void> {
+  deleteDespesa(idDespesa: string | number): Observable<void> {
     return this.httpClient.delete<void>(`${this.backendUrl}/${idDespesa}`);
   }
 }
