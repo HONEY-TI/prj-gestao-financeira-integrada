@@ -1,46 +1,55 @@
 ﻿import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IReceita } from '../../model';
+import { ICategoria } from '../../model';
+import { Observable } from 'rxjs';
 import { formatDateForApi } from '../../shared/ultils/date.utils';
 import { BaseService } from '../abstract/base.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class ReceitaService extends BaseService {
-  constructor(public httpClient: HttpClient) {
+  httpClient: HttpClient;
+
+  constructor() {
+    const httpClient = inject(HttpClient);
+
     super(httpClient, 'Receita');
+
+    this.httpClient = httpClient;
   }
 
-  getReceitas(): any {
-    return this.httpClient.get(`${ this.backendUrl }`);
+  getReceitas(): Observable<IReceita[]> {
+    return this.httpClient.get<IReceita[]>(`${this.backendUrl}`);
   }
 
-  getReceitaById(idReceita: number): any {
-    return this.httpClient.get(`${ this.backendUrl }/GetById/${idReceita}`);
+  getReceitaById(idReceita: string | number): Observable<IReceita> {
+    return this.httpClient.get<IReceita>(`${this.backendUrl}/GetById/${idReceita}`);
   }
 
-  getReceitasCategorias(): any {
-    return this.httpClient.get(`${ this.backendUrl.replace('/Receita', '/Categoria') }/GetByTipoCategoria/2`);
+  getReceitasCategorias(): Observable<ICategoria[]> {
+    return this.httpClient.get<ICategoria[]>(
+      `${this.backendUrl.replace('/Receita', '/Categoria')}/GetByTipoCategoria/2`,
+    );
   }
 
-  postReceita(receita: IReceita): any {
+  postReceita(receita: IReceita): Observable<IReceita> {
     return this.httpClient.post<IReceita>(`${this.backendUrl}`, this.toApiModel(receita));
   }
 
-  putReceita(receita: IReceita): any {
+  putReceita(receita: IReceita): Observable<IReceita> {
     return this.httpClient.put<IReceita>(`${this.backendUrl}`, this.toApiModel(receita));
   }
 
   private toApiModel(receita: IReceita): IReceita {
     return {
       ...receita,
-      data: formatDateForApi(receita.data)
+      data: formatDateForApi(receita.data),
     };
   }
 
-  deleteReceita(idReceita: number): any {
-    return this.httpClient.delete(`${ this.backendUrl }/${idReceita}`);
+  deleteReceita(idReceita: string | number): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.backendUrl}/${idReceita}`);
   }
 }

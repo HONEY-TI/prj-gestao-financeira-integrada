@@ -1,4 +1,4 @@
-﻿import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { formatDateForInput } from '../../../shared/ultils/date.utils';
@@ -11,23 +11,21 @@ import { CustomValidators } from '../../validators';
   selector: 'app-receitas-form',
   templateUrl: './receitas.form.component.html',
   styleUrls: ['./receitas.form.component.scss'],
-  standalone: false
+  standalone: false,
 })
+export class ReceitasFormComponent implements OnInit {
+  formbuilder = inject(FormBuilder);
+  modalAlert = inject(AlertComponent);
+  activeModal = inject(NgbActiveModal);
+  receitaService = inject(ReceitaService);
 
-export class ReceitasFormComponent {
   categorias: ICategoria[] = [];
   receitaForm!: FormGroup & IReceita;
   action: Action | undefined = Action.Create;
-  refresh: Function = () => { };  
-  setRefresh(_refresh: Function): void {
+  refresh: () => void = () => {};
+  setRefresh(_refresh: () => void): void {
     this.refresh = _refresh;
   }
-
-  constructor(
-    public formbuilder: FormBuilder,
-    public modalAlert: AlertComponent,
-    public activeModal: NgbActiveModal,
-    public receitaService: ReceitaService ) { }
 
   public ngOnInit(): void {
     this.getCatgeoriasFromReceitas();
@@ -51,87 +49,86 @@ export class ReceitasFormComponent {
       default:
         this.modalAlert.open(AlertComponent, 'Ação não pode ser realizada.', AlertType.Warning);
     }
-  }
+  };
 
   public getCatgeoriasFromReceitas = () => {
-    this.receitaService.getReceitasCategorias()
-      .subscribe({
-        next: (result: ICategoria[]) => {
-          if (result)
-            this.categorias = result;
-        },
-        error: (errorMessage: string) => {
-          this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
-        }
-      });
-  }
+    this.receitaService.getReceitasCategorias().subscribe({
+      next: (result: ICategoria[]) => {
+        if (result) this.categorias = result;
+      },
+      error: (errorMessage: string) => {
+        this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+      },
+    });
+  };
 
   public saveCreateReceita = () => {
-    this.receitaService.postReceita(this.receitaForm.getRawValue() as IReceita)
-      .subscribe({
-        next: (result: IReceita) => {
-          if (result) {
-            this.activeModal.close();
-            this.refresh();
-            this.modalAlert.open(AlertComponent, 'Receita cadastrada com Sucesso.', AlertType.Success);
-          }
-        },
-        error: (errorMessage: string) => {
-          this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+    this.receitaService.postReceita(this.receitaForm.getRawValue() as IReceita).subscribe({
+      next: (result: IReceita) => {
+        if (result) {
+          this.activeModal.close();
+          this.refresh();
+          this.modalAlert.open(
+            AlertComponent,
+            'Receita cadastrada com Sucesso.',
+            AlertType.Success,
+          );
         }
-      });
-  }
+      },
+      error: (errorMessage: string) => {
+        this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+      },
+    });
+  };
 
   public saveEditReceita = () => {
-    this.receitaService.putReceita(this.receitaForm.getRawValue() as IReceita)
-      .subscribe({
-        next: (response: IReceita) => {
-          if (response !== undefined && response !== null && response) {
-            this.activeModal.close();
-            this.refresh();
-            this.modalAlert.open(AlertComponent, 'Receita alterada com Sucesso.', AlertType.Success);
-          }
-        },
-        error: (errorMessage: string) => {
-          this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+    this.receitaService.putReceita(this.receitaForm.getRawValue() as IReceita).subscribe({
+      next: (response: IReceita) => {
+        if (response !== undefined && response !== null && response) {
+          this.activeModal.close();
+          this.refresh();
+          this.modalAlert.open(AlertComponent, 'Receita alterada com Sucesso.', AlertType.Success);
         }
-      });
-  }
+      },
+      error: (errorMessage: string) => {
+        this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+      },
+    });
+  };
 
-  public editReceita = (idReceita: number) => {
-    this.receitaService.getReceitaById(idReceita)
-      .subscribe({
-        next: (response: IReceita) => {
-          if (response && response !== undefined && response !== null){
-            const receitaData = response
-            this.receitaForm.patchValue(receitaData);
-            const categoriaSelecionada = this.categorias.find(c => c.id === receitaData.categoria?.id);
-            if (categoriaSelecionada) {
-              this.receitaForm.get('categoria')?.setValue(categoriaSelecionada);
-            }
+  public editReceita = (idReceita: string | number) => {
+    this.receitaService.getReceitaById(idReceita).subscribe({
+      next: (response: IReceita) => {
+        if (response && response !== undefined && response !== null) {
+          const receitaData = response;
+          this.receitaForm.patchValue(receitaData);
+          const categoriaSelecionada = this.categorias.find(
+            (c) => c.id === receitaData.categoria?.id,
+          );
+          if (categoriaSelecionada) {
+            this.receitaForm.get('categoria')?.setValue(categoriaSelecionada);
           }
-        },
-        error: (errorMessage: string) => {
-          this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
         }
-      });
-  }
+      },
+      error: (errorMessage: string) => {
+        this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+      },
+    });
+  };
 
-  public deleteReceita = (idReceita: number, callBack: Function) => {
-    this.receitaService.deleteReceita(idReceita)
-      .subscribe({
-        next: (response: boolean) => {
-          if (response) {
-            callBack();
-            this.modalAlert.open(AlertComponent, 'Receita excluída com sucesso', AlertType.Success);
-          }
-          else {
-            this.modalAlert.open(AlertComponent, 'Erro ao excluír receita', AlertType.Warning);
-          }
-        },
-        error: (errorMessage: string) => {
-          this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+  public deleteReceita = (idReceita: string | number, callBack: () => void) => {
+    this.receitaService.deleteReceita(idReceita).subscribe({
+      next: (response: boolean) => {
+        if (response) {
+          callBack();
+          this.modalAlert.open(AlertComponent, 'Receita excluída com sucesso', AlertType.Success);
+        } else {
+          this.modalAlert.open(AlertComponent, 'Erro ao excluír receita', AlertType.Warning);
         }
-      });
-  }
+      },
+      error: (errorMessage: string) => {
+        this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+      },
+    });
+  };
 }

@@ -16,7 +16,7 @@ describe('ChangeAvatarComponent', () => {
       'updateImagemPerfilUsuario'
     ]);
     alertSpy = jasmine.createSpyObj('AlertComponent', ['open']);
-    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null as any));
+    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null as unknown));
 
     await TestBed.configureTestingModule({
       declarations: [ChangeAvatarComponent],
@@ -33,7 +33,7 @@ describe('ChangeAvatarComponent', () => {
 
   it('should initialize with default image when service returns null', () => {
     // Arrange
-    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null as any));
+    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null as unknown));
 
     // Act
     component.initialize();

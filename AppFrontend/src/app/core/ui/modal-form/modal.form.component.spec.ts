@@ -5,7 +5,6 @@ import { ModalFormComponent } from '..';
 describe('ModalFormComponent', () => {
   let component: ModalFormComponent;
   let fixture: ComponentFixture<ModalFormComponent>;
-  let modalService: NgbModal;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -16,7 +15,6 @@ describe('ModalFormComponent', () => {
     fixture = TestBed.createComponent(ModalFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-    modalService = TestBed.inject(NgbModal);
   });
 
   it('should create', () => {

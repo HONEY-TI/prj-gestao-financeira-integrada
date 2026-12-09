@@ -1,5 +1,5 @@
 export interface CategoriaDataSet {
-  id: number;
+  id: string | number;
   descricao: string;
   tipoCategoria: string;
 }

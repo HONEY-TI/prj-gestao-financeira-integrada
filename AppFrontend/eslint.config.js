@@ -21,6 +21,8 @@ export default tseslint.config(
         'error',
         { type: 'element', prefix: 'app', style: 'kebab-case' },
       ],
+      '@angular-eslint/prefer-standalone': 'off'
+
     },
   },
   {

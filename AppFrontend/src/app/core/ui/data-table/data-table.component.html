@@ -1,44 +1,76 @@
 <div class="data-table-toolbar" aria-label="Controles da tabela">
   <label class="page-size-control">
     <span>Mostrando</span>
-    <select [value]="pageSize" (change)="onPageSizeChange($any($event.target).value)" aria-label="Registros por página">
-      <option *ngFor="let option of pageSizeOptions" [value]="option">
-        {{ option === -1 ? 'Todos' : option }}
-      </option>
+    <select
+      [value]="pageSize"
+      (change)="onPageSizeChange($any($event.target).value)"
+      aria-label="Registros por página"
+    >
+      @for (option of pageSizeOptions; track option) {
+        <option [value]="option">
+          {{ option === -1 ? 'Todos' : option }}
+        </option>
+      }
     </select>
     <span>registros por página</span>
   </label>
 
   <label class="search-control">
     <span>Pesquisar:</span>
-    <input type="search" [value]="searchTerm" (input)="onSearch($any($event.target).value)" aria-label="Pesquisar" />
+    <input
+      type="search"
+      [value]="searchTerm"
+      (input)="onSearch($any($event.target).value)"
+      aria-label="Pesquisar"
+    />
   </label>
 </div>
 
 <table id="dataTableComponent" class="table table-striped row-border hover">
   <thead>
     <tr>
-      <th *ngFor="let column of columns" style="width:auto;" >{{ column.title }}</th>
-      <th style="width:2px;"></th>
-      <th style="width:2px;"></th>
+      @for (column of columns; track column.data) {
+        <th style="width: auto">{{ column.title }}</th>
+      }
+      <th style="width: 2px"></th>
+      <th style="width: 2px"></th>
     </tr>
   </thead>
   <tbody>
-    <tr *ngFor="let row of paginatedData" (dblclick)="handleAction('edit', row['id'], row, row['tipoCategoria'])" style="cursor: pointer;"  >
-      <td *ngFor="let column of columns" >
-          <span style="cursor: text;">{{ row[column.data] }}</span>
-      </td>
-      <td >
-        <div class="bg-warning bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1">
-          <i class="bi bi-pencil-square" (click)="handleAction('edit', row['id'], row, row['tipoCategoria'])" style="cursor: pointer;"></i>
-        </div>
-      </td>
-      <td>
-          <div class="bg-danger bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1">
-            <i class="bi bi-trash " (click)="handleAction('delete', row['id'], row, row['tipoCategoria'])" style="cursor: pointer;"></i>
-        </div>
-      </td>
-    </tr>
+    @for (row of paginatedData; track row.id) {
+      <tr
+        (dblclick)="handleAction('edit', row['id']!, row, String(row['tipoCategoria'] ?? ''))"
+        style="cursor: pointer"
+      >
+        @for (column of columns; track column.data) {
+          <td>
+          <span style="cursor: text">{{ cellValue(row, column.data) }}</span>
+          </td>
+        }
+        <td>
+          <div
+            class="bg-warning bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1"
+          >
+            <button type="button" class="btn p-0 border-0 bg-transparent" aria-label="Editar registro"
+              (click)="handleAction('edit', row['id']!, row, String(row['tipoCategoria'] ?? ''))"><i
+              class="bi bi-pencil-square"
+              style="cursor: pointer"
+            ></i></button>
+          </div>
+        </td>
+        <td>
+          <div
+            class="bg-danger bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1"
+          >
+            <button type="button" class="btn p-0 border-0 bg-transparent" aria-label="Excluir registro"
+              (click)="handleAction('delete', row['id']!, row, String(row['tipoCategoria'] ?? ''))"><i
+              class="bi bi-trash"
+              style="cursor: pointer"
+            ></i></button>
+          </div>
+        </td>
+      </tr>
+    }
   </tbody>
 </table>
 
@@ -47,10 +79,24 @@
     Mostrando {{ firstRecord }} a {{ lastRecord }} de {{ filteredData.length }} registros
   </span>
   <div class="pagination-controls" aria-label="Paginação">
-    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="previousPage()"
-      [disabled]="currentPage === 1" aria-label="Página anterior">Anterior</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      (click)="previousPage()"
+      [disabled]="currentPage === 1"
+      aria-label="Página anterior"
+    >
+      Anterior
+    </button>
     <span>Página {{ currentPage }} de {{ totalPages }}</span>
-    <button type="button" class="btn btn-outline-secondary btn-sm" (click)="nextPage()"
-      [disabled]="currentPage === totalPages" aria-label="Próxima página">Próximo</button>
+    <button
+      type="button"
+      class="btn btn-outline-secondary btn-sm"
+      (click)="nextPage()"
+      [disabled]="currentPage === totalPages"
+      aria-label="Próxima página"
+    >
+      Próximo
+    </button>
   </div>
 </div>

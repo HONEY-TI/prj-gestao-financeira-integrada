@@ -1,5 +1,5 @@
 ﻿export interface ICategoria {
-  id: number;
+  id: string | number;
   descricao: string;
   idTipoCategoria: number;
 }

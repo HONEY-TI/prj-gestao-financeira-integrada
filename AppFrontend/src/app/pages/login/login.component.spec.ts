@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed, fakeAsync, flush } from "@angular/core/testi
 import { Router } from "@angular/router";
 import { of, throwError } from "rxjs";
 import { FormBuilder, ReactiveFormsModule } from "@angular/forms";
-import { Platform } from '@ionic/angular';
 
 import { LoginComponent } from "./login.component";
 import { AlertComponent, AlertType } from "../../core/ui";

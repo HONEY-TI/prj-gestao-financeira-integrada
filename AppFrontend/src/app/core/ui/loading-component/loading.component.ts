@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 
 @Component({
-  standalone: true,
-  template: '<p class="loading-modal spinner-border text-primary position-absolute top-50" role="status"></p>'
+  selector: 'app-loading',
+  template: `<div class="spinner-border text-primary position-absolute top-50 start-50" role="status"></div>`,
+  standalone: false
 })
-
-export class LoadingComponent {}
+export class LoadingComponent { }

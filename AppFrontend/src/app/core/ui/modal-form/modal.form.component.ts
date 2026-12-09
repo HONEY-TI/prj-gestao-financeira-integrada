@@ -1,19 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, TemplateRef, Type, inject } from '@angular/core';
 import { NgbModalConfig, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 @Component({
   selector: 'app-modal-form',
-  template: ''
+  template: '',
 })
 export class ModalFormComponent {
+  config = inject(NgbModalConfig);
+  modalService = inject(NgbModal);
 
-  constructor(public config: NgbModalConfig, public modalService: NgbModal) {
-		config.backdrop = 'static';
-		config.keyboard = true;
-	}
+  constructor() {
+    const config = this.config;
 
-	public open(content: any): void  {
-		this.modalService.open(content, { centered: true, keyboard: true });
-	}
+    config.backdrop = 'static';
+    config.keyboard = true;
+  }
+
+  public open(content: Type<unknown> | TemplateRef<unknown>): void {
+    this.modalService.open(content, { centered: true, keyboard: true });
+  }
 
   public close(): void {
     this.modalService.dismissAll();

@@ -17,8 +17,8 @@ describe('Unit Test DashboardComponent', () => {
   let mockAuthService: jasmine.SpyObj<AuthService>;
   let mockDashboardService: DashboardService;
 
-  let mockLabels: string[] = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
-  let mockDatasets: any[] = [
+  const mockLabels: string[] = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const mockDatasets: unknown[] = [
     { label: 'Despesas', data: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
     { label: 'Receitas', data: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0] }
   ]
@@ -52,7 +52,7 @@ describe('Unit Test DashboardComponent', () => {
 
   it('should initializeChart', fakeAsync(() => {
     // Arrange
-    let mockChartData = { labels: mockLabels, datasets: mockDatasets };
+    const mockChartData = { labels: mockLabels, datasets: mockDatasets };
     const spyOnGetDataGraphicByYear = spyOn(mockDashboardService, 'getDataGraphicByYear').and.returnValue(from(Promise.resolve(mockChartData)));
     spyOn(component, 'updateChart').and.callThrough();
 
@@ -84,8 +84,8 @@ describe('Unit Test DashboardComponent', () => {
 
   it('should updateChart', fakeAsync(() => {
     // Arrange
-    let mockFilterAno = String(new Date().getFullYear());
-    let mockChartData = { labels: mockLabels, datasets: mockDatasets };
+    const mockFilterAno = String(new Date().getFullYear());
+    const mockChartData = { labels: mockLabels, datasets: mockDatasets };
     const spyOnGetDataGraphicByYear = spyOn(mockDashboardService, 'getDataGraphicByYear').and.returnValue(from(Promise.resolve(mockChartData)));
     spyOn(component, 'updateChart').and.callThrough();
 

@@ -1,4 +1,5 @@
-﻿import { Component, OnInit, ViewChild } from "@angular/core";
+import { Component, OnInit, ViewChild, inject } from "@angular/core";
+import { NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { AfterViewInit } from "@angular/core";
 import { DespesasFormComponent } from "../despesas/despesas-form/despesas.form.component";
 import { ReceitasFormComponent } from "../receitas/receitas-form/receitas.form.component";
@@ -7,6 +8,7 @@ import { LancamentoDataSet, LancamentoColumns, ILancamento, Action } from "../..
 import { FilterMesAnoService } from "../../services";
 import { LancamentoService } from "../../services/lancamentos";
 import { MenuService } from "../../shared";
+import { formatDateForDisplay } from '../../shared/ultils/date.utils';
 
 @Component({
   selector: 'app-lancamentos',
@@ -22,16 +24,16 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
   dataTable!: DataTableComponent;
   lancamentosData: LancamentoDataSet[] = [];
   columns = LancamentoColumns;
+  private menuService: MenuService = inject(MenuService);
+  public modalAlert: AlertComponent = inject(AlertComponent);
+  public modalForm: ModalFormComponent = inject(ModalFormComponent);
+  public modalConfirm: ModalConfirmComponent = inject(ModalConfirmComponent);
+  public lancamentoservice: LancamentoService = inject(LancamentoService);
+  private despesasFormComponent: DespesasFormComponent = inject(DespesasFormComponent);
+  private receitasFormComponent: ReceitasFormComponent = inject(ReceitasFormComponent);
+  public filterMesAnoService: FilterMesAnoService = inject(FilterMesAnoService);
 
-  constructor(
-    private menuService: MenuService,
-    public modalAlert: AlertComponent,
-    public modalForm: ModalFormComponent,
-    public modalConfirm: ModalConfirmComponent,
-    public lancamentoservice: LancamentoService,
-    private despesasFormComponent: DespesasFormComponent,
-    private receitasFormComponent: ReceitasFormComponent,
-    public filterMesAnoService: FilterMesAnoService) { }
+  constructor() { }
 
   public ngOnInit() {
     this.menuService.setMenuSelecionado(5, false);
@@ -64,7 +66,7 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
         next: (response: ILancamento[]) => {
           if (response) {
             this.lancamentosData = this.parseToLancamentosData(response);
-            this.dataTable.rerender();
+            this.dataTable.loadData(this.lancamentosData);
           }
         },
         error: (errorMessage: string) => {
@@ -75,8 +77,8 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
 
   private parseToLancamentosData(lancamentos: ILancamento[]): LancamentoDataSet[] {
     return lancamentos.map((lancamento: ILancamento) => ({
-      id: lancamento.idDespesa === null ? lancamento.idReceita : lancamento.idDespesa,
-      data: lancamento.data,
+      id: lancamento.idDespesa ?? lancamento.idReceita ?? '',
+      data: formatDateForDisplay(lancamento.data) ?? '',
       tipoCategoria: lancamento.tipoCategoria,
       categoria: lancamento.categoria,
       descricao: lancamento.descricao,
@@ -89,8 +91,8 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
     }));
   }
 
-  public onClickEdit = (id: number, tipoCategoria: string) => {
-    let modalRef: any;
+  public onClickEdit = (id: string | number, tipoCategoria: string) => {
+    let modalRef: NgbModalRef;
     if (tipoCategoria === 'Despesa') {
       modalRef = this.modalForm.modalService.open(DespesasFormComponent, { centered: true, keyboard: true });
       modalRef.shown.subscribe(() => {
@@ -109,8 +111,8 @@ export class LancamentosComponent implements OnInit, AfterViewInit {
     }
   }
 
-  public onClickDelete = (id: number, tipoCategoria: string) => {
-    let modalRef: any;
+  public onClickDelete = (id: string | number, tipoCategoria: string) => {
+    let modalRef: NgbModalRef;
     if (tipoCategoria === 'Despesa') {
       modalRef = this.modalConfirm.open(ModalConfirmComponent, `Deseja excluir a despesa ${this.dataTable.row.descricao} ?`);
       modalRef.shown.subscribe(() => {

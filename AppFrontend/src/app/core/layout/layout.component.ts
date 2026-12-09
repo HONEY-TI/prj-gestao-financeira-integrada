@@ -1,48 +1,44 @@
-﻿import { Component, OnInit } from "@angular/core";
-import { Router, RouterModule } from "@angular/router";
-import { CommonModule } from '@angular/common';
+﻿import { Component, OnInit, inject } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
-import { AuthService } from "../../services/auth";
-import { ImagemPerfilService } from "../../services/imagem-perfil";
-import { MenuService } from "../../shared";
-import { ThemeService } from "../ui/theme/theme.service";
-
+import { AuthService } from '../../services/auth';
+import { ImagemPerfilService } from '../../services/imagem-perfil';
+import { MenuService } from '../../shared';
+import { ThemeService } from '../ui/theme/theme.service';
 
 @Component({
   selector: 'app-layout',
   templateUrl: './layout.component.html',
   styleUrls: ['./layout.component.scss'],
   standalone: true,
-  imports: [CommonModule, RouterModule, NgbDropdownModule]
+  imports: [RouterModule, NgbDropdownModule],
 })
 
 export class LayoutComponent implements OnInit {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+  private menuService = inject(MenuService);
+  private imagemPerfilService = inject(ImagemPerfilService);
+  private themeService = inject(ThemeService);
+
   urlPerfilImage: string = '../../../../assets/perfil_static.png';
   isOffcanvasOpen = false;
-  constructor(
-    private authService: AuthService,
-    private router: Router,
-    public menuService: MenuService,
-    private imagemPerfilService: ImagemPerfilService,
-    private themeService: ThemeService) { }
+
+  public ngOnInit(): void {
+    this.initialize();
+  }
 
   public initialize = (): void => {
-    this.imagemPerfilService.getImagemPerfilUsuario()
-      .subscribe({
-        next: (response: ArrayBuffer) => {
-          if (response && response.byteLength > 0 && response.byteLength > 1) {
-            const blob = new Blob([response], { type: 'image/png' });
-            this.urlPerfilImage = URL.createObjectURL(blob);
-          } else {
-            this.urlPerfilImage = '../../../../assets/perfil_static.png';
-          }
-        },
-        error: () => {
-          this.urlPerfilImage = '../../../../assets/perfil_static.png';
-        }
-      });
-  }
-  
+    this.imagemPerfilService.getImagemPerfilUsuario().subscribe((response) => {
+      if (response && response.byteLength > 1) {
+        const blob = new Blob([response], { type: 'image/png' });
+        this.urlPerfilImage = URL.createObjectURL(blob);
+      } else {
+        this.urlPerfilImage = '../../../../assets/perfil_static.png';
+      }
+    });
+  };
+
   public selectMenu(menu: number) {
     this.menuService.setMenuSelecionado(menu);
     this.closeOffcanvas();
@@ -64,12 +60,8 @@ export class LayoutComponent implements OnInit {
     this.themeService.toggle();
   }
 
-  public onLogoutClick() {
+  public onLogoutClick(): void {
     this.authService.logout();
     this.router.navigate(['/']);
-  }
-
-  public ngOnInit(): void {
-    this.initialize();
   }
 }

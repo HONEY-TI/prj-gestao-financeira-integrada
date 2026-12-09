@@ -57,7 +57,7 @@ describe('ChangePasswordComponent', () => {
 
   it('should change password onSaveClick and open Modal Alert Success', fakeAsync(() => {
     // Arrange
-    let mockForm: ILogin = {
+    const mockForm: ILogin = {
       senha: '12345!',
       confirmaSenha: '12345!'
     }

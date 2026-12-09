@@ -1,34 +1,31 @@
-﻿import { Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Router } from '@angular/router';
-import { HttpClient } from '@angular/common/http';
 import { IAuth, IGoogleAuth } from '../../model';
-import { AcessoService } from '../acesso';
 import { AuthServiceBase } from './auth.abstract.service';
-import { TokenStorageService } from './token';
 
-declare const google: any;
+interface GoogleCredentialResponse { credential: string; }
+interface GoogleIdentityApi {
+  initialize(options: { client_id: string; callback: (response: GoogleCredentialResponse) => void }): void;
+  renderButton(element: HTMLElement, options: { theme: string; size: string; text: string; shape: string }): void;
+}
+interface GoogleIdentity { accounts: { id: GoogleIdentityApi } }
+declare const google: GoogleIdentity;
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class AuthGoogleService extends AuthServiceBase {
   private clientId: string = environment.client_id;
   private initialized = false;
 
-  constructor(
-    httpClient: HttpClient,
-    tokenStorage: TokenStorageService,
-    router: Router,
-    acessoService: AcessoService) {
-    super(httpClient, tokenStorage, router, acessoService);
+  constructor() {
+    super();
     this.initializeGoogleLogin();
   }
 
   private isGoogleScriptLoaded(): boolean {
-    return typeof google !== 'undefined' && google.accounts && google.accounts.id;
+    return typeof google !== 'undefined' && !!google.accounts?.id;
   }
 
   private initializeGoogleLogin(): void {
@@ -37,20 +34,18 @@ export class AuthGoogleService extends AuthServiceBase {
     if (this.isGoogleScriptLoaded()) {
       google.accounts.id.initialize({
         client_id: this.clientId,
-        callback: (response: any) => {
+        callback: (response: GoogleCredentialResponse) => {
           if (response.credential) {
             this.handleCredentialResponse(response).subscribe({
               next: (auth) => {
                 this.accessTokenSubject.next(auth.accessToken);
                 this.isAuthenticated$.next(true);
               },
-              error: (err) => console.error('Erro ao processar credencial:', err)
+              error: (err) => console.error('Erro ao processar credencial:', err),
             });
           }
-        }
+        },
       });
-
-
 
       this.initialized = true;
     } else {
@@ -58,7 +53,7 @@ export class AuthGoogleService extends AuthServiceBase {
     }
   }
 
-  private handleCredentialResponse(response: any): Observable<IAuth> {
+  private handleCredentialResponse(response: GoogleCredentialResponse): Observable<IAuth> {
     const userData = this.decodeJwt(response.credential);
     if (!userData.sub || !userData.email) {
       throw new Error('Erro de autenticação!');
@@ -71,25 +66,27 @@ export class AuthGoogleService extends AuthServiceBase {
       accessToken: response.credential,
       refreshToken: '',
       externalId: userData.sub,
-      externalProvider: "Google",
-      nome: userData.given_name,
-      sobreNome: userData.family_name,
+      externalProvider: 'Google',
+      nome: userData.given_name ?? '',
+      sobreNome: userData.family_name ?? '',
       telefone: '',
-      email: userData.email
+      email: userData.email,
     };
 
     return this.acessoService.signInWithGoogleAccount(authData).pipe(
       map((authResponse: IAuth) => {
         if (authResponse.authenticated) {
           return authResponse;
-        }
-        else {
+        } else {
           throw new Error('Erro de autenticação: usuário não autenticado');
         }
       }),
-      catchError(err =>
-        throwError(() => new Error(err?.message || 'Erro de autenticação, atualize a página e tente novamente!'))
-      )
+      catchError((err) =>
+        throwError(
+          () =>
+            new Error(err?.message || 'Erro de autenticação, atualize a página e tente novamente!'),
+        ),
+      ),
     );
   }
 
@@ -99,28 +96,28 @@ export class AuthGoogleService extends AuthServiceBase {
     return expirationDate.toISOString();
   }
 
-  private decodeJwt(token: string): any {
+  private decodeJwt(token: string): { sub: string; email: string; given_name?: string; family_name?: string } {
     const base64Url = token.split('.')[1];
     const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
     const jsonPayload = decodeURIComponent(
       atob(base64)
         .split('')
-        .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
-        .join('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join(''),
     );
-    return JSON.parse(jsonPayload);
+    return JSON.parse(jsonPayload) as { sub: string; email: string; given_name?: string; family_name?: string };
   }
 
   public handleGoogleLogin(): Observable<IAuth> {
     return new Observable<IAuth>((observer) => {
       if (!this.isGoogleScriptLoaded()) {
-        observer.error(new Error("Google API não carregada."));
+        observer.error(new Error('Google API não carregada.'));
         return;
       }
 
-      const callback = (response: any) => {
+      const callback = (response: GoogleCredentialResponse) => {
         if (!response.credential) {
-          observer.error(new Error("Nenhuma credencial recebida."));
+          observer.error(new Error('Nenhuma credencial recebida.'));
           return;
         }
 
@@ -141,17 +138,17 @@ export class AuthGoogleService extends AuthServiceBase {
       });
 
       // Renderiza o botão (classe CSS no HTML)
-      const btn = document.querySelector(".g_signin") as HTMLElement;
+      const btn = document.querySelector('.g_signin') as HTMLElement;
       if (!btn) {
-        observer.error(new Error("Elemento do botão não encontrado."));
+        observer.error(new Error('Elemento do botão não encontrado.'));
         return;
       }
 
       google.accounts.id.renderButton(btn, {
-        theme: "outline",
-        size: "large",
-        text: "continue_with",
-        shape: "rectangular",
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'rectangular',
       });
     });
   }

@@ -16,7 +16,7 @@ describe('AuthServiceBase Unit Test', () => {
   class AuthServiceTest extends AuthServiceBase {
     constructor() {
       super(
-        null as any,
+        null as unknown,
         tokenStorage,
         router,
         acessoService

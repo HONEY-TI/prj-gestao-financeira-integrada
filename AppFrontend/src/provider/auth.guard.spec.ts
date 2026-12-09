@@ -6,8 +6,8 @@ import { AuthServiceBase } from '../app/services/auth/auth.abstract.service';
 
 describe('AuthGuard Unit Test', () => {
   let authGuard: AuthGuard;
-  let authServiceMock: any;
-  let routerMock: any;
+  let authServiceMock: unknown;
+  let routerMock: unknown;
 
   beforeEach(() => {
     authServiceMock = {
