@@ -76,7 +76,7 @@ export class DespesasComponent implements BarraFerramentaBase, OnInit, AfterView
       next: (result: IDespesa[]) => {
         if (result) {
           this.despesasData = this.parseToDespesasData(result);
-          this.dataTable.rerender();
+          this.dataTable.loadData(this.despesasData);
         }
       },
       error: (errorMessage: string) => {
