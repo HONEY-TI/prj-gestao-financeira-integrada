@@ -13,7 +13,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { FilterMesAnoService, LancamentoService, MenuService } from "../../services";
-import { AlertComponent, AlertType, DataTableComponent, ModalConfirmComponent, ModalFormComponent } from "../../core/ui";
+import { AlertComponent, AlertType, ModalConfirmComponent, ModalFormComponent } from "../../core/ui";
 import { LancamentoDataSet } from "../../model/datatable-config/lancamentos";
 import { ILancamento } from "../../model";
 import { formatDateForInput } from "../../shared/ultils/date.utils";
@@ -53,7 +53,7 @@ describe('Unit Test LancamentosComponent', () => {
     component.barraFerramenta = {
       filterMesAnoService: TestBed.inject(FilterMesAnoService),
       setOnChangeDataMesAno: () => {}
-    } as any;
+    } as unknown;
     component.lancamentosData = mockLancamentosData;
     // Os testes exercitam os métodos diretamente; não iniciar o ciclo de vida
     // evita uma requisição HTTP durante a criação do fixture.
@@ -128,7 +128,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open modalform Despesa onClickEdit', () => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as any);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickEdit(1, 'Despesa');
@@ -139,7 +139,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open modalform Receita onClickEdit', () => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as any);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickEdit(1, 'Receita');
@@ -150,7 +150,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open Modal Confirm Despesa when onClickDelete', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as any);
+    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickDelete(1, 'Despesa');
@@ -161,7 +161,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open Modal Confirm Receita when onClickDelete', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as any);
+    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickDelete(1, 'Receita');
