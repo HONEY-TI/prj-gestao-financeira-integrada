@@ -22,15 +22,15 @@ Feature relacionada: `.backlog/features/feature-04-ajuste-ambiente-angular.md`
 | --- | --- |
 | 🌿 Branch de origem | `feature/ajuste-ambiente-angular` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 201 |
+| 📝 Total de commits | 202 |
 | 📁 Arquivos alterados | 138 |
-| ➕ Linhas adicionadas | 2815 |
+| ➕ Linhas adicionadas | 2828 |
 | ➖ Linhas removidas | 1999 |
 
 ## 📦 Repositórios/branches atualizados
 
 - **[Repositório principal](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/ajuste-ambiente-angular`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/ajuste-ambiente-angular)
-  - Commits: 201
+  - Commits: 202
   - Arquivos alterados: 138 — ambiente, AppServer, frontend Angular, IDs GUID, testes mockados e testes de integração.
 
 ## Checklist
