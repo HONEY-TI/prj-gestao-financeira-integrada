@@ -7,7 +7,7 @@ import {
   HttpErrorResponse,
 } from '@angular/common/http';
 import { Injector } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, finalize, switchMap, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { LoadingComponent } from '../../core/ui';
 import { IAuth } from '../../model';
@@ -95,6 +95,7 @@ export class CustomInterceptor implements HttpInterceptor {
           this.refreshInProgress = false;
           this.refreshCall$ = null;
         }),
+        shareReplay({ bufferSize: 1, refCount: false }),
       );
     }
 
@@ -116,9 +117,14 @@ export class CustomInterceptor implements HttpInterceptor {
    * 🔹 Clona a request e adiciona o Authorization Header
    */
   private setModifiedRequest(request: HttpRequest<unknown>) {
+    const accessToken = this.tokenService.getAccessToken();
+    if (!accessToken) {
+      return request;
+    }
+
     return request.clone({
       setHeaders: {
-        Authorization: `Bearer ${this.tokenService.getAccessToken()}`,
+        Authorization: `Bearer ${accessToken}`,
       },
     });
   }
