@@ -13,6 +13,7 @@
 **/*.sh
 !**/gencert.sh
 **/.gitKepp
+**/wwwroot/**
 
 # Controle de versão
 **/.git/
