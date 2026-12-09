@@ -96,7 +96,7 @@ export class DespesasComponent implements BarraFerramentaBase, OnInit, AfterView
     });
   };
 
-  public onClickEdit = (idDespesa: number): void => {
+  public onClickEdit = (idDespesa: string | number): void => {
     const modalRef = this.modalForm.modalService.open(DespesasFormComponent, {
       centered: true,
       keyboard: true,
@@ -108,7 +108,7 @@ export class DespesasComponent implements BarraFerramentaBase, OnInit, AfterView
     });
   };
 
-  public onClickDelete = (idDespesa: number): void => {
+  public onClickDelete = (idDespesa: string | number): void => {
     const modalRef = this.modalConfirm.open(
       ModalConfirmComponent,
       `Deseja excluir a despesa ${this.dataTable.row.descricao} ?`,
