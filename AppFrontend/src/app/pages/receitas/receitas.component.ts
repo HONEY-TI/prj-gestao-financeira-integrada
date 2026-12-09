@@ -61,7 +61,7 @@ export class ReceitasComponent implements BarraFerramentaBase, OnInit, AfterView
       next: (result: IReceita[]) => {
         if (result) {
           this.receitasData = this.parseToReceitaData(result);
-          this.dataTable.rerender();
+          this.dataTable.loadData(this.receitasData);
         }
       },
       error: (errorMessage: string) => {
