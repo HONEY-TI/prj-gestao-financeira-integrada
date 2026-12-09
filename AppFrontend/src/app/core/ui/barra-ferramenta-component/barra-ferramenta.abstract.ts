@@ -1,5 +1,5 @@
 export abstract class BarraFerramentaBase {
-  onClickNovo?: Function;
+  onClickNovo?: () => void;
   btnNovo?: boolean;
   clickBtnVoltar? = () => {};
 }
