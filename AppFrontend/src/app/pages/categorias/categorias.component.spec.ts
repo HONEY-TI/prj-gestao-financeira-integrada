@@ -69,7 +69,7 @@ describe('Unit Test CategoriasComponent', () => {
     const getCategoriasSpy = spyOn(categoriaService, 'getCategorias').and.returnValue(from(Promise.resolve(mockCategorias)));
 
     // Act
-    (component as any).dataTableInitialized = false;
+    (component as unknown).dataTableInitialized = false;
     component.ngAfterViewInit();
 
     // Assert
@@ -159,7 +159,7 @@ describe('Unit Test CategoriasComponent', () => {
     spyOn(component.modalForm.modalService, 'open').and.returnValue({
       shown: { subscribe: () => {} },
       componentInstance: { setConfirmButton: () => {} }
-    } as any);
+    } as unknown);
 
     // Act
     component.onClickNovo();
@@ -219,7 +219,7 @@ describe('Unit Test CategoriasComponent', () => {
     spyOn(component.modalConfirm, 'open').and.returnValue({
       shown: { subscribe: () => {} },
       componentInstance: { setConfirmButton: () => {} }
-    } as any);
+    } as unknown);
 
     // Act
     component.onClickDelete(mockCategoria.id);
