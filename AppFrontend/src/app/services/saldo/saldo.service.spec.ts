@@ -26,7 +26,7 @@ describe('SaldoService Unit Test', () => {
 
       const mockResponse: number = 989.9;
 
-      service.getSaldo().subscribe((response: any) => {
+      service.getSaldo().subscribe((response: unknown) => {
         expect(response).toBe(mockResponse);
       });
 
@@ -46,7 +46,7 @@ describe('SaldoService Unit Test', () => {
       const mockResponse: number = 2500.25;
       const mockAno = `${new Date().getFullYear()}-01-01`;
 
-      service.getSaldoAnual(new Date(new Date().getFullYear(), 0, 1)).subscribe((response: any) => {
+      service.getSaldoAnual(new Date(new Date().getFullYear(), 0, 1)).subscribe((response: unknown) => {
         expect(response).toBe(mockResponse);
       });
 
@@ -66,7 +66,7 @@ describe('SaldoService Unit Test', () => {
       const mockResponse: number = 84980.09;
       const mockMesAno = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}-01`;
 
-      service.getSaldoByMesANo(new Date()).subscribe((response: any) => {
+      service.getSaldoByMesANo(new Date()).subscribe((response: unknown) => {
         expect(response).toBe(mockResponse);
       });
 
