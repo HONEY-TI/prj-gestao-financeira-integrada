@@ -1,5 +1,5 @@
 export interface ReceitaDataSet {
-  id: number;
+  id: string | number;
   data: string;
   descricao: string;
   valor: string;
