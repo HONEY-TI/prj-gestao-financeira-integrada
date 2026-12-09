@@ -96,7 +96,7 @@ export class ReceitasComponent implements BarraFerramentaBase, OnInit, AfterView
     });
   };
 
-  onClickEdit = (idReceita: number) => {
+  onClickEdit = (idReceita: string | number) => {
     const modalRef = this.modalForm.modalService.open(ReceitasFormComponent, {
       centered: true,
       keyboard: true,
@@ -108,7 +108,7 @@ export class ReceitasComponent implements BarraFerramentaBase, OnInit, AfterView
     });
   };
 
-  onClickDelete = (idReceita: number) => {
+  onClickDelete = (idReceita: string | number) => {
     const modalRef = this.modalConfirm.open(
       ModalConfirmComponent,
       `Deseja excluir a receita ${this.dataTable.row.descricao} ?`,
