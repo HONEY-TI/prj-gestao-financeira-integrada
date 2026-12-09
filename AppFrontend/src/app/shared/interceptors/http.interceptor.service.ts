@@ -7,27 +7,21 @@ import {
   HttpErrorResponse,
 } from '@angular/common/http';
 import { Injector } from '@angular/core';
-import { BehaviorSubject, Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { LoadingComponent } from '../../core/ui';
+import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
 import { IAuth } from '../../model';
 import { AcessoService } from '../../services/acesso';
 import { TokenStorageService } from '../../services/auth';
-import { environment } from '../../../environments/environment';
+import { LoadingService } from '../../core/ui/loading-component/loading.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CustomInterceptor implements HttpInterceptor {
   private tokenService = inject(TokenStorageService);
-  private modalService = inject(NgbModal);
   private injector = inject(Injector);
-
-  private activeRequests = 0;
-  private isModalOpen$ = new BehaviorSubject<boolean>(false);
+  private loadComponent = inject(LoadingService);
   private refreshInProgress = false;
   private refreshCall$: Observable<IAuth> | null = null;
-  private loadingModalRef: import('@ng-bootstrap/ng-bootstrap').NgbModalRef | null = null;
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
     this.showLoader();
@@ -48,22 +42,22 @@ export class CustomInterceptor implements HttpInterceptor {
     );
   }
 
-  private conolseLog = (message: string): void => {
-    if (!environment.production) {
-      console.log(message);
-    }
-  };
-
   /**
    * 🔹 Trata apenas erros normais (400, 403, 404 etc.)
    */
   private handleStandardError(error: HttpErrorResponse) {
-    if (error.ok === false && error.status === 0)
+    if (error.ok === false && error.status === 0) {
+      this.tokenService.signOut();
       return throwError(() => 'Erro de conexão, tente mais tarde.');
+    }
     if (error.status === 400) return throwError(() => error.error);
-    if (error.status === 403) return throwError(() => 'Acesso não autorizado!');
+    if (error.status === 403 || error.status === 401) {
+      this.tokenService.pageNotFound();
+      return throwError(() => 'Acesso não autorizado!');
+    }
+
     if (error.status === 500) {
-      this.conolseLog(error.message);
+      //console.log(error.message);
       return throwError(() => error.error);
     }
     if (error.status === 404) {
@@ -133,30 +127,13 @@ export class CustomInterceptor implements HttpInterceptor {
    * 🔹 Mostra o modal de Loading enquanto houver requests ativas
    */
   private showLoader(): void {
-    this.activeRequests++;
-    if (!this.isModalOpen$.value) {
-      this.isModalOpen$.next(true);
-      this.loadingModalRef = this.modalService.open(LoadingComponent, {
-        centered: true,
-        fullscreen: true,
-        windowClass: 'loading-modal',
-        backdrop: 'static',
-        keyboard: false,
-      });
-    }
+    this.loadComponent.show();
   }
 
   /**
    * 🔹 Esconde o modal de Loading quando todas requests finalizarem
    */
   private hideLoader(): void {
-    if (this.activeRequests > 0) this.activeRequests--;
-    if (this.activeRequests === 0 && this.isModalOpen$.value) {
-      this.isModalOpen$.next(false);
-      if (this.loadingModalRef) {
-        this.loadingModalRef.close();
-        this.loadingModalRef = null;
-      }
-    }
+    this.loadComponent.hide();
   }
 }
