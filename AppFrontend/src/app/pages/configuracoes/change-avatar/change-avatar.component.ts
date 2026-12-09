@@ -32,8 +32,8 @@ export class ChangeAvatarComponent implements OnInit {
 
   initialize = (): void => {
     this.imagemPerfilService.getImagemPerfilUsuario().subscribe({
-      next: (response: ArrayBuffer) => {
-        if (response && response.byteLength > 0 && response.byteLength > 1) {
+      next: (response: ArrayBuffer | null) => { // 👈 aceita null
+        if (response && response.byteLength > 1) {
           const blob = new Blob([response], { type: 'image/png' });
           this.urlPerfilImage = URL.createObjectURL(blob);
         } else {
