@@ -32,7 +32,7 @@ describe('Unit Test PerfilComponent', () => {
     usuarioService = TestBed.inject(UsuarioService);
     component.prefilFrom = component.formbuilder.group({
       id: 0, email: '', nome: '', sobreNome: '', telefone: ''
-    }) as any;
+    }) as unknown;
     // Os testes chamam os métodos diretamente; evitar chamada HTTP real no fixture.
   });
 
