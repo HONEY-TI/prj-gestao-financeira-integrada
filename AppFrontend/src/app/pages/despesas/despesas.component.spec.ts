@@ -16,7 +16,7 @@ import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/
 import { LayoutComponent } from '../../core/layout/layout.component';
 import { CurrencyMaskModule } from 'ng2-currency-mask';
 import { DespesaService, MenuService } from "../../services";
-import { AlertComponent, AlertType, DataTableComponent, ModalConfirmComponent, ModalFormComponent } from "../../core/ui";
+import { AlertComponent, AlertType, ModalConfirmComponent, ModalFormComponent } from "../../core/ui";
 import { DespesaDataSet } from "../../model/datatable-config/despesas";
 import { IDespesa } from "../../model";
 import { formatDateForDisplay } from "../../shared/ultils/date.utils";
