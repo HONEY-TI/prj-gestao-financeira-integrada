@@ -1,22 +1,26 @@
-import { Component } from '@angular/core';
+import { Component, TemplateRef, Type, inject } from '@angular/core';
 import { NgbModalConfig, NgbModal, NgbActiveModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
   selector: 'app-modal-confirm',
-  templateUrl: './modal.confirm.component.html'
+  templateUrl: './modal.confirm.component.html',
 })
-
 export class ModalConfirmComponent {
-  header:string = 'Mensagem';
-  message:string ='';
-  onClickConfirm: Function = () => {};
+  modalService = inject(NgbModal);
+  activeModal = inject(NgbActiveModal);
 
-  constructor(config: NgbModalConfig, public modalService: NgbModal, public activeModal: NgbActiveModal) {
+  header: string = 'Mensagem';
+  message: string = '';
+  onClickConfirm: () => void = () => {};
+
+  constructor() {
+    const config = inject(NgbModalConfig);
+
     config.backdrop = 'static';
     config.keyboard = true;
   }
 
-  public open(content: any, _message: string): NgbModalRef {
+  public open(content: Type<unknown> | TemplateRef<unknown>, _message: string): NgbModalRef {
     const modalRef = this.modalService.open(content, { keyboard: true });
     modalRef.componentInstance.message = _message;
     return modalRef;
@@ -26,7 +30,7 @@ export class ModalConfirmComponent {
     this.modalService.dismissAll();
   }
 
-  public setConfirmButton( _confirm: Function): void {
+  public setConfirmButton(_confirm: () => void): void {
     this.onClickConfirm = () => {
       _confirm();
       this.activeModal.close();
