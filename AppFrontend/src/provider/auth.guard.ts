@@ -1,5 +1,5 @@
 ﻿import { Injectable, inject } from "@angular/core";
-import { CanActivate, Router, ActivatedRouteSnapshot, RouterStateSnapshot } from "@angular/router";
+import { CanActivate, Router } from "@angular/router";
 import { AuthServiceBase } from "../app/services/auth/auth.abstract.service";
 
 @Injectable({ providedIn: 'root' })
@@ -10,7 +10,7 @@ export class AuthGuard implements CanActivate {
 
   constructor() { }
 
-  canActivate(next: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean {
+  canActivate(): boolean {
     if (this.authService.isAuthenticated()) {
       return true;
     }
