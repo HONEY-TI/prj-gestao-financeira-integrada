@@ -1,53 +1,49 @@
-﻿### Migrations do SQLite
+# Migrations do SQL Server
 
-O projeto `Migrations.MsSqlServer.csproj` fornece o `appsettings.json` a partir da configuração de desenvolvimento do `AppServer`. SQLite usa o arquivo `DespesasPessoais.db`, persistido em `/app/data` pelo volume `sqlite-data`; SQL Server continua disponível pela connection string `SqlServerConnectionString`.
+O projeto `Migrations.MsSqlServer.csproj` cria e aplica migrations do SQL Server usando `SqlServerConnectionString` em `AppServer/appsettings.Development.json`. O `RegisterContextFactory` carrega essa configuração para os comandos do EF Core em design time.
 
-Defina `DOTNET_ENVIRONMENT=Development` antes de executar as migrations.
+> Este projeto usa o provider SQL Server. A connection string SQLite também existente na configuração do AppServer não habilita migrations SQLite neste projeto.
 
-## Criar ou atualizar o banco
+Defina `DOTNET_ENVIRONMENT=Development` antes de executar a aplicação de migrations.
 
-```powershell
-$env:DOTNET_ENVIRONMENT = "Development"
-dotnet run --project migrations/MsSqlServer/Migrations.MsSqlServer.csproj
-```
+## Estrutura dos arquivos
 
-O executável aplica as migrations com `MigrateAsync()` e executa os seeders. Para usar SQLite, mantenha `Database:Provider` como `sqlite`; para SQL Server, use `sqlserver` e a connection string correspondente.
-
-## Estrutura dos arquivos de migration
-
-O layout esperado separa o snapshot dos arquivos da migration:
+O snapshot fica diretamente em `Migrations`; os arquivos de migration ficam em `Migrations/Aplication`:
 
 ```text
 Migrations/
 ├── RegisterContextModelSnapshot.cs
 └── Aplication/
-    ├── 20261216074918_Initial.cs
-    └── 20261216074918_Initial.Designer.cs
+    ├── 20261216082521_Initial.cs
+    └── 20261216082521_Initial.Designer.cs
 ```
 
-`RegisterContextModelSnapshot.cs` registra o estado atual do modelo usado pelo EF Core para comparar alterações futuras. Os arquivos dentro de `Aplication` representam cada migration gerada.
-
-## Criar uma nova migration
-
-Execute a partir da pasta `migrations/MsSqlServer`:
+O EF Core grava o snapshot no diretório especificado por `-o`. Depois de criar uma migration, mova o snapshot para a pasta pai:
 
 ```bash
-dotnet ef migrations add Initial -p Migrations.MsSqlServer.csproj -o Migrations.Aplication
-dotnet ef migrations add Initial -c RegisterContext -p Migrations.MsSqlServer.csproj -o Migrations.Application
-
+mv Migrations/Aplication/RegisterContextModelSnapshot.cs Migrations/RegisterContextModelSnapshot.cs
 ```
 
-## Para atualizar o banco diretamente pelo EF:
+## Criar uma migration
+
+Execute a partir de `migrations/MsSqlServer`:
 
 ```bash
-    dotnet ef migrations add Update-Database-Context
-    dotnet ef database update -c MsSqlServerContext -p ./Migrations.MsSqlServer/Migrations.MsSqlServer.csproj -s ./LiteStreaming.WebApi
-    dotnet ef database update -p Migrations.MsSqlServer.csproj
+dotnet ef migrations add <NomeDaMigration> \
+    -p Migrations.MsSqlServer.csproj \
+    -o Migrations/Aplication
+
+mv Migrations/Aplication/RegisterContextModelSnapshot.cs Migrations/RegisterContextModelSnapshot.cs
 ```
 
-## Return to a state creatred by Mingrations
+## Aplicar migrations
 
 ```bash
-    dotnet ef database update 20231221234827_InitialCreate
-    dotnet ef database update 20231222054303_Changes-Props_Email_Password_To_Value_Objects
+dotnet ef database update -p Migrations.MsSqlServer.csproj
+```
+
+Para executar o migrador e os seeders registrados:
+
+```bash
+DOTNET_ENVIRONMENT=Development dotnet run --project Migrations.MsSqlServer.csproj
 ```
