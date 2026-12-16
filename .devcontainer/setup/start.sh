@@ -10,7 +10,8 @@ PREREQS=()
 # Tarefas padrão (sem duplicar o que está em PREREQS)
 #setup-codex     
 DEFAULT_TASKS=(
-    setup-codex    
+    setup-codex
+    setup-dev-certs    
 )
 
 log() {
@@ -65,18 +66,17 @@ main() {
     acquire_lock    
 
     # Não deixa falha de certificado derrubar o container    
-    aspire certs trust || log "⚠️ Falha ao confiar no certificado (seguindo)"
     local item
     for item in "${PREREQS[@]}"; do
         run_task "$item"
         refresh_path
     done
-
+    
     # Tarefas não críticas não devem derrubar o postStart
     for item in "${tasks[@]}"; do
         run_task "$item" || log "⚠️ Tarefa falhou, continuando: $item"
     done
-
+    aspire certs trust || log "⚠️ Falha ao confiar no certificado (seguindo)"
     log "🎉 Post-start finalizado."
 }
 
