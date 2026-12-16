@@ -5,7 +5,7 @@ title: "PR(#6)-Solucionar e remover dependência AutoMapper"
 branch: feature/solucionar-e-remover-dependencia-automapper
 base: develop
 extends: feature-07-solucionar-e-remover-dependencia-automapper
-status: open
+status: merged
 ---
 
 ## 📋 Descrição
