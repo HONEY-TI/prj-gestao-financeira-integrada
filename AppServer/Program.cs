@@ -6,6 +6,7 @@ using Repository.CommonDependenceInject;
 using WebApi.CommonDependenceInject;
 using Migrations.DataSeeders.CommonDependenceInject;
 using Migrations.DataSeeders.Extensions;
+using Migrations.DataSeeders.Abstractions;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.DatabaseContexts;
@@ -74,7 +75,13 @@ using (var scope = app.Services.CreateScope())
     await context.Database.EnsureCreatedAsync();
 }
 
-await app.Services.InitializeDataSeedersAsync();
+if (builder.Configuration.GetValue<bool>("DataSeeders:RunDataSeeders"))
+{
+    using var seederScope = app.Services.CreateScope();
+    await seederScope.ServiceProvider
+        .GetRequiredService<IDatabaseInitializer>()
+        .InitializeAsync(CancellationToken.None);
+}
 
 // ============================================================
 // MIDDLEWARES
