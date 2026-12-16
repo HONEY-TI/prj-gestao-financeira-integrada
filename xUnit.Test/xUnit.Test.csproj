@@ -32,6 +32,7 @@
   <ItemGroup>
     <ProjectReference Include="..\AppServer\AppServer.csproj" />
     <ProjectReference Include="..\src\Application\Application.csproj" />
+    <ProjectReference Include="..\migrations\DataSeeders\Migrations.DataSeeders.csproj" />
     <ProjectReference Include="..\src\CrossCutting\CrossCutting.csproj" />
     <ProjectReference Include="..\src\Domain\Domain.csproj" />
     <ProjectReference Include="..\src\GlobalException\GlobalException.csproj" />
