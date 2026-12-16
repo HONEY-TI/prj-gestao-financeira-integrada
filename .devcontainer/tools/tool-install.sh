@@ -41,6 +41,7 @@ main() {
     for tool in "${tools[@]}"; do
         install_tool "$tool"
     done
+    
 
     log "🎉 Todas as ferramentas foram processadas."
 }
