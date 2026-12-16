@@ -37,6 +37,10 @@ public static class Extensions
         {
             builder.Services.ConfigureOracleServerContext(builder.Configuration);
         }
+        else if (provider == "sqlite")
+        {
+            builder.Services.ConfigureSqliteContext(builder.Configuration);
+        }
         else if (provider == "sqlserver")
         {
             builder.Services.ConfigureMsSqlServerContext(builder.Configuration);
@@ -53,12 +57,11 @@ public static class Extensions
         {
             throw new InvalidOperationException(
                 $"Provedor de banco '{configuredProvider}' inválido. " +
-                "Use Oracle, SqlServer, MySql ou InMemory.");
+                "Use Oracle, Sqlite, SqlServer, MySql ou InMemory.");
         }
 
         return builder;
     }
-
 
     public static WebApplicationBuilder AddCachingConfiguration(
         this WebApplicationBuilder builder)
