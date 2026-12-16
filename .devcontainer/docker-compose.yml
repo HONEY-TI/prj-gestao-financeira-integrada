@@ -25,7 +25,7 @@ services:
       - ../:/workspace:cached
       - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached
       - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached
-      - sqlite-data:/app/data:rw
+      - sqlite-data:/workspace/data:cached
       - vsc-nuget-packages:/home/ubuntu/.nuget/packages:cached
       - vsc-aspire-home:/home/ubuntu/.aspire:cached
       - vsc-apphost-bin:/workspace/AppHost/bin:cached
