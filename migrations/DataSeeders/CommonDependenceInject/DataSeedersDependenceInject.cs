@@ -1,16 +1,21 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Migrations.DataSeeders.Abstractions;
 using Migrations.DataSeeders.DatabaseMaintenance;
 using Migrations.DataSeeders.Implementations;
 using Migrations.DataSeeders.Seeders;
 using Migrations.DataSeeders.Updaters;
+using Migrations.DataSeeders.Extensions;
 
 namespace Migrations.DataSeeders.CommonDependenceInject;
+
 public static class DataSeedersDependenceInject
 {
     public static void AddDataSeeders(this IServiceCollection services)
     {
-        services.AddScoped<IDataSeeder, DataSeeder>();
+        services.AddScoped<DataSeeder>();
+        services.AddScoped<Migrations.DataSeeders.IDataSeeder>(serviceProvider =>
+            serviceProvider.GetRequiredService<DataSeeder>());
         services.AddScoped<ISeeder, DataSeederAcesso>();
         services.AddScoped<ISeeder, DataSeederDespesa>();
         services.AddScoped<IUpdater, DataSeederUpdateDespesa>();
@@ -19,9 +24,16 @@ public static class DataSeedersDependenceInject
         services.AddScoped<IDatabaseMaintenance, MySqlDatabaseMaintenance>();
         services.AddScoped<IDatabaseMaintenance, SqlServerDatabaseMaintenance>();
         services.AddScoped<IDatabaseMaintenance, OracleDatabaseMaintenance>();
-        services.AddScoped<IDataSeeder, DataSeeder>();
         services.AddScoped<ISeederExceptionHandler, SeederExceptionHandler>();
 
+    }
+
+    public static void AddDataSeeders(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        services.AddDataSeeders();
+        services.AddDataSeedersConfiguration(configuration);
     }
 
     public static void RunDataSeeders(this IServiceProvider serviceProvider)
