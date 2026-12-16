@@ -1,4 +1,3 @@
-using AutoMapper;
 using CrossCutting.CQRS.Commands;
 using CrossCutting.CQRS.Commands.Create;
 using CrossCutting.CQRS.Queries;
