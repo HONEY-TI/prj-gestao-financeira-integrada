@@ -1,7 +1,6 @@
 ﻿using Application.Dtos;
 using Application.Dtos.Profile;
 using Application.Implementations;
-using AutoMapper;
 using Domain.Core.ValueObject;
 using Domain.Entities;
 using GlobalException.CustomExceptions.Core;
