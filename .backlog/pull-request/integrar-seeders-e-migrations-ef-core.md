@@ -28,15 +28,15 @@ Feature relacionada: `.backlog/features/feature-05-integrar-seeders-e-migrations
 | --- | --- |
 | 🌿 Branch de origem | `feature/organizar-migrations-ef-core-por-provider` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 40 |
-| 📁 Arquivos alterados | 38 |
+| 📝 Total de commits | 45 |
+| 📁 Arquivos alterados | 42 |
 
 ---
 
 ## 📦 Repositórios/branches atualizados
 
 - **[repositório principal](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/organizar-migrations-ef-core-por-provider)** — branch [`feature/organizar-migrations-ef-core-por-provider`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/organizar-migrations-ef-core-por-provider)
-  - Commits: 40, além do commit inicial vazio
+  - Commits: 41, além do commit inicial vazio
   - Arquivos alterados: 38; relação individual abaixo
 
 ---
@@ -83,6 +83,10 @@ Feature relacionada: `.backlog/features/feature-05-integrar-seeders-e-migrations
 | `migrations/MsSqlServer/Migrations/Aplication/20261216082521_Initial.Designer.cs` | Metadados e modelo alvo da migration Initial. |
 | `migrations/MsSqlServer/Migrations/Aplication/20261216082521_Initial.cs` | Cria schema inicial SQL Server. |
 | `migrations/MsSqlServer/Migrations/RegisterContextModelSnapshot.cs` | Snapshot atual do RegisterContext. |
+| `xUnit.Test/AppHost/AppHostConfigurationTests.cs` | Verifica connection strings consumidas pelos recursos do AppHost. |
+| `xUnit.Test/AppServer/PersistenceConfigurationTests.cs` | Verifica seleção de provider e rejeição de SQLite não suportado. |
+| `xUnit.Test/Migrations/DataSeeders/DataSeederRunnerTests.cs` | Verifica desativação, ordenação e cancelamento do runner. |
+| `xUnit.Test/Migrations/DataSeeders/DataSeedersOptionsBindingTests.cs` | Verifica binding das opções de seeders. |
 
 ---
 
@@ -141,3 +145,8 @@ Feature relacionada: `.backlog/features/feature-05-integrar-seeders-e-migrations
 - refactor(migrations/MsSqlServer/Migrations/Aplication): 20261216082521 initial `migrations/MsSqlServer/Migrations/Aplication/20261216082521_Initial.cs` - 6579e79
 - feat(migrations/MsSqlServer/Migrations): registercontextmodelsnapshot `migrations/MsSqlServer/Migrations/RegisterContextModelSnapshot.cs` - 11c71e9
 
+- test(.backlog/pull-request): atualizar documentação completa da PR `.backlog/pull-request/integrar-seeders-e-migrations-ef-core.md` - 183b373
+- test(xUnit.Test/AppHost): apphostconfigurationtests `xUnit.Test/AppHost/AppHostConfigurationTests.cs` - 6d1af62
+- test(xUnit.Test/AppServer): persistenceconfigurationtests `xUnit.Test/AppServer/PersistenceConfigurationTests.cs` - 4c087af
+- test(xUnit.Test/Migrations/DataSeeders): dataseederrunnertests `xUnit.Test/Migrations/DataSeeders/DataSeederRunnerTests.cs` - 9f365a7
+- test(xUnit.Test/Migrations/DataSeeders): dataseedersoptionsbindingtests `xUnit.Test/Migrations/DataSeeders/DataSeedersOptionsBindingTests.cs` - 7318d09
