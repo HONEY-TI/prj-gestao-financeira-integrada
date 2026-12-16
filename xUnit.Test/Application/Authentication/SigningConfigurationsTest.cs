@@ -1,4 +1,4 @@
-﻿using Business.Authentication.Abstractions;
+﻿using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Builder;
 using Application.Authentication;
 using Microsoft.Extensions.Options;
