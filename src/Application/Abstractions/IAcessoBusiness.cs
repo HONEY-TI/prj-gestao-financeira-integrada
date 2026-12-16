@@ -7,7 +7,7 @@ public interface IAcessoBusiness<DtoCa, DtoLogin> where DtoCa : class where DtoL
 {
     Task<AuthenticationDto> ValidateCredentials(DtoLogin loginDto);
     Task<AuthenticationDto> ValidateExternalCredentials(GoogleAuthenticationDto authenticationDto);
-    Task<AuthenticationDto> ValidateCredentials(string refreshToken);
+    Task<AuthenticationDto> ValidateCredentials(string refreshToken, Guid? accessUserId = null);
     Task Create(DtoCa acessoDto);
     Task ChangePassword(Guid idUsuario, string password);
     Task RecoveryPassword(string email);
