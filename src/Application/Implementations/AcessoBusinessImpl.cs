@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Application.Abstractions;
 using Application.Authentication;
 using Application.Authentication.Abstractions;
