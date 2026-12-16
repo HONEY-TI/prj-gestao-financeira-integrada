@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, tap, catchError } from 'rxjs';
+import { Observable, of, tap, catchError, shareReplay } from 'rxjs';
 import { BaseService } from '../abstract/base.service';
-import { EMPTY } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +10,7 @@ export class ImagemPerfilService extends BaseService {
   httpClient: HttpClient;
 
   private cachedImage: ArrayBuffer | null = null;
+  private imageRequest$: Observable<ArrayBuffer | null> | null = null;
 
   constructor() {
     const httpClient = inject(HttpClient);
@@ -19,16 +19,25 @@ export class ImagemPerfilService extends BaseService {
   }
 
   public getImagemPerfilUsuario(): Observable<ArrayBuffer | null> {
-    return this.httpClient
+    if (this.cachedImage !== null) {
+      return of(this.cachedImage);
+    }
+
+    if (this.imageRequest$) {
+      return this.imageRequest$;
+    }
+
+    this.imageRequest$ = this.httpClient
       .get(`${this.backendUrl}/GetProfileImage`, { responseType: 'arraybuffer' })
       .pipe(
         tap((response: ArrayBuffer) => {
-          if (response && response.byteLength > 1) {
-            this.cachedImage = response;
-          }
+          this.cachedImage = response;
         }),
-        catchError(() => of(null))
+        catchError(() => of(null)),
+        shareReplay(1),
       );
+
+    return this.imageRequest$;
   }
 
   updateImagemPerfilUsuario(file: File): Observable<ArrayBuffer> {
@@ -41,6 +50,7 @@ export class ImagemPerfilService extends BaseService {
         tap((response: ArrayBuffer) => {
           if (response && response.byteLength >= 0) {
             this.cachedImage = response;
+            this.imageRequest$ = of(response);
           }
         }),
       );
