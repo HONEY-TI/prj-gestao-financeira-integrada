@@ -54,7 +54,9 @@
     <Exec WorkingDirectory="$(SpaRoot)\" Command="npm ci" Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
 
           <!-- Build Angular -->
-    <Exec WorkingDirectory="$(SpaRoot)\" Command="npm run build" Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
+    <Exec WorkingDirectory="$(SpaRoot)\" 
+          Command="npm run build" 
+          Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
 
     <ItemGroup>
       <NodeModulesFiles Include="$(SpaRoot)\node_modules\**\*" />
