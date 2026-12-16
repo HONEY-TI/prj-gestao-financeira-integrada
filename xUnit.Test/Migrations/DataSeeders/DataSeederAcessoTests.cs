@@ -11,7 +11,7 @@ namespace xUnit.Test.Migrations.DataSeeders;
 public sealed class DataSeederAcessoTests
 {
     [Fact]
-    public void Seed_CreatesUsersAndReusesExistingProfilesAndCategoryTypes()
+    public void Seed_CreatesUsersOnlyOnceAndReusesExistingProfilesAndCategoryTypes()
     {
         using var context = CreateContext();
         var crypto = new Mock<ICrypto>();
@@ -21,7 +21,8 @@ public sealed class DataSeederAcessoTests
         seeder.Seed();
         seeder.Seed();
 
-        Assert.Equal(4, context.Acesso.Count());
+        Assert.Equal(2, context.Acesso.Count());
+        Assert.Equal(2, context.Usuario.Count());
         Assert.Equal(2, context.PerfilUsuario.Count());
         Assert.Equal(2, context.TipoCategoria.Count());
         Assert.All(context.Acesso, account => Assert.Equal("hashed-password", account.Senha));
