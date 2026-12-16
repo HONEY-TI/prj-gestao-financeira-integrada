@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <Configuration>Release</Configuration>
+    <Configuration>Debug</Configuration>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -63,7 +63,8 @@
           <!-- Build Angular -->
     <Exec
         WorkingDirectory="$(SpaRoot)\"
-        Command="npm run build" Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
+        Command="npm run build" 
+        Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
 
     <ItemGroup>
       <NodeModulesFiles Include="$(SpaRoot)\node_modules\**\*" />
@@ -79,7 +80,8 @@
     <Copy
         SourceFiles="@(FrontendFiles)"
         DestinationFiles="@(FrontendFiles->'$(MSBuildProjectDirectory)/wwwroot/%(RecursiveDir)%(Filename)%(Extension)')"
-        SkipUnchangedFiles="true" />
+        SkipUnchangedFiles="true" 
+        Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'"/>
   </Target>
 
   <Target Name="PublishFrontend" AfterTargets="ComputeFilesToPublish">
