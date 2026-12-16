@@ -4,22 +4,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using StackExchange.Redis;
 
-namespace AppHost.resources;
+namespace AppHost.Resources.Redis;
 
-/// <summary>
-/// Configuração do Redis externo (container que já existe fora do Aspire).
-/// </summary>
-/// <param name="ConnectionString">Fallback usado quando ConnectionStrings:{name} não está configurada.</param>
-/// <param name="RedisUrl">URL exibida no dashboard para o Redis (como o SEU navegador/host enxerga).</param>
-/// <param name="InsightUrl">URL exibida no dashboard para o RedisInsight. null = não cria o recurso.</param>
-/// <param name="InsightHealthUrl">URL usada pelo AppHost (dentro do devcontainer) para testar o RedisInsight.</param>
-internal sealed record ExternalRedisSettings(
-    string? ConnectionString = null,
-    string RedisUrl = "redis://127.0.0.1:6379",
-    string? InsightUrl = "http://127.0.0.1:5540",
-    string InsightHealthUrl = "http://redis-insight:5540");
-
-internal static class RedisResources
+internal static class RedisResourceExtensions
 {
     private const string UseExternalKey = "Redis:UseExternal";
     private const string InsightName = "redis-insight";
@@ -152,69 +139,3 @@ internal static class RedisResources
             .WithRedisInsight();
 }
 
-/// <summary>
-/// Recurso que representa um Redis fora do controle do Aspire.
-/// Implementa IResourceWithConnectionString, então funciona com WithReference.
-/// </summary>
-internal sealed class ExternalRedisResource(string name, string connectionString)
-    : Resource(name), IResourceWithConnectionString
-{
-    public ReferenceExpression ConnectionStringExpression =>
-        ReferenceExpression.Create($"{connectionString}");
-}
-
-/// <summary>Recurso que representa um RedisInsight já em execução fora do Aspire.</summary>
-internal sealed class ExternalRedisInsightResource(string name) : Resource(name);
-
-/// <summary>PING no Redis externo, reutilizando uma única conexão.</summary>
-internal sealed class ExternalRedisHealthCheck(ConfigurationOptions options) : IHealthCheck
-{
-    private readonly Lazy<Task<ConnectionMultiplexer>> _connection = new(() =>
-    {
-        options.AbortOnConnectFail = false;
-        options.ConnectTimeout = 3000;
-        return ConnectionMultiplexer.ConnectAsync(options);
-    });
-
-    public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context,
-        CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            var multiplexer = await _connection.Value.WaitAsync(cancellationToken);
-            var latency = await multiplexer.GetDatabase().PingAsync();
-
-            return HealthCheckResult.Healthy($"PONG em {latency.TotalMilliseconds:F0} ms");
-        }
-        catch (Exception ex)
-        {
-            return HealthCheckResult.Unhealthy("Redis indisponível", ex);
-        }
-    }
-}
-
-/// <summary>GET simples numa URL; qualquer resposta abaixo de 500 conta como saudável.</summary>
-internal sealed class UrlHealthCheck(string url) : IHealthCheck
-{
-    private static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(3) };
-
-    public async Task<HealthCheckResult> CheckHealthAsync(
-        HealthCheckContext context,
-        CancellationToken cancellationToken = default)
-    {
-        try
-        {
-            using var response = await Client.GetAsync(url, cancellationToken);
-            var status = (int)response.StatusCode;
-
-            return status < 500
-                ? HealthCheckResult.Healthy($"HTTP {status}")
-                : HealthCheckResult.Unhealthy($"HTTP {status} em {url}");
-        }
-        catch (Exception ex)
-        {
-            return HealthCheckResult.Unhealthy($"Sem resposta de {url}", ex);
-        }
-    }
-}

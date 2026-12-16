@@ -33,7 +33,7 @@ describe('Unit Test UsuarioService', () => {
         telefone: '(21) 9999-9999'
       };
 
-      service.getUsuario().subscribe((response: any) => {
+      service.getUsuario().subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -58,7 +58,7 @@ describe('Unit Test UsuarioService', () => {
       };
 
       const mockResponse = { message: true, Usuario: usuario };
-      service.postUsuario(usuario).subscribe((response: any) => {
+      service.postUsuario(usuario).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -84,7 +84,7 @@ describe('Unit Test UsuarioService', () => {
       };
 
       const mockResponse = { message: true, Usuario: usuario };
-      service.putUsuario(usuario).subscribe((response: any) => {
+      service.putUsuario(usuario).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -109,10 +109,9 @@ describe('Unit Test UsuarioService', () => {
       };
 
 
-      const idUsuario = 1;
       const mockResponse = true;
 
-      service.deleteUsuario(usuario).subscribe((response: any) => {
+      service.deleteUsuario(usuario).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 

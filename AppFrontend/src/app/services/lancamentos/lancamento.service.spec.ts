@@ -27,7 +27,7 @@ describe('Unit Test LancamentoService', () => {
       const mockResponse : ILancamento[] = [ ];
       const mockDate = new Date();
 
-      service.getLancamentosByMesAno(mockDate).subscribe((response: any) => {
+      service.getLancamentosByMesAno(mockDate).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 

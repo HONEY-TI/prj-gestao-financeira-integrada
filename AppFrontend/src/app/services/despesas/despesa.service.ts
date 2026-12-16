@@ -1,35 +1,44 @@
 ﻿import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { IDespesa } from '../../model';
+import { Observable } from 'rxjs';
+import { ICategoria } from '../../model';
 import { formatDateForApi } from '../../shared/ultils/date.utils';
 import { BaseService } from '../abstract/base.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class DespesaService extends BaseService {
-  constructor(public httpClient: HttpClient) {
+  httpClient: HttpClient;
+
+  constructor() {
+    const httpClient = inject(HttpClient);
+
     super(httpClient, 'Despesa');
+
+    this.httpClient = httpClient;
   }
 
-  getDespesas(): any {
-    return this.httpClient.get(`${ this.backendUrl }`);
+  getDespesas(): Observable<IDespesa[]> {
+    return this.httpClient.get<IDespesa[]>(`${this.backendUrl}`);
   }
 
-  getDespesaById(idDespesa: number): any {
-    return this.httpClient.get(`${ this.backendUrl }/GetById/${idDespesa}`);
+  getDespesaById(idDespesa: string | number): Observable<IDespesa> {
+    return this.httpClient.get<IDespesa>(`${this.backendUrl}/GetById/${idDespesa}`);
   }
 
-  getDespesasCategorias(): any {
-    return this.httpClient.get(`${ this.backendUrl.replace('/Despesa', '/Categoria') }/GetByTipoCategoria/1`);
+  getDespesasCategorias(): Observable<ICategoria[]> {
+    return this.httpClient.get<ICategoria[]>(
+      `${this.backendUrl.replace('/Despesa', '/Categoria')}/GetByTipoCategoria/1`,
+    );
   }
 
-  postDespesa(despesa: IDespesa): any {
+  postDespesa(despesa: IDespesa): Observable<IDespesa> {
     return this.httpClient.post<IDespesa>(`${this.backendUrl}`, this.toApiModel(despesa));
   }
 
-  putDespesa(despesa: IDespesa): any {
+  putDespesa(despesa: IDespesa): Observable<IDespesa> {
     return this.httpClient.put<IDespesa>(`${this.backendUrl}`, this.toApiModel(despesa));
   }
 
@@ -37,11 +46,11 @@ export class DespesaService extends BaseService {
     return {
       ...despesa,
       data: formatDateForApi(despesa.data),
-      dataVencimento: formatDateForApi(despesa.dataVencimento)
+      dataVencimento: formatDateForApi(despesa.dataVencimento),
     };
   }
 
-  deleteDespesa(idDespesa: number): any {
-    return this.httpClient.delete(`${ this.backendUrl }/${idDespesa}`);
+  deleteDespesa(idDespesa: string | number): Observable<void> {
+    return this.httpClient.delete<void>(`${this.backendUrl}/${idDespesa}`);
   }
 }

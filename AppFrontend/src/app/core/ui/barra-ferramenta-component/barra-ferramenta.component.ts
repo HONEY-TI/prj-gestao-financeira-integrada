@@ -1,32 +1,31 @@
-import { Component, Input } from "@angular/core";
-import { FilterAnoService, FilterMesAnoService } from "../../../services";
-import { BarraFerramentaBase } from "./barra-ferramenta.abstract";
+import { Component, Input, inject } from '@angular/core';
+import { FilterAnoService, FilterMesAnoService } from '../../../services';
+import { BarraFerramentaBase } from './barra-ferramenta.abstract';
 
 @Component({
   selector: 'app-barra-ferramenta',
   templateUrl: './barra-ferramenta.component.html',
   styleUrls: ['./barra-ferramenta.component.scss'],
-  standalone: false
+  standalone: false,
 })
-
 export class BarraFerramentaComponent implements BarraFerramentaBase {
-  @Input() onClickNovo: Function = () => {};
-  @Input() btnNovo: boolean =  false;
+  filterAnoService = inject(FilterAnoService);
+  filterMesAnoService = inject(FilterMesAnoService);
+
+  @Input() onClickNovo: () => void = () => {};
+  @Input() btnNovo: boolean = false;
   @Input() dtAno: boolean = false;
   @Input() dtMesAno: boolean = false;
 
-  onChangeDataAno: Function = () => { };
-  setOnChangeDataAno = (onChangeDataAno: Function) => {
+  onChangeDataAno: () => void = () => {};
+  setOnChangeDataAno = (onChangeDataAno: () => void) => {
     this.onChangeDataAno = onChangeDataAno;
-  }
+  };
 
-  onChangeDataMesAno: Function = () => { };
-  setOnChangeDataMesAno = (onChangeMesAno: Function) => {
+  onChangeDataMesAno: () => void = () => {};
+  setOnChangeDataMesAno = (onChangeMesAno: () => void) => {
     this.onChangeDataMesAno = onChangeMesAno;
-  }
-
-  constructor(public filterAnoService: FilterAnoService,
-              public filterMesAnoService: FilterMesAnoService) {}
+  };
 
   public onYearInputChange(value: string | number): void {
     const year = String(value).trim();
@@ -39,9 +38,9 @@ export class BarraFerramentaComponent implements BarraFerramentaBase {
     if (this.onClickNovo) {
       this.onClickNovo();
     }
-  }
+  };
 
   public clickBtnVoltar = () => {
     window.history.back();
-  }
+  };
 }

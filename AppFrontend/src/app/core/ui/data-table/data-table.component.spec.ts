@@ -5,7 +5,7 @@ import { DataTableComponent } from '..';
 describe('Unit Test DataTableComponent', () => {
   let component: DataTableComponent;
   let fixture: ComponentFixture<DataTableComponent>;
-  let mockData = [
+  const mockData = [
     { id: 1, name: 'Teste 1' },
     { id: 2, name: 'Teste 2' },
   ];

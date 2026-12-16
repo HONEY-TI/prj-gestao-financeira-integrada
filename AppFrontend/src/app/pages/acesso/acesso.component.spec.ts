@@ -13,6 +13,8 @@ describe('AcessoComponent', () => {
   let component: AcessoComponent;
   let fixture: ComponentFixture<AcessoComponent>;
   let mockRouter: jasmine.SpyObj<Router>;
+  let acessoService: AcessoService;
+  let alert: AlertComponent;
 
   beforeEach(() => {
     mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -33,6 +35,8 @@ describe('AcessoComponent', () => {
 
     fixture = TestBed.createComponent(AcessoComponent);
     component = fixture.componentInstance;
+    acessoService = TestBed.inject(AcessoService);
+    alert = TestBed.inject(AlertComponent);
     fixture.detectChanges();
   });
 
@@ -51,20 +55,19 @@ describe('AcessoComponent', () => {
       senha: '!12345',
       confirmaSenha: '!12345'
     };
-    const response = { message: true };
+    const response = true;
 
-    spyOn(component.modalALert, 'open');
-    spyOn(component.acessoService, 'createUsuario').and.returnValue(of(response));
-    spyOn(component, 'onSaveClick').and.callThrough();
+    spyOn(alert, 'open');
+    spyOn(acessoService, 'createUsuario').and.returnValue(of(response));
 
     // Act
-    component.createAccountFrom.patchValue(controleAcesso);
+    (component as unknown).createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
 
     // Assert
-    expect(component.acessoService.createUsuario).toHaveBeenCalledWith(controleAcesso);
-    expect(component.onSaveClick).toHaveBeenCalled();
-    expect(component.modalALert.open).toHaveBeenCalled();
+    expect(acessoService.createUsuario).toHaveBeenCalledWith(controleAcesso);
+    expect(alert.open).toHaveBeenCalledWith(AlertComponent, 'Cadastro realizado com sucesso!', AlertType.Success);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/']);
   }));
 
   it('should open modal when API returns an error', fakeAsync(() => {
@@ -79,57 +82,58 @@ describe('AcessoComponent', () => {
     };
 
     const errorResponse = { message: "Teste Erro Message From API" };
-    spyOn(component.modalALert, 'open');
-    spyOn(component.acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
-    spyOn(component, 'onSaveClick').and.callThrough();
+    spyOn(alert, 'open');
+    spyOn(acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
 
     // Act
-    component.createAccountFrom.patchValue(controleAcesso);
+    (component as unknown).createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
     flush();
 
     // Assert
-    expect(component.modalALert.open).toHaveBeenCalled();
+    expect(alert.open).toHaveBeenCalledWith(AlertComponent, errorResponse as unknown as string, AlertType.Warning);
   }));
 
   it('should toggle senha visibility', () => {
     // Arrange
-    component.showSenha = false;
-    component.eyeIconClass = 'bi-eye';
+    const instance = component as unknown;
+    instance.showSenha = false;
+    instance.eyeIconClass = 'bi-eye';
 
     // Act
     component.onToogleSenha();
 
     // Assert
-    expect(component.showSenha).toBeTrue();
-    expect(component.eyeIconClass).toBe('bi-eye-slash');
+    expect(instance.showSenha).toBeTrue();
+    expect(instance.eyeIconClass).toBe('bi-eye-slash');
 
     // Act
     component.onToogleSenha();
 
     // Assert
-    expect(component.showSenha).toBeFalse();
-    expect(component.eyeIconClass).toBe('bi-eye');
+    expect(instance.showSenha).toBeFalse();
+    expect(instance.eyeIconClass).toBe('bi-eye');
   });
 
   it('should toggle confirma senha visibility', () => {
     // Arrange
-    component.showConfirmaSenha = false;
-    component.eyeIconClassConfirmaSenha = 'bi-eye';
+    const instance = component as unknown;
+    instance.showConfirmaSenha = false;
+    instance.eyeIconClassConfirmaSenha = 'bi-eye';
 
     // Act
     component.onToogleConfirmaSenha();
 
     // Assert
-    expect(component.showConfirmaSenha).toBeTrue();
-    expect(component.eyeIconClassConfirmaSenha).toBe('bi-eye-slash');
+    expect(instance.showConfirmaSenha).toBeTrue();
+    expect(instance.eyeIconClassConfirmaSenha).toBe('bi-eye-slash');
 
     // Act
     component.onToogleConfirmaSenha();
 
     // Assert
-    expect(component.showConfirmaSenha).toBeFalse();
-    expect(component.eyeIconClassConfirmaSenha).toBe('bi-eye');
+    expect(instance.showConfirmaSenha).toBeFalse();
+    expect(instance.eyeIconClassConfirmaSenha).toBe('bi-eye');
   });
 
   it('should show validation errors from API', fakeAsync(() => {
@@ -147,17 +151,16 @@ describe('AcessoComponent', () => {
       errors: { email: ['Email inválido'] }
     };
 
-    spyOn(component.modalALert, 'open');
-    spyOn(component.acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
-    spyOn(component, 'onSaveClick').and.callThrough();
+    spyOn(alert, 'open');
+    spyOn(acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
 
     // Act
-    component.createAccountFrom.patchValue(controleAcesso);
+    (component as unknown).createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
     flush();
 
     // Assert
-    expect(component.modalALert.open)
+    expect(alert.open)
       .toHaveBeenCalledWith(AlertComponent, 'Email inválido', AlertType.Warning);
   }));
 });

@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
 import { Router } from '@angular/router';
 import { TokenStorageService } from './token/token.storage.service';
@@ -12,13 +12,12 @@ export abstract class AuthServiceBase {
   public accessTokenSubject = new BehaviorSubject<string | undefined>(undefined);
   isAuthenticated$ = new BehaviorSubject<boolean>(false);
   protected route: string = 'api/Acesso'
+  protected httpClient: HttpClient = inject(HttpClient);
+  protected tokenStorage: TokenStorageService = inject(TokenStorageService);
+  private router: Router = inject(Router);
+  public acessoService: AcessoService = inject(AcessoService);
 
-  constructor(
-    protected httpClient: HttpClient,
-    protected tokenStorage: TokenStorageService,
-    private router: Router,
-    public acessoService: AcessoService) {
-
+  constructor() {
     const token = this.tokenStorage.getAccessToken();
     if (token) {
       this.accessTokenSubject.next(token);
@@ -40,7 +39,7 @@ export abstract class AuthServiceBase {
     this.isAuthenticated$.next(true);
   }
 
-async autoLogin(): Promise<void> {
+  async autoLogin(): Promise<void> {
     const accessToken = this.tokenStorage.getAccessToken();
     if (accessToken) {
       this.accessTokenSubject.next(accessToken);
@@ -65,7 +64,7 @@ async autoLogin(): Promise<void> {
       this.accessTokenSubject.next(result.accessToken);
       this.isAuthenticated$.next(true);
       this.router.navigate(['/dashboard']);
-    } catch  {
+    } catch {
       this.router.navigate(['/']);
     }
   }

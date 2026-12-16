@@ -11,7 +11,9 @@
 **/packages/
 **/*.ps1
 **/*.sh
+!**/gencert.sh
 **/.gitKepp
+**/wwwroot/**
 
 # Controle de versão
 **/.git/

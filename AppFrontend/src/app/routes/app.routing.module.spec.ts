@@ -9,7 +9,6 @@ import { DashboardComponent } from "../pages/dashboard/dashboard.component";
 import { AuthGuard } from "../../../src/provider/auth.guard";
 import { AppRoutingModule } from './app.routing.module';
 
-
 describe('AppRoutingModule', () => {
   let router: Router;
 

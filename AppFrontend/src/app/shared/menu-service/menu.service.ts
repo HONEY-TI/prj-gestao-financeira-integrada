@@ -1,20 +1,30 @@
-import { Injectable } from "@angular/core";
-import { Router } from "@angular/router";
-import { DashboardStrategy, CategoriaStrategy, ConfiguracoesStrategy, DespesaStrategy, HomeStrategy, InvalidStrategy, LancamentoStrategy, MenuStrategy, PerfilStrategy, ReceitaStrategy } from "./menu-strategy";
-
-
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  DashboardStrategy,
+  CategoriaStrategy,
+  ConfiguracoesStrategy,
+  DespesaStrategy,
+  HomeStrategy,
+  InvalidStrategy,
+  LancamentoStrategy,
+  MenuStrategy,
+  PerfilStrategy,
+  ReceitaStrategy,
+} from './menu-strategy';
 
 @Injectable({
   providedIn: 'root',
 })
-
 export class MenuService {
+  private router = inject(Router);
+
   menuSelecionado: number = 0;
   menu: string = '';
   private strategies: Map<number, MenuStrategy>;
   private invalidStrategy = new InvalidStrategy('/dashboard');
 
-  constructor(private router: Router) {    
+  constructor() {
     this.strategies = new Map([
       [0, new HomeStrategy('/home')],
       [1, new DashboardStrategy('/dashboard')],
@@ -23,7 +33,7 @@ export class MenuService {
       [4, new ReceitaStrategy('/receita')],
       [5, new LancamentoStrategy('/lancamento')],
       [6, new PerfilStrategy('/perfil')],
-      [7, new ConfiguracoesStrategy('/configuracoes')]
+      [7, new ConfiguracoesStrategy('/configuracoes')],
     ]);
   }
 

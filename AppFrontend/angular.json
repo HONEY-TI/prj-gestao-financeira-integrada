@@ -14,6 +14,9 @@
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
+          "standalone": false,
+          "inlineTemplate": false,
+          "inlineStyle": false,
           "style": "scss"
         }
       },
@@ -114,7 +117,7 @@
               "localhost",
               "alexfariakof",
               "alexfariakof.com",
-              ".localhost",
+              ".localhost"
             ],
             "verbose": true
           },

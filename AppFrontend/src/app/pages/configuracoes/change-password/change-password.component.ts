@@ -1,4 +1,4 @@
-﻿import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AlertComponent, AlertType } from '../../../core/ui';
 import { ILogin } from '../../../model';
@@ -8,20 +8,18 @@ import { AcessoService } from '../../../services/acesso';
   selector: 'app-change-password',
   templateUrl: './change-password.component.html',
   styleUrls: ['./change-password.component.scss'],
-  standalone: false
+  standalone: false,
 })
-
 export class ChangePasswordComponent implements OnInit {
+  formbuilder = inject(FormBuilder);
+  acessoService = inject(AcessoService);
+  modalAlert = inject(AlertComponent);
+
   changePasswordFrom!: FormGroup & ILogin;
   eyeIconClass: string = 'bi-eye';
   eyeIconClassConfirmaSenha: string = 'bi-eye';
   showSenha = false;
   showConfirmaSenha = false;
-
-  constructor(
-    public formbuilder: FormBuilder,
-    public acessoService: AcessoService,
-    public modalAlert: AlertComponent) { }
 
   ngOnInit(): void {
     this.initialize();
@@ -30,32 +28,32 @@ export class ChangePasswordComponent implements OnInit {
   initialize = (): void => {
     this.changePasswordFrom = this.formbuilder.group({
       senha: ['', [Validators.required]],
-      confirmaSenha: ['', [Validators.required]]
+      confirmaSenha: ['', [Validators.required]],
     }) as FormGroup & ILogin;
-  }
+  };
 
   onSaveClick = (): void => {
-    this.acessoService.changePassword(this.changePasswordFrom.getRawValue())
-      .subscribe({
-        next: (response: boolean) => {
-          if (response) {
-            this.initialize();
-            this.modalAlert.open(AlertComponent, 'Senha alterada com sucesso!', AlertType.Success);
-          }
-        },
-        error: (errorMessage: string) => {
-          this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+    this.acessoService.changePassword(this.changePasswordFrom.getRawValue()).subscribe({
+      next: (response: boolean) => {
+        if (response) {
+          this.initialize();
+          this.modalAlert.open(AlertComponent, 'Senha alterada com sucesso!', AlertType.Success);
         }
-      });
-  }
+      },
+      error: (errorMessage: string) => {
+        this.modalAlert.open(AlertComponent, errorMessage, AlertType.Warning);
+      },
+    });
+  };
 
   onToogleSenha() {
     this.showSenha = !this.showSenha;
-    this.eyeIconClass = (this.eyeIconClass === 'bi-eye') ? 'bi-eye-slash' : 'bi-eye';
+    this.eyeIconClass = this.eyeIconClass === 'bi-eye' ? 'bi-eye-slash' : 'bi-eye';
   }
 
   onToogleConfirmaSenha() {
     this.showConfirmaSenha = !this.showConfirmaSenha;
-    this.eyeIconClassConfirmaSenha = (this.eyeIconClassConfirmaSenha === 'bi-eye') ? 'bi-eye-slash' : 'bi-eye';
+    this.eyeIconClassConfirmaSenha =
+      this.eyeIconClassConfirmaSenha === 'bi-eye' ? 'bi-eye-slash' : 'bi-eye';
   }
 }

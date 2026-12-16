@@ -32,7 +32,7 @@ describe('Unit Test PerfilComponent', () => {
     usuarioService = TestBed.inject(UsuarioService);
     component.prefilFrom = component.formbuilder.group({
       id: 0, email: '', nome: '', sobreNome: '', telefone: ''
-    }) as any;
+    }) as unknown;
     // Os testes chamam os métodos diretamente; evitar chamada HTTP real no fixture.
   });
 
@@ -83,7 +83,7 @@ describe('Unit Test PerfilComponent', () => {
 
   it('should modify data when onSaveClick and show successfully message', fakeAsync(() => {
     // Arrange
-    let mockUsuario: IUsuario = {
+    const mockUsuario: IUsuario = {
       id : 22,
       email: 'user@example.com',
       nome: 'Teste Usuário',

@@ -1,13 +1,16 @@
-﻿import { Injectable } from "@angular/core";
+﻿import { Injectable, inject } from "@angular/core";
+import { Router } from '@angular/router';
 
 @Injectable({ providedIn: 'root' })
 
 export class TokenStorageService {
   private readonly ACCESS_TOKEN_KEY = '@access-token';
   private readonly REFRESH_TOKEN_KEY = '@refresh-token';
+  private router: Router = inject(Router);
 
   signOut(): void {
-    sessionStorage.clear();
+    this.clear();
+    this.router.navigate(['/login']);
   }
 
   saveAccessToken(token: string): void {
@@ -26,8 +29,14 @@ export class TokenStorageService {
     return localStorage.getItem(this.REFRESH_TOKEN_KEY);
   }
 
-  clear(): void {
+  public clear(): void {
     sessionStorage.clear();
     localStorage.removeItem(this.REFRESH_TOKEN_KEY);
   }
+
+  public pageNotFound(): void {
+    this.clear();
+    this.router.navigate(['/pagenotfound']);
+  }
 }
+

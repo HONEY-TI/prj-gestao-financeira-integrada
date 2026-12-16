@@ -1,19 +1,17 @@
-import { Component, OnInit } from "@angular/core";
-import { MenuService } from "../../shared";
+import { Component, inject } from '@angular/core';
+import { MenuService } from '../../shared';
 
 @Component({
   selector: 'app-configuracoes',
   templateUrl: './configuracoes.component.html',
   styleUrls: ['./configuracoes.component.scss'],
-  standalone: false
+  standalone: false,
 })
+export class ConfiguracoesComponent {
+  private menuService = inject(MenuService);
 
-export class ConfiguracoesComponent  implements  OnInit {
-
-  constructor(private menuService: MenuService){
+  constructor() {
     this.menuService.setMenuSelecionado(7);
   }
 
-  ngOnInit(): void {
-  }
 }

@@ -31,7 +31,7 @@ describe('Unit Test ReceitaService', () => {
         { id: 3, data: new Date(), descricao: 'Teste Receitas 3', valor: 3.05, categoria: { id: 1, descricao: 'Categoria 2', idTipoCategoria: 2 } },
       ];
 
-      service.getReceitas().subscribe((response: any) => {
+      service.getReceitas().subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -57,7 +57,7 @@ describe('Unit Test ReceitaService', () => {
         categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 2 }
       };
 
-      service.getReceitaById(1).subscribe((response: any) => {
+      service.getReceitaById(1).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -87,7 +87,7 @@ describe('Unit Test ReceitaService', () => {
         }
       ];
 
-      service.getReceitasCategorias().subscribe((response: any) => {
+      service.getReceitasCategorias().subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -112,7 +112,7 @@ describe('Unit Test ReceitaService', () => {
       };
 
       const mockResponse = { message: true, Receita: despesa  };
-      service.postReceita(despesa).subscribe((response: any) => {
+      service.postReceita(despesa).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -137,7 +137,7 @@ describe('Unit Test ReceitaService', () => {
       };
 
       const mockResponse = { message: true, Receita: despesa  };
-      service.putReceita(despesa).subscribe((response: any) => {
+      service.putReceita(despesa).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -157,7 +157,7 @@ describe('Unit Test ReceitaService', () => {
       const idReceita = 1;
       const mockResponse = true;
 
-      service.deleteReceita(1).subscribe((response: any) => {
+      service.deleteReceita(1).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 

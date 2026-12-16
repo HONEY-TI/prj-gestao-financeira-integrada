@@ -1,18 +1,22 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ISaldo } from '../../model';
 import { formatDateForApi, formatMonthYearForApi } from '../../shared/ultils/date.utils';
 import { BaseService } from '../abstract/base.service';
 
-
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class SaldoService extends BaseService {
-  constructor(public httpClient: HttpClient) {
-     super(httpClient, 'Saldo');
+  httpClient: HttpClient;
+
+  constructor() {
+    const httpClient = inject(HttpClient);
+
+    super(httpClient, 'Saldo');
+
+    this.httpClient = httpClient;
   }
 
   public getSaldo(): Observable<ISaldo> {

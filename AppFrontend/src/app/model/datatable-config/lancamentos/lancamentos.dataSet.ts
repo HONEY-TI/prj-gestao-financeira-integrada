@@ -1,5 +1,5 @@
 export interface LancamentoDataSet {
-  id: number;
+  id: string | number;
   data: string;
   tipoCategoria: string;
   categoria: string;

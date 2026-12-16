@@ -39,7 +39,7 @@ describe('Unit Test CategoriaService', () => {
         }
       ];
 
-      service.getCategorias().subscribe((response: any) => {
+      service.getCategorias().subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -64,7 +64,7 @@ describe('Unit Test CategoriaService', () => {
           idTipoCategoria: 1
       };
 
-      service.getCategoriaById(1).subscribe((response: any) => {
+      service.getCategoriaById(1).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -87,7 +87,7 @@ describe('Unit Test CategoriaService', () => {
       };
 
       const mockResponse = { message: true, Categoria: categoria  };
-      service.postCategoria(categoria).subscribe((response: any) => {
+      service.postCategoria(categoria).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -110,7 +110,7 @@ describe('Unit Test CategoriaService', () => {
       };
 
       const mockResponse = { message: true, Categoria: categoria  };
-      service.putCategoria(categoria).subscribe((response: any) => {
+      service.putCategoria(categoria).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 
@@ -130,7 +130,7 @@ describe('Unit Test CategoriaService', () => {
       const idCategoria = 1;
       const mockResponse = true;
 
-      service.deleteCategoria(1).subscribe((response: any) => {
+      service.deleteCategoria(1).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
 

@@ -3,7 +3,7 @@
 set -e
 
 # ==========================================================
-# Usuário atual (qualquer usuário, sem valor fixo)
+# Usuário atual
 # ==========================================================
 
 USERNAME="${USERNAME:-node}"
@@ -17,7 +17,7 @@ fi
 readonly CURRENT_USER
 
 # ==========================================================
-# Detecta o shell do usuário
+# Detecta o shell (bash tem prioridade)
 # ==========================================================
 
 detect_user_shell() {
@@ -29,9 +29,9 @@ detect_user_shell() {
     fi
 
     for candidate in \
+        "$(command -v bash 2>/dev/null || true)" \
         "$configured_shell" \
         "${SHELL:-}" \
-        "$(command -v bash 2>/dev/null || true)" \
         "$(command -v zsh 2>/dev/null || true)" \
         "$(command -v sh 2>/dev/null || true)"; do
 
@@ -49,97 +49,57 @@ detect_user_shell() {
     return 1
 }
 
-# ==========================================================
-# Garante o comando resize (pacote xterm)
-# ==========================================================
-
-ensure_xterm() {
-    local SUDO=""
-    local APT_OPTS=(-o DPkg::Lock::Timeout=120)
-
-    if command -v resize >/dev/null 2>&1; then
-        return 0
-    fi
-
-    if [ "$(id -u)" -ne 0 ]; then
-        if command -v sudo >/dev/null 2>&1; then
-            SUDO="sudo"
-        else
-            echo "[open-user-shell] Aviso: sem root e sem sudo." >&2
-            return 0
-        fi
-    fi
-
-    if ! command -v apt-get >/dev/null 2>&1; then
-        echo "[open-user-shell] Aviso: apt-get indisponível." >&2
-        return 0
-    fi
-
-    echo "[open-user-shell] Verificando instalação do xterm..." >&2
-
-    if ! $SUDO env DEBIAN_FRONTEND=noninteractive \
-        apt-get "${APT_OPTS[@]}" update; then
-
-        echo "[open-user-shell] Aviso: apt-get update falhou." >&2
-    fi
-
-    if $SUDO env DEBIAN_FRONTEND=noninteractive \
-        apt-get "${APT_OPTS[@]}" install -y --no-install-recommends xterm; then
-
-        echo "[open-user-shell] xterm instalado." >&2
-    else
-        echo "[open-user-shell] Aviso: não foi possível instalar xterm." >&2
-    fi
-
-    return 0
-}
-
-# ==========================================================
-# Detecta shell
-# ==========================================================
-
 user_shell="$(detect_user_shell)" || {
     echo "[open-user-shell] Nenhum shell compatível encontrado para $CURRENT_USER." >&2
     exit 127
 }
 
 # ==========================================================
-# Configuração do terminal
+# Terminal
 # ==========================================================
 
 export TERM="${TERM:-xterm-256color}"
 export COLORTERM="${COLORTERM:-truecolor}"
 
 # ==========================================================
-# Ajusta TTY para aplicações TUI
+# Título do terminal
 # ==========================================================
 
-if [ -t 0 ] && [ -t 1 ]; then
-
-    if ! command -v resize >/dev/null 2>&1; then
-        ensure_xterm
-    fi
-
-    if command -v resize >/dev/null 2>&1; then
-        eval "$(resize -s 2>/dev/null)" || true
-    fi
-
-    if command -v clear >/dev/null 2>&1; then
-        clear 2>/dev/null || true
-    fi
-
+if [ -t 1 ]; then
+    printf '\033]0;bash\007'
 fi
 
 # ==========================================================
-# Inicia shell de login
+# Inicia o shell
 # ==========================================================
 
 case "${user_shell##*/}" in
-    bash|zsh|fish)
+    bash)
+        # Arquivo temporário que carrega o ambiente normal e fixa o título "bash"
+        rcfile="$(mktemp 2>/dev/null || echo "/tmp/.open-user-shell-rc.$$")"
+        cat > "$rcfile" <<'EOF'
+[ -f /etc/profile ] && . /etc/profile
+if [ -f "$HOME/.bash_profile" ]; then
+    . "$HOME/.bash_profile"
+elif [ -f "$HOME/.bash_login" ]; then
+    . "$HOME/.bash_login"
+elif [ -f "$HOME/.profile" ]; then
+    . "$HOME/.profile"
+elif [ -f "$HOME/.bashrc" ]; then
+    . "$HOME/.bashrc"
+fi
+
+# Fixa o título como "bash" (sobrescreve o título automático do PS1)
+__set_title_bash() { printf '\033]0;bash\007'; }
+PROMPT_COMMAND="__set_title_bash${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+rm -f "$BASH_SOURCE" 2>/dev/null
+EOF
+        exec "$user_shell" --rcfile "$rcfile" -i
+        ;;
+    zsh|fish)
         exec "$user_shell" -l
         ;;
-
     *)
         exec "$user_shell"
         ;;
-esac
+es

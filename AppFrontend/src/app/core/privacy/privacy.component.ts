@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FooterComponent } from '../footer/footer.component';
 
 @Component({
@@ -9,9 +9,4 @@ import { FooterComponent } from '../footer/footer.component';
   standalone: true
 })
 
-export class PrivacyComponent implements OnInit {
-
-  constructor() { }
-
-  public ngOnInit(): void { }
-}
+export class PrivacyComponent { }

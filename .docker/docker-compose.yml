@@ -7,25 +7,25 @@ services:
       context: ..
       dockerfile: .docker/Dockerfile
     ports:
-      - 7309
-      - 5488
+      - 32782:7309
+      - 32783:5488
     expose:
       - "7309"
       - "5488"
     secrets:
       - pem
-      - key 
+      - key
     restart: unless-stopped
     #entrypoint: ["dotnet", "AppServer.dll"]
     volumes:
-      - ./config/appsettings.json:/app/appsettings.json:ro      
+      - ./config/appsettings.json:/app/appsettings.json:ro
     tmpfs:
       - /root/.aspnet/DataProtection-Keys
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: "http://+:5488;https://+:7309"
     networks:
-      - dotnet-network
+      - dotnet-dev-network
     healthcheck:
       test:
         - CMD
@@ -34,7 +34,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
-      start_period: 20s      
+      start_period: 20s
     deploy:
       resources:
         limits:
@@ -42,14 +42,11 @@ services:
         reservations:
           memory: 128M
 
-          
 secrets:
   pem:
-      file: ./certs/cert.pem
+    file: ./certs/cert.pem
   key:
-      file: ./certs/key.pem
+    file: ./certs/key.pem
 
 networks:
-  dotnet-network:
-    external: true
-    
+  dotnet-dev-network:

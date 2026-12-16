@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace AppHost.resources;
+namespace AppHost.Resources.Endpoints;
 
 internal sealed class EndpointHealthCheck(
     EndpointReference endpoint,

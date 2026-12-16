@@ -10,7 +10,6 @@ import { AuthService, CustomInterceptor } from '../../services';
 describe('CustomInterceptor', () => {
   let interceptor: CustomInterceptor;
   let tokenService: jasmine.SpyObj<TokenStorageService>;
-  let authService: jasmine.SpyObj<AuthService>;
   let modalService: jasmine.SpyObj<NgbModal>;
   let handler: jasmine.SpyObj<HttpHandler>;
   let modalCloseSpy: jasmine.Spy;
@@ -48,25 +47,25 @@ describe('CustomInterceptor', () => {
 
   it('should show loader and hide loader after request completes', fakeAsync(() => {
     const request = new HttpRequest('GET', '/test');
-    handler.handle.and.returnValue(of({} as HttpEvent<any>));
+    handler.handle.and.returnValue(of({} as HttpEvent<unknown>));
 
     interceptor.intercept(request, handler).subscribe();
     flush();
 
     expect(handler.handle).toHaveBeenCalled();
-    expect(modalService.open).toHaveBeenCalledWith(LoadingComponent, jasmine.any(Object));
+    expect(modalService.open).toHaveBeenCalledWith(LoadingComponent, jasmine.unknown(Object));
     expect(modalCloseSpy).toHaveBeenCalled(); // garante que o modal foi fechado
   }));
 
   it('should clone request and add Authorization header', fakeAsync(() => {
     const request = new HttpRequest('GET', '/test');
     tokenService.getAccessToken.and.returnValue('abc123');
-    handler.handle.and.returnValue(of({} as HttpEvent<any>));
+    handler.handle.and.returnValue(of({} as HttpEvent<unknown>));
 
     interceptor.intercept(request, handler).subscribe();
     flush();
 
-    const clonedReq = handler.handle.calls.mostRecent().args[0] as HttpRequest<any>;
+    const clonedReq = handler.handle.calls.mostRecent().args[0] as HttpRequest<unknown>;
     expect(clonedReq.headers.get('Authorization')).toBe('Bearer abc123');
   }));
 
@@ -75,7 +74,7 @@ describe('CustomInterceptor', () => {
     tokenService.getRefreshToken.and.returnValue(null);
     handler.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401, url: '/test' })));
 
-    let error: any;
+    let error: unknown;
     interceptor.intercept(request, handler).subscribe({ error: e => error = e });
     flush();
 
@@ -88,7 +87,7 @@ describe('CustomInterceptor', () => {
     const request = new HttpRequest('GET', '/test');
     handler.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 400, error: 'Bad request' })));
 
-    let error: any;
+    let error: unknown;
     interceptor.intercept(request, handler).subscribe({ error: e => error = e });
     flush();
 
@@ -100,7 +99,7 @@ describe('CustomInterceptor', () => {
     const request = new HttpRequest('GET', '/test');
     handler.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
 
-    let error: any;
+    let error: unknown;
     interceptor.intercept(request, handler).subscribe({ error: e => error = e });
     flush();
 
@@ -115,7 +114,7 @@ describe('CustomInterceptor', () => {
       throwError(() => new HttpErrorResponse({ status: 500, error: 'Internal' }))
     );
 
-    let error: any;
+    let error: unknown;
     interceptor.intercept(request, handler).subscribe({ error: e => error = e });
     flush();
 

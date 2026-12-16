@@ -1,15 +1,11 @@
-﻿
-using System.Collections.Immutable;
+﻿using System.Collections.Immutable;
+using AppHost.Resources.Endpoints;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AppHost.resources;
+namespace AppHost.Resources.Servers;
 
-internal static class ServerHealthResources
+internal static class ServerHealthResourceExtensions
 {
-    /// <summary>
-    /// Cria recursos filhos do <paramref name="server"/> para cada endpoint informado,
-    /// com health check, origem e URL publicada quando o server estiver pronto.
-    /// </summary>
     public static IDistributedApplicationBuilder AddServerHealthResources(
         this IDistributedApplicationBuilder builder,
         IResourceBuilder<ProjectResource> server,
@@ -20,10 +16,6 @@ internal static class ServerHealthResources
             server.GetEndpoint("https"),
             server.GetEndpoint("http")
         };
-
-        // HTTPS é preferido para o health check, mas os dois endpoints são
-        // publicados no dashboard para que os links funcionem em ambos os
-        // perfis do AppHost.
         var healthEndpoint = endpointReferences[0];
 
         foreach (var (name, path, displayText) in endpoints)
@@ -44,11 +36,9 @@ internal static class ServerHealthResources
     {
         var checkName = $"{name}-check";
 
-        // 1) Registra o health check ANTES de referenciá-lo
         builder.Services.AddHealthChecks()
             .AddCheck(checkName, new EndpointHealthCheck(healthEndpoint, path));
 
-        // 2) Cria o recurso filho usando exatamente o mesmo nome
         var resource = builder.AddResource(new EndpointResource(name))
             .WithParentRelationship(server)
             .WithHealthCheck(checkName)
@@ -62,7 +52,6 @@ internal static class ServerHealthResources
                 ]
             });
 
-        // 3) Publica a URL quando o server estiver pronto
         builder.Eventing.Subscribe<ResourceReadyEvent>(server.Resource, async (evt, ct) =>
         {
             var notifications = evt.Services.GetRequiredService<ResourceNotificationService>();
@@ -100,4 +89,3 @@ internal static class ServerHealthResources
         });
     }
 }
-

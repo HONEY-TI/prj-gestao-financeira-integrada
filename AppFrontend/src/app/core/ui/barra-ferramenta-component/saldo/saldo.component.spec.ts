@@ -73,12 +73,12 @@ describe('Unit Test SaldoComponent', () => {
     const spyOnGetSaldoByMesAno = spyOn(saldoService, 'getSaldoByMesANo').and.returnValue(from(Promise.resolve(mockResponse)));
 
     // Act
-    component.handleSaldoMesAno(mockMesAno.toDate());
+    component.handleSaldoMesAno(mockMesAno);
     flush();
 
     // Assert
     expect(spyOnGetSaldoByMesAno).toHaveBeenCalled();
-    expect(spyOnGetSaldoByMesAno).toHaveBeenCalledWith(mockMesAno.toDate());
+    expect(spyOnGetSaldoByMesAno).toHaveBeenCalledWith(mockMesAno);
     expect(component.saldoMensal).toEqual(mockResponse.saldo.toLocaleString('pt-br', {
       style: 'currency',
       currency: 'BRL',
@@ -93,12 +93,12 @@ describe('Unit Test SaldoComponent', () => {
     const spyOnGetSaldoByMesAno = spyOn(saldoService, 'getSaldoByMesANo').and.returnValue(throwError('Erro handleSaldoMesAno'));
 
     // Act
-    component.handleSaldoMesAno(mockMesAno.toDate());
+    component.handleSaldoMesAno(mockMesAno);
     flush();
 
     // Assert
     expect(spyOnGetSaldoByMesAno).toHaveBeenCalled();
-    expect(spyOnGetSaldoByMesAno).toHaveBeenCalledWith(mockMesAno.toDate());
+    expect(spyOnGetSaldoByMesAno).toHaveBeenCalledWith(mockMesAno);
     expect(component.saldoMensal).toEqual(0);
   }));
 

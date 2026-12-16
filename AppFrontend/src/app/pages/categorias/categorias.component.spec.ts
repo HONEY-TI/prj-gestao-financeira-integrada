@@ -22,9 +22,9 @@ describe('Unit Test CategoriasComponent', () => {
   let component: CategoriasComponent;
   let fixture: ComponentFixture<CategoriasComponent>;
   let categoriaService: CategoriaService;
-  let mockCategoriaData: CategoriaDataSet = { id: 1, descricao: 'Teste Categoria', tipoCategoria: 'Despesas' };
-  let mockCategoria: ICategoria = { id: 1, descricao: 'Teste Categoria Despesas', idTipoCategoria: 1 };
-  let mockCategorias: ICategoria[] = [
+  const mockCategoriaData: CategoriaDataSet = { id: 1, descricao: 'Teste Categoria', tipoCategoria: 'Despesas' };
+  const mockCategoria: ICategoria = { id: 1, descricao: 'Teste Categoria Despesas', idTipoCategoria: 1 };
+  const mockCategorias: ICategoria[] = [
     { id: 1, descricao: 'Teste Categoria Despesas', idTipoCategoria: 1 },
     { id: 2, descricao: 'Teste Categoria Receitas', idTipoCategoria: 2 }
   ];
@@ -69,7 +69,7 @@ describe('Unit Test CategoriasComponent', () => {
     const getCategoriasSpy = spyOn(categoriaService, 'getCategorias').and.returnValue(from(Promise.resolve(mockCategorias)));
 
     // Act
-    (component as any).dataTableInitialized = false;
+    (component as unknown).dataTableInitialized = false;
     component.ngAfterViewInit();
 
     // Assert
@@ -159,7 +159,7 @@ describe('Unit Test CategoriasComponent', () => {
     spyOn(component.modalForm.modalService, 'open').and.returnValue({
       shown: { subscribe: () => {} },
       componentInstance: { setConfirmButton: () => {} }
-    } as any);
+    } as unknown);
 
     // Act
     component.onClickNovo();
@@ -219,7 +219,7 @@ describe('Unit Test CategoriasComponent', () => {
     spyOn(component.modalConfirm, 'open').and.returnValue({
       shown: { subscribe: () => {} },
       componentInstance: { setConfirmButton: () => {} }
-    } as any);
+    } as unknown);
 
     // Act
     component.onClickDelete(mockCategoria.id);

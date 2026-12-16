@@ -1,5 +1,5 @@
 import { CommonModule, LocationStrategy, PathLocationStrategy } from '@angular/common';
-import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptors, withInterceptorsFromDi } from '@angular/common/http';
 import { APP_INITIALIZER, NgModule, provideZoneChangeDetection } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { NgbActiveModal, NgbDropdownModule, NgbModalModule } from '@ng-bootstrap/ng-bootstrap';
@@ -29,6 +29,7 @@ import { DespesasModule } from './pages/despesas';
 import { DashboardModule } from './pages/dashboard';
 import { LancamentosModule } from './pages/lancamentos';
 import { PerfilModule } from './pages/perfil';
+import { loadingInterceptor, LoadingModule } from './core/ui/loading-component';
 
 export function initializeAuth(authService: AuthServiceBase) {
   return () => authService.autoLogin();
@@ -37,11 +38,11 @@ export function initializeAuth(authService: AuthServiceBase) {
 @NgModule({
   declarations: [AppComponent],
   bootstrap: [AppComponent],
-  imports: [BrowserModule, AppRoutingModule, CommonModule, ReactiveFormsModule, AlertModule, LayoutModule, BarraFerramentaModule, DataTableModule, 
-    AcessoComponent, CategoriasModule, ConfiguracoesModule, DashboardModule, DespesasModule, LancamentosModule, LoginModule, 
-    PerfilModule, ReceitasModule, 
+  imports: [BrowserModule, AppRoutingModule, CommonModule, ReactiveFormsModule, AlertModule, LayoutModule, BarraFerramentaModule, DataTableModule,
+    AcessoComponent, CategoriasModule, ConfiguracoesModule, DashboardModule, DespesasModule, LancamentosModule, LoginModule,
+    PerfilModule, ReceitasModule,
     MatFormFieldModule, MatInputModule, MatSelectModule, MatNativeDateModule, NgbDropdownModule, NgbModalModule,
-    NgxMaskDirective, NgxMaskPipe, CookieConsentComponent],
+    NgxMaskDirective, NgxMaskPipe, CookieConsentComponent, LoadingModule],
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     AuthService, { provide: AuthServiceBase, useExisting: AuthService }, AcessoService, MenuService, AlertComponent, ModalFormComponent, ModalConfirmComponent, NgbActiveModal,
@@ -54,7 +55,8 @@ export function initializeAuth(authService: AuthServiceBase) {
     },
     { provide: HTTP_INTERCEPTORS, useClass: CustomInterceptor, multi: true, },
     provideNgxMask(), provideHttpClient(withInterceptorsFromDi()),
-    { provide: LocationStrategy, useClass: PathLocationStrategy } 
+    { provide: LocationStrategy, useClass: PathLocationStrategy },
+    provideHttpClient(withInterceptors([loadingInterceptor]))
   ],
 })
 

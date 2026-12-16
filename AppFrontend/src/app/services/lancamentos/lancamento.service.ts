@@ -1,23 +1,30 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { formatMonthYearForApi } from '../../shared/ultils/date.utils';
+import { ILancamento } from '../../model';
+import { Observable } from 'rxjs';
 import { BaseService } from '../abstract/base.service';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class LancamentoService extends BaseService {
-  constructor(public httpClient: HttpClient) {
+  httpClient: HttpClient;
+
+  constructor() {
+    const httpClient = inject(HttpClient);
+
     super(httpClient, 'Lancamento');
+
+    this.httpClient = httpClient;
   }
 
-  getLancamentosByMesAno(mesAno: string | Date): any {
+  getLancamentosByMesAno(mesAno: string | Date): Observable<ILancamento[]> {
     const date = formatMonthYearForApi(mesAno);
     if (!date) {
       throw new Error('Mês e ano inválidos.');
     }
 
-    return this.httpClient.get(`${this.backendUrl}/${date}`);
+    return this.httpClient.get<ILancamento[]>(`${this.backendUrl}/${date}`);
   }
 }
