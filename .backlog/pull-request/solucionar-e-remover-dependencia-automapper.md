@@ -10,7 +10,7 @@ status: open
 
 ## 📋 Descrição
 
-Implementação da **Solucionar e remover dependência AutoMapper** via feature branch `feature/solucionar-e-remover-dependencia-automapper`, com commits atômicos por arquivo.
+Remoção integral do AutoMapper e migração do mapeamento da aplicação para Mapster via feature branch `feature/solucionar-e-remover-dependencia-automapper`, com commits atômicos por arquivo.
 
 Feature relacionada: `.backlog/features/feature-07-solucionar-e-remover-dependencia-automapper.md`
 
@@ -22,18 +22,18 @@ Feature relacionada: `.backlog/features/feature-07-solucionar-e-remover-dependen
 | --- | --- |
 | 🌿 Branch de origem | `feature/solucionar-e-remover-dependencia-automapper` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 22 |
-| 📁 Arquivos alterados | 21 |
-| 📈 Diff | 21 files changed, 211 insertions(+), 56 deletions(-) |
+| 📝 Total de commits | 73 |
+| 📁 Arquivos alterados | 68 |
+| 📈 Diff | 68 files changed, 436 insertions(+), 264 deletions(-) |
 
 ---
 
 ## 📦 Repositórios/branches atualizados
 
 - **[prj-gestao-financeira-integrada](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/solucionar-e-remover-dependencia-automapper`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/solucionar-e-remover-dependencia-automapper)
-  - Commits: 21 de conteúdo, além do commit vazio inicial
-  - Arquivos alterados: 21
-  - Commit publicado: [586d53990bafba0438dd6e1ef1b018b7519c873f](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/586d53990bafba0438dd6e1ef1b018b7519c873f)
+  - Commits: 72 de conteúdo, além do commit vazio inicial
+  - Arquivos alterados: 68
+  - Commit publicado: [184bf3c](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/184bf3c)
 
 ---
 
@@ -41,7 +41,8 @@ Feature relacionada: `.backlog/features/feature-07-solucionar-e-remover-dependen
 
 - [x] Commits separados por arquivo
 - [x] Referência do PR incluída nos commits de conteúdo
-- [x] Alterações revisadas e enviadas para a branch
+- [x] Migração de AutoMapper para Mapster implementada
+- [x] Aplicação compilada sem erros
 - [ ] Revisão funcional
 - [ ] Validação em ambiente Linux/jail
 
