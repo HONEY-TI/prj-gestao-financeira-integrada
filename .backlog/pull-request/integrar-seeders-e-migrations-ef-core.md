@@ -28,8 +28,8 @@ Feature relacionada: `.backlog/features/feature-05-integrar-seeders-e-migrations
 | --- | --- |
 | 🌿 Branch de origem | `feature/organizar-migrations-ef-core-por-provider` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 45 |
-| 📁 Arquivos alterados | 42 |
+| 📝 Total de commits | 50 |
+| 📁 Arquivos alterados | 44 |
 
 ---
 
@@ -83,8 +83,10 @@ Feature relacionada: `.backlog/features/feature-05-integrar-seeders-e-migrations
 | `migrations/MsSqlServer/Migrations/Aplication/20261216082521_Initial.Designer.cs` | Metadados e modelo alvo da migration Initial. |
 | `migrations/MsSqlServer/Migrations/Aplication/20261216082521_Initial.cs` | Cria schema inicial SQL Server. |
 | `migrations/MsSqlServer/Migrations/RegisterContextModelSnapshot.cs` | Snapshot atual do RegisterContext. |
-| `xUnit.Test/AppHost/AppHostConfigurationTests.cs` | Verifica connection strings consumidas pelos recursos do AppHost. |
+| `AppServer/generate_coverage_report.sh` | Encaminha a geração de coverage para o script canônico do xUnit. |
+| `xUnit.Test/coverage_report.sh` | Executa a suíte, coleta Cobertura e produz relatórios HTML, XML e LCOV. |
 | `xUnit.Test/AppServer/PersistenceConfigurationTests.cs` | Verifica seleção de provider e rejeição de SQLite não suportado. |
+| `xUnit.Test/Integrations/AppHost/AppHostConnectionStringsIntegrationTests.cs` | Verifica as connection strings do AppHost em teste de integração. |
 | `xUnit.Test/Migrations/DataSeeders/DataSeederRunnerTests.cs` | Verifica desativação, ordenação e cancelamento do runner. |
 | `xUnit.Test/Migrations/DataSeeders/DataSeedersOptionsBindingTests.cs` | Verifica binding das opções de seeders. |
 
@@ -150,3 +152,8 @@ Feature relacionada: `.backlog/features/feature-05-integrar-seeders-e-migrations
 - test(xUnit.Test/AppServer): persistenceconfigurationtests `xUnit.Test/AppServer/PersistenceConfigurationTests.cs` - 4c087af
 - test(xUnit.Test/Migrations/DataSeeders): dataseederrunnertests `xUnit.Test/Migrations/DataSeeders/DataSeederRunnerTests.cs` - 9f365a7
 - test(xUnit.Test/Migrations/DataSeeders): dataseedersoptionsbindingtests `xUnit.Test/Migrations/DataSeeders/DataSeedersOptionsBindingTests.cs` - 7318d09
+- test(AppServer): generate coverage report `AppServer/generate_coverage_report.sh` - 3de1806
+- chore(xUnit.Test/AppHost): apphostconfigurationtests `xUnit.Test/AppHost/AppHostConfigurationTests.cs` - 6a6daee
+- test(xUnit.Test): coverage report `xUnit.Test/coverage_report.sh` - 5fcbeb7
+- test(xUnit.Test/Integrations/AppHost): apphostconnectionstringsintegrationtests `xUnit.Test/Integrations/AppHost/AppHostConnectionStringsIntegrationTests.cs` - 75211fd
+- test(.backlog/pull-request): atualizar estatísticas e commits `.backlog/pull-request/integrar-seeders-e-migrations-ef-core.md` - c9004d4
