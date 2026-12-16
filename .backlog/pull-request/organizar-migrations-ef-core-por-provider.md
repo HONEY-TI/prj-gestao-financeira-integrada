@@ -5,7 +5,7 @@ title: "PR(#5)-Organizar Migrations EF Core por Provider"
 branch: feature/organizar-migrations-ef-core-por-provider
 base: develop
 extends: feature-06-organizar-migrations-ef-core-por-provider
-status: open
+status: merged
 ---
 
 ## 📋 Descrição
@@ -22,16 +22,16 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 | --------------------- | ------------------ |
 | 🌿 Branch de origem   | `feature/organizar-migrations-ef-core-por-provider` |
 | 🎯 Branch de destino  | `develop` |
-| 📝 Total de commits   | 100 |
+| 📝 Total de commits   | 103 |
 | 📁 Arquivos alterados | 82 |
-| 📈 Diff                | 82 files changed, 3328 insertions(+), 404 deletions(-) |
+| 📈 Diff                | 82 files changed, 3364 insertions(+), 459 deletions(-) |
 
 ---
 
 ## 📦 Repositórios/branches atualizados
 
 - **[repositório pai](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/organizar-migrations-ef-core-por-provider`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/organizar-migrations-ef-core-por-provider)
-  - Commits: `100` (excluindo o commit vazio inicial)
+  - Commits: `102` (excluindo o commit vazio inicial)
   - Arquivos alterados: `82`
 
 ---
@@ -48,6 +48,8 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 
 ## 📝 Commits
 
+- fix(.devcontainer): devcontainer `.devcontainer/devcontainer.json` - c5b121a
+- test(.backlog/pull-request): organizar migrations ef core por provider `.backlog/pull-request/organizar-migrations-ef-core-por-provider.md` - 065a360
 - feat(raiz): prj gestao financeira integrada `prj-gestao-financeira-integrada.code-workspace` - a82dc84
 - fix(raiz): .gitignore `.gitignore` - bf8b5af
 - test(.backlog/pull-request): organizar migrations ef core por provider `.backlog/pull-request/organizar-migrations-ef-core-por-provider.md` - 2d883e9

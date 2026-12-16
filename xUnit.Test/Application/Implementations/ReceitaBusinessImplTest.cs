@@ -1,7 +1,6 @@
 ﻿using Application.Dtos;
 using Application.Dtos.Profile;
 using Application.Implementations;
-using AutoMapper;
 using GlobalException.CustomExceptions;
 using Microsoft.Extensions.Logging.Abstractions;
 using Repository.Persistency.Generic;

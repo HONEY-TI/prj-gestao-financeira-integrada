@@ -20,11 +20,9 @@ COPY src/ src/
 COPY migrations/ migrations/
 
 WORKDIR /app/AppServer
-
-RUN dotnet build
+#RUN dotnet build
 RUN dotnet publish AppServer.csproj \
-    --configuration Release \
-    --no-restore
+    -c Release 
     
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app

@@ -12,8 +12,6 @@ public static class DataSeedersApplicationBuilderExtensions
         using var scope = serviceProvider.CreateScope();
         var scopedServices = scope.ServiceProvider;
 
-        await scopedServices.GetRequiredService<IDatabaseInitializer>()
-            .InitializeAsync(cancellationToken);
         await scopedServices.GetRequiredService<IDataSeederRunner>()
             .RunAsync(cancellationToken);
     }

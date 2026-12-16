@@ -95,13 +95,19 @@ export class CustomInterceptor implements HttpInterceptor {
 
     return this.refreshCall$!.pipe(
       switchMap((auth: IAuth) => {
+        if (!auth?.accessToken) {
+          throw new Error('Refresh token não renovou a sessão.');
+        }
+
         this.tokenService.saveAccessToken(auth.accessToken);
-        this.tokenService.saveRefreshToken(auth.refreshToken);
+        if (auth.refreshToken) {
+          this.tokenService.saveRefreshToken(auth.refreshToken);
+        }
         const req = isRefreshRequest ? request : this.setModifiedRequest(request);
         return next.handle(req);
       }),
       catchError(() => {
-        this.tokenService.clear();
+        this.tokenService.signOut();
         return throwError(() => 'Sessão expirada, faça login novamente.');
       }),
     );
@@ -119,6 +125,8 @@ export class CustomInterceptor implements HttpInterceptor {
     return request.clone({
       setHeaders: {
         Authorization: `Bearer ${accessToken}`,
+        'Cache-Control': 'no-store',
+        Pragma: 'no-cache',
       },
     });
   }

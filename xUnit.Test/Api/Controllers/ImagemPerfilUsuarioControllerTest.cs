@@ -1,7 +1,6 @@
 ﻿using Application.Abstractions;
 using Application.Dtos;
 using Application.Dtos.Profile;
-using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;

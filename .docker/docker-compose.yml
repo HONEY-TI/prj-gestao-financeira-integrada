@@ -19,6 +19,7 @@ services:
     #entrypoint: ["dotnet", "AppServer.dll"]
     volumes:
       - ./config/appsettings.json:/app/appsettings.json:ro
+      - sqlite-data:/app/data:rw
     tmpfs:
       - /root/.aspnet/DataProtection-Keys
     environment:
@@ -47,6 +48,10 @@ secrets:
     file: ./certs/cert.pem
   key:
     file: ./certs/key.pem
+
+volumes:
+  sqlite-data:
+    external: true
 
 networks:
   dotnet-dev-network:

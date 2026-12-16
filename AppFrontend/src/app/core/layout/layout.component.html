@@ -8,30 +8,26 @@
     [attr.data-bs-theme]="isDarkMode() ? 'dark' : 'light'"
   >
     <button
-      class="navbar-toggler"
+      class="navbar-toggler menu-toggle"
       type="button"
       (click)="toggleOffcanvas()"
+      aria-label="Abrir navegação"
       aria-controls="offcanvasDarkNavbar"
       [attr.aria-expanded]="isOffcanvasOpen"
     >
       <span class="navbar-toggler-icon"><i class="bi bi-list"></i></span>
     </button>
-    <button
-      type="button"
-      class="navbar-toggler tituloHeader"
-      (click)="toggleOffcanvas()"
-      aria-label="Abrir navegação"
-      aria-controls="offcanvasDarkNavbar"
-      [attr.aria-expanded]="isOffcanvasOpen"
-    ></button>
     <a
-      class="navbar-brand offcanvas tituloHeader fs-6 fs-sm-5 fs-md-4 fs-lg-3 align-items-start"
+      class="navbar-brand tituloHeader d-none d-md-block fs-6 fs-sm-5 fs-md-4 fs-lg-3 align-items-start"
       href="#"
       >BALANÇO POSITIVO
     </a>
     <div
-      class="offcanvas offcanvas-start w-50 text-bg-dark"
-      [class.show]="isOffcanvasOpen"
+      class="app-menu flex-grow-1"
+      [class.text-bg-dark]="isDarkMode()"
+      [class.text-bg-light]="!isDarkMode()"
+      [class.menu-open]="isOffcanvasOpen"
+      [attr.data-bs-theme]="isDarkMode() ? 'dark' : 'light'"
       tabindex="-1"
       id="offcanvasDarkNavbar"
       aria-labelledby="offcanvasDarkNavbarLabel"
@@ -40,7 +36,8 @@
       <div class="offcanvas-header">
         <button
           type="button"
-          class="btn-close btn-close-white"
+          class="btn-close menu-close"
+          [class.btn-close-white]="isDarkMode()"
           (click)="closeOffcanvas()"
           aria-label="Close"
         ></button>

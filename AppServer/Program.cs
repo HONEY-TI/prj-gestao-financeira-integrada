@@ -6,7 +6,10 @@ using Repository.CommonDependenceInject;
 using WebApi.CommonDependenceInject;
 using Migrations.DataSeeders.CommonDependenceInject;
 using Migrations.DataSeeders.Extensions;
+using Migrations.DataSeeders.Abstractions;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.EntityFrameworkCore;
+using Infrastructure.DatabaseContexts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -49,7 +52,7 @@ builder.Services.AddServicesCryptography(
 // ============================================================
 // INJEÇÃO DE DEPENDÊNCIAS
 // ============================================================
-builder.Services.AddApplicationAutoMapper();
+builder.Services.AddApplicationMapster();
 builder.Services.AddAmazonS3BucketConfigurations(builder.Configuration);
 builder.Services.AddRepositories();
 builder.Services.AddServices();
@@ -66,7 +69,19 @@ builder.AddHealthCheckConfigurations();
 // ============================================================
 var app = builder.Build();
 
-await app.Services.InitializeDataSeedersAsync();
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<RegisterContext>();
+    await context.Database.EnsureCreatedAsync();
+}
+
+if (builder.Configuration.GetValue<bool>("DataSeeders:RunDataSeeders"))
+{
+    using var seederScope = app.Services.CreateScope();
+    await seederScope.ServiceProvider
+        .GetRequiredService<IDatabaseInitializer>()
+        .InitializeAsync(CancellationToken.None);
+}
 
 // ============================================================
 // MIDDLEWARES

@@ -1,6 +1,5 @@
 ﻿using Application.Dtos;
 using Application.Implementations;
-using AutoMapper;
 using Domain.Core.ValueObject;
 using GlobalException.CustomExceptions;
 using Microsoft.Extensions.Logging.Abstractions;

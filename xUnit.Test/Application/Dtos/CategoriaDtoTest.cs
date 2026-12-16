@@ -1,5 +1,4 @@
 ﻿using Application.Dtos;
-using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
 using xUnit.Test.__mock__.Entities;
 

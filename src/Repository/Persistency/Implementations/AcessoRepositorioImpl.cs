@@ -56,6 +56,19 @@ public class AcessoRepositorioImpl : IAcessoRepositorioImpl
         await Context.SaveChangesAsync();
     }
 
+    public async Task RevokeRefreshTokenByUsuarioId(Guid usuarioId)
+    {
+        var acesso = await Context.Acesso
+            .SingleOrDefaultAsync(account => account.UsuarioId == usuarioId);
+
+        if (acesso is null)
+            throw new ArgumentException("Conta de acesso não encontrada!");
+
+        acesso.RefreshToken = string.Empty;
+        acesso.RefreshTokenExpiry = null;
+        await Context.SaveChangesAsync();
+    }
+
     public async Task<Acesso?> FindByRefreshToken(string refreshToken)
     {
         return await Context.Acesso

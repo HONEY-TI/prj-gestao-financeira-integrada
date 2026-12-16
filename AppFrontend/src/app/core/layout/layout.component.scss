@@ -13,6 +13,152 @@
   color: var(--color-ink);
 }
 
+.navbar-toggler {
+  display: inline-flex;
+  position: relative;
+  z-index: 1060;
+  border-color: var(--color-border);
+  color: var(--color-ink);
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 0.2rem var(--color-accent-soft);
+}
+
+.navbar-toggler-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
+  background-image: none;
+  color: currentColor;
+  font-size: 1.35rem;
+}
+
+.app-menu.text-bg-light {
+  color: var(--color-ink) !important;
+  background-color: color-mix(in srgb, var(--color-surface) 35%, transparent) !important;
+}
+
+.app-menu.text-bg-dark {
+  color: var(--color-ink) !important;
+  background-color: color-mix(in srgb, var(--color-surface) 35%, transparent) !important;
+}
+
+.app-menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(86vw, 360px);
+  height: 100vh;
+  z-index: 1050;
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-100%);
+  pointer-events: none;
+  transition: transform 0.25s ease, visibility 0.25s ease, opacity 0.25s ease;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.app-menu.menu-open {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.offcanvas-backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.menu-close {
+  display: block;
+}
+
+.app-menu > .offcanvas-header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem;
+}
+
+@media (max-width: 767.98px) {
+  .app-menu {
+    width: min(86vw, 360px);
+  }
+}
+
+@media (min-width: 768px) {
+  .menu-toggle {
+    display: none !important;
+  }
+
+  .menu-close {
+    display: none !important;
+  }
+
+  .app-menu > .offcanvas-header {
+    display: none;
+  }
+
+  .app-menu,
+  .app-menu.text-bg-light,
+  .app-menu.text-bg-dark {
+    position: static;
+    width: auto !important;
+    height: auto !important;
+    visibility: visible !important;
+    opacity: 1;
+    transform: none !important;
+    pointer-events: auto;
+    transition: none;
+    background-color: transparent !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .app-menu .offcanvas-body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .app-menu .navbar-nav {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    margin: 0 auto !important;
+  }
+
+  .app-menu .offcanvas-header {
+    display: none;
+  }
+
+  .app-menu .menu {
+    width: auto;
+  }
+
+  .app-menu .menu button {
+    white-space: nowrap;
+  }
+}
+
+.app-menu .nav-link {
+  color: var(--color-ink);
+}
+
+.app-menu .nav-link:hover,
+.app-menu .nav-link:focus {
+  background-color: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
 .menu button {
   width: 100%;
   padding: 0.6rem;

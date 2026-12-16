@@ -17,10 +17,12 @@ public static class DataSeedersServiceCollectionExtensions
             .Bind(configuration.GetSection(DataSeedersOptions.SectionName))
             .ValidateOnStart();
 
-        services.AddScoped<IDatabaseInitializer, DatabaseInitializer>();
+        services.AddScoped<DatabaseInitializer>();
+        services.AddScoped<IDatabaseInitializer>(serviceProvider =>
+            serviceProvider.GetRequiredService<DatabaseInitializer>());
         services.AddScoped<IDataSeederRunner, DataSeederRunner>();
         services.AddScoped<IDataSeeder>(serviceProvider =>
-            serviceProvider.GetRequiredService<DataSeeder>());
+            serviceProvider.GetRequiredService<DatabaseInitializer>());
 
         return services;
     }

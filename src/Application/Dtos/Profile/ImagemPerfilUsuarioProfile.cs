@@ -1,18 +1,14 @@
 ﻿using Domain.Entities;
 
+using Mapster;
+
 namespace Application.Dtos.Profile;
 
-public class ImagemPerfilUsuarioProfile : AutoMapper.Profile
+public class ImagemPerfilUsuarioProfile : IRegister
 {
-    public ImagemPerfilUsuarioProfile()
+    public void Register(TypeAdapterConfig config)
     {
-        CreateMap<ImagemPerfilDto, ImagemPerfilUsuario>().ReverseMap();
-        CreateMap<ImagemPerfilUsuario, ImagemPerfilDto>().ReverseMap();
-
-        CreateMap<ImagemPerfilDto, ImagemPerfilUsuario>().ReverseMap();
-        CreateMap<ImagemPerfilUsuario, ImagemPerfilDto>().ReverseMap();
-
-        CreateMap<UsuarioDto, Usuario>().ReverseMap();
-        CreateMap<UsuarioDto, Usuario>().ReverseMap();
+        config.NewConfig<ImagemPerfilDto, ImagemPerfilUsuario>().TwoWays();
+        config.NewConfig<UsuarioDto, Usuario>().TwoWays();
     }
 }

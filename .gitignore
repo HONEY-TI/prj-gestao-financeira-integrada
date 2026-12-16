@@ -236,3 +236,5 @@ docker-compose.local.yml
 **/AGENTS.md
 **/GEMINI.md
 !**/prj-gestao-financeira-integrada.code-workspace
+**/data-bak
+**/data

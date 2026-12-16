@@ -44,6 +44,26 @@ public static class ApplicationBuilderExtensions
         app.UseAuthentication();
         app.UseAuthorization();
 
+        // Respostas de APIs autenticadas nunca podem ser reutilizadas entre
+        // sessões diferentes do navegador.
+        app.Use(async (context, next) =>
+        {
+            context.Response.OnStarting(() =>
+            {
+                if (context.Request.Path.StartsWithSegments("/api")
+                    && context.User.Identity?.IsAuthenticated == true)
+                {
+                    context.Response.Headers.CacheControl = "no-store, no-cache";
+                    context.Response.Headers.Pragma = "no-cache";
+                    context.Response.Headers.Expires = "0";
+                }
+
+                return Task.CompletedTask;
+            });
+
+            await next();
+        });
+
         // Cache
         app.UseOutputCache();
 

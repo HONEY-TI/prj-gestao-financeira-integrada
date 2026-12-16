@@ -14,24 +14,25 @@ export class TokenStorageService {
   }
 
   saveAccessToken(token: string): void {
-    sessionStorage.setItem(this.ACCESS_TOKEN_KEY, token);
+    localStorage.setItem(this.ACCESS_TOKEN_KEY, token);
   }
 
   getAccessToken(): string | null {
-    return sessionStorage.getItem(this.ACCESS_TOKEN_KEY);
+    return localStorage.getItem(this.ACCESS_TOKEN_KEY);
   }
 
   saveRefreshToken(token: string): void {
-    localStorage.setItem(this.REFRESH_TOKEN_KEY, token);
+    sessionStorage.setItem(this.REFRESH_TOKEN_KEY, token);
   }
 
   getRefreshToken(): string | null {
-    return localStorage.getItem(this.REFRESH_TOKEN_KEY);
+    return sessionStorage.getItem(this.REFRESH_TOKEN_KEY);
   }
 
   public clear(): void {
-    sessionStorage.clear();
+    localStorage.removeItem(this.ACCESS_TOKEN_KEY);
     localStorage.removeItem(this.REFRESH_TOKEN_KEY);
+    sessionStorage.removeItem(this.REFRESH_TOKEN_KEY);
   }
 
   public pageNotFound(): void {

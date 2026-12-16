@@ -60,18 +60,22 @@ public class SigningConfigurations : ISigningConfigurations
         return handler.WriteToken(securityToken);
     }
 
-    public string GenerateRefreshToken()
+    public string GenerateRefreshToken(Guid? userId = null)
     {
         var handler = new JwtSecurityTokenHandler();
+        var claims = new Dictionary<string, object>
+        {
+            ["KEY"] = Guid.NewGuid()
+        };
+
+        if (userId.HasValue)
+            claims[JwtRegisteredClaimNames.Sub] = userId.Value.ToString();
 
         var securityToken = handler.CreateToken(new SecurityTokenDescriptor
         {
             Audience = TokenOptions.Audience,
             Issuer = TokenOptions.Issuer,
-            Claims = new Dictionary<string, object>
-            {
-                ["KEY"] = Guid.NewGuid()
-            },
+            Claims = claims,
             NotBefore = DateTime.UtcNow,
             Expires = TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow)
         });
@@ -79,7 +83,7 @@ public class SigningConfigurations : ISigningConfigurations
         return handler.WriteToken(securityToken);
     }
 
-    public bool ValidateRefreshToken(string refreshToken)
+    public bool ValidateRefreshToken(string refreshToken, Guid? expectedUserId = null)
     {
         var handler = new JwtSecurityTokenHandler();
 
@@ -88,10 +92,39 @@ public class SigningConfigurations : ISigningConfigurations
 
         try
         {
-            var token = handler.ReadJwtToken(
-                refreshToken.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase));
+            var principal = handler.ValidateToken(
+                refreshToken.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase),
+                new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = TokenOptions.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = TokenOptions.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = Key,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                },
+                out _);
 
-            return token.ValidTo >= DateTime.UtcNow;
+            if (!expectedUserId.HasValue)
+                return true;
+
+            var subject = principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            // Refresh tokens antigos não possuíam o claim `sub`. Nesses casos,
+            // a associação exata do token ao Acesso já foi validada no banco;
+            // a renovação abaixo emite um token novo com o usuário identificado.
+            if (string.IsNullOrWhiteSpace(subject))
+                return true;
+
+            return Guid.TryParse(subject, out var tokenUserId)
+                && tokenUserId == expectedUserId.Value;
+        }
+        catch (SecurityTokenException)
+        {
+            return false;
         }
         catch (ArgumentException)
         {

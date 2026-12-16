@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace WebApi.Controllers.Abstractions;
 
@@ -11,18 +11,13 @@ public abstract class UnitControllerBase : ControllerBase
     {
         get
         {
-            try
-            {
-                var tokenHandler = new JwtSecurityTokenHandler();
-                var token = HttpContext.Request.Headers.Authorization.ToString();
-                var jwtToken = tokenHandler.ReadToken(token.Replace("Bearer ", "")) as JwtSecurityToken;
-                var userId = jwtToken?.Claims?.FirstOrDefault(c => c.Type == "sub")?.Value;
-                return new Guid(userId);
-            }
-            catch
-            {
-                return Guid.Empty;
-            }
+            var subject = User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? User.FindFirstValue("sub");
+
+            if (Guid.TryParse(subject, out var userId) && userId != Guid.Empty)
+                return userId;
+
+            throw new UnauthorizedAccessException("Identidade do usuário não encontrada no token.");
         }
     }
 }

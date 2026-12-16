@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Application.Abstractions;
 using Application.Dtos;
 using GlobalException.CustomExceptions;
@@ -74,6 +74,8 @@ public class UsuarioBusinessImpl<Dto> : BusinessBase<Dto, Usuario>, IUsuarioBusi
         try
         {
             var usuario = Mapper.Map<Usuario>(dto);
+            // A identidade da conta vem do token e nunca do Id enviado pelo cliente.
+            usuario.Id = dto.UsuarioId;
             await UnitOfWork!.Repository.Update(usuario);
             await UnitOfWork.CommitAsync();
             var updated = await UnitOfWork.Repository.Get(usuario.Id)

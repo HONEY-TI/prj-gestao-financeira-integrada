@@ -2,7 +2,9 @@
 global using Xunit;
 global using Domain.Entities;
 global using Infrastructure.DatabaseContexts;
-using AutoMapper;
+global using Mapster;
+global using MapsterMapper;
+global using Mapper = MapsterMapper.Mapper;
 using Application.Authentication;
 using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Http;

@@ -61,7 +61,6 @@ export class LayoutComponent implements OnInit {
   }
 
   public onLogoutClick(): void {
-    this.authService.logout();
-    this.router.navigate(['/']);
+    this.authService.logout()?.subscribe(() => this.router.navigate(['/']));
   }
 }

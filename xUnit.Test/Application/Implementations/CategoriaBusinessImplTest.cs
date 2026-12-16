@@ -1,6 +1,5 @@
 ﻿using Application.Dtos;
 using Application.Implementations;
-using AutoMapper;
 using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using Repository.Persistency.Generic;
