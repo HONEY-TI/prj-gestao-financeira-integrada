@@ -63,6 +63,17 @@ public class AcessoController : UnitControllerBase
     }
 
     [ApiExplorerSettings(IgnoreApi = true)]
+    [HttpPost("RevokeToken")]
+    [Authorize("Bearer", Roles = "User, Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> RevokeToken()
+    {
+        await _acessoBusiness.RevokeToken(UserIdentity);
+        return NoContent();
+    }
+
+    [ApiExplorerSettings(IgnoreApi = true)]
     [HttpPost("RecoveryPassword")]
     [AllowAnonymous]
     public async Task<IActionResult> RecoveryPassword([FromBody] string email)
@@ -72,11 +83,15 @@ public class AcessoController : UnitControllerBase
     }
 
     [ApiExplorerSettings(IgnoreApi = true)]
-    [HttpGet("refreshToken/{refreshToken}")]
+    [HttpPost("refreshToken/{refreshToken}")]
     [AllowAnonymous]
     public async Task<IActionResult> Refresh([FromRoute] string refreshToken)
     {
-        var result = await _acessoBusiness.ValidateCredentials(refreshToken);
+        Guid? accessUserId = User.Identity?.IsAuthenticated == true
+            ? UserIdentity
+            : null;
+
+        var result = await _acessoBusiness.ValidateCredentials(refreshToken, accessUserId);
         return Ok(result);
     }
 }
