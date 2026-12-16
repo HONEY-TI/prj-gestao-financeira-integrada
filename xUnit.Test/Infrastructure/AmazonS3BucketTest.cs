@@ -1,6 +1,5 @@
 ﻿using Application.Dtos;
 using Application.Dtos.Profile;
-using AutoMapper;
 using Infrastructure.Amazon;
 using Infrastructure.Amazon.Abstractions;
 using Microsoft.Extensions.Logging.Abstractions;
