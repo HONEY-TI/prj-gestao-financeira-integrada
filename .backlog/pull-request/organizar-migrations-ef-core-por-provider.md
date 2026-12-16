@@ -22,16 +22,16 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 | --------------------- | ------------------ |
 | 🌿 Branch de origem   | `feature/organizar-migrations-ef-core-por-provider` |
 | 🎯 Branch de destino  | `develop` |
-| 📝 Total de commits   | 96 |
+| 📝 Total de commits   | 97 |
 | 📁 Arquivos alterados | 80 |
-| 📈 Diff                | 80 files changed, 3187 insertions(+), 404 deletions(-) |
+| 📈 Diff                | 80 files changed, 3316 insertions(+), 404 deletions(-) |
 
 ---
 
 ## 📦 Repositórios/branches atualizados
 
 - **[repositório pai](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/organizar-migrations-ef-core-por-provider`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/organizar-migrations-ef-core-por-provider)
-  - Commits: `96` (excluindo o commit vazio inicial)
+  - Commits: `97` (excluindo o commit vazio inicial)
   - Arquivos alterados: `80`
 
 ---
@@ -48,6 +48,7 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 
 ## 📝 Commits
 
+- test(.backlog/pull-request): organizar migrations ef core por provider `.backlog/pull-request/organizar-migrations-ef-core-por-provider.md` - 3564477
 - test(xUnit.Test/Migrations/DataSeeders): dataseederreceitatests `xUnit.Test/Migrations/DataSeeders/DataSeederReceitaTests.cs` - 9ad6457
 - test(xUnit.Test/Migrations/DataSeeders): dataseederdespesatests `xUnit.Test/Migrations/DataSeeders/DataSeederDespesaTests.cs` - e632644
 - test(xUnit.Test/Migrations/DataSeeders): dataseederacessotests `xUnit.Test/Migrations/DataSeeders/DataSeederAcessoTests.cs` - 4d71303
