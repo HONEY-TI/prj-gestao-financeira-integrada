@@ -49,7 +49,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         });
 
         DateTime createDate = DateTime.Now;
-        DateTime expirationDate = createDate + TimeSpan.FromSeconds(_singingConfiguration.TokenConfiguration.Seconds);
+        DateTime expirationDate = createDate + TimeSpan.FromSeconds(_singingConfiguration.TokenOptions.Seconds);
         string token = _singingConfiguration.CreateAccessToken(identity);
 
         var dto = new AuthenticationDto
@@ -119,7 +119,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         if (credentialsValid)
         {
             baseLogin.RefreshToken = _singingConfiguration.GenerateRefreshToken();
-            baseLogin.RefreshTokenExpiry = DateTime.UtcNow.AddDays(_singingConfiguration.TokenConfiguration.DaysToExpiry);
+            baseLogin.RefreshTokenExpiry = _singingConfiguration.TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow);
             await _repositorio.RefreshTokenInfo(baseLogin);
             return await AuthenticationSuccess(baseLogin);
         }
@@ -146,7 +146,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         if (credentialsValid && baseLogin is not null)
         {
             baseLogin.RefreshToken = _singingConfiguration.GenerateRefreshToken();
-            baseLogin.RefreshTokenExpiry = DateTime.UtcNow.AddDays(_singingConfiguration.TokenConfiguration.DaysToExpiry);
+            baseLogin.RefreshTokenExpiry = _singingConfiguration.TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow);
             await _repositorio.RefreshTokenInfo(baseLogin);
             return await AuthenticationSuccess(baseLogin);
         }
