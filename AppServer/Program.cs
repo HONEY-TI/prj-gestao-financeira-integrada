@@ -7,6 +7,8 @@ using WebApi.CommonDependenceInject;
 using Migrations.DataSeeders.CommonDependenceInject;
 using Migrations.DataSeeders.Extensions;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.EntityFrameworkCore;
+using Infrastructure.DatabaseContexts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +67,12 @@ builder.AddHealthCheckConfigurations();
 // APLICAÇÃO
 // ============================================================
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider.GetRequiredService<RegisterContext>();
+    await context.Database.EnsureCreatedAsync();
+}
 
 await app.Services.InitializeDataSeedersAsync();
 
