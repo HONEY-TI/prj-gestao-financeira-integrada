@@ -2,23 +2,19 @@
 using Application.Dtos.Core;
 using Domain.Core.ValueObject;
 using Domain.Entities;
+using Mapster;
 
-public class CategoriaProfile : AutoMapper.Profile
+public class CategoriaProfile : IRegister
 {
-    public CategoriaProfile()
+    public void Register(TypeAdapterConfig config)
     {
-        // DTO -> Entidade
-        CreateMap<CategoriaDto, Categoria>()
-            .ForMember(dest => dest.TipoCategoriaId, opt => opt.MapFrom(src => (int)src.IdTipoCategoria))
-            .ForMember(dest => dest.Descricao, opt => opt.MapFrom(src => src.Descricao));
-
-        // Entity <-> Dto para Entidade
-        CreateMap<Categoria, CategoriaDto>()
-            .ForMember(dest => dest.IdTipoCategoria, opt => opt.MapFrom(src => src.TipoCategoriaId))
-            .ForMember(dest => dest.Descricao, opt => opt.MapFrom(src => src.Descricao));
-
-
-        CreateMap<TipoCategoria, TipoCategoriaDto>()
-            .ConvertUsing(src => (TipoCategoriaDto)src.Id);
+        config.NewConfig<CategoriaDto, Categoria>()
+            .Map(dest => dest.TipoCategoriaId, src => (int)src.IdTipoCategoria)
+            .Map(dest => dest.Descricao, src => src.Descricao);
+        config.NewConfig<Categoria, CategoriaDto>()
+            .Map(dest => dest.IdTipoCategoria, src => src.TipoCategoriaId)
+            .Map(dest => dest.Descricao, src => src.Descricao);
+        config.NewConfig<TipoCategoria, TipoCategoriaDto>()
+            .MapWith(src => (TipoCategoriaDto)src.Id);
     }
 }
