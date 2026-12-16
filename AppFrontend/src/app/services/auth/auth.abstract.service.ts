@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
+import { BehaviorSubject, catchError, firstValueFrom, finalize, Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { TokenStorageService } from './token/token.storage.service';
 import { IAuth } from '../../model';
@@ -33,6 +33,14 @@ export abstract class AuthServiceBase {
   }
 
   login(auth: IAuth): void {
+    if (!auth.authenticated || !auth.accessToken || !auth.refreshToken) {
+      this.clearSession();
+      return;
+    }
+
+    // Remove qualquer par anterior antes de armazenar a sessão recém-emitida.
+    // A revogação efetiva do refresh token anterior ocorre no backend.
+    this.tokenStorage.clear();
     this.tokenStorage.saveAccessToken(auth.accessToken);
     this.tokenStorage.saveRefreshToken(auth.refreshToken);
     this.accessTokenSubject.next(auth.accessToken);
@@ -41,22 +49,33 @@ export abstract class AuthServiceBase {
 
   async autoLogin(): Promise<void> {
     const accessToken = this.tokenStorage.getAccessToken();
-    if (accessToken) {
+    if (accessToken && !this.isTokenExpired(accessToken)) {
       this.accessTokenSubject.next(accessToken);
       this.isAuthenticated$.next(true);
       this.router.navigate(['/dashboard']);
       return;
     }
 
+    // O access token expirado não deve ser reutilizado, mas o refresh token
+    // permanece disponível para obter uma nova sessão.
+    if (accessToken) {
+      localStorage.removeItem('@access-token');
+      this.accessTokenSubject.next(undefined);
+    }
+
     const refreshToken = this.tokenStorage.getRefreshToken();
     if (!refreshToken) {
-      this.logout();
+      this.logout().subscribe();
 
       return;
     }
 
     try {
       const result: IAuth = await firstValueFrom(this.acessoService.refreshToken(refreshToken));
+
+      if (!result.authenticated || !result.accessToken || !result.refreshToken) {
+        throw new Error('Refresh token não renovou a sessão.');
+      }
 
       if (result.accessToken) this.tokenStorage.saveAccessToken(result.accessToken);
       if (result.refreshToken) this.tokenStorage.saveRefreshToken(result.refreshToken);
@@ -65,11 +84,38 @@ export abstract class AuthServiceBase {
       this.isAuthenticated$.next(true);
       this.router.navigate(['/dashboard']);
     } catch {
+      this.clearSession();
       this.router.navigate(['/']);
     }
   }
 
-  logout(): void {
+  private isTokenExpired(token: string): boolean {
+    try {
+      const payload = token.split('.')[1];
+      const claims = JSON.parse(atob(payload.replace(/-/g, '+').replace(/_/g, '/')));
+      return typeof claims.exp !== 'number' || claims.exp * 1000 <= Date.now();
+    } catch {
+      return true;
+    }
+  }
+
+  logout(): Observable<void> {
+    const accessToken = this.tokenStorage.getAccessToken();
+
+    if (accessToken && this.acessoService?.revokeToken) {
+      return this.acessoService
+        .revokeToken()
+        .pipe(
+          catchError(() => of(undefined)),
+          finalize(() => this.clearSession()),
+        );
+    }
+
+    this.clearSession();
+    return of(undefined);
+  }
+
+  private clearSession(): void {
     this.accessTokenSubject.next(undefined);
     this.isAuthenticated$.next(false);
     this.tokenStorage.clear();
