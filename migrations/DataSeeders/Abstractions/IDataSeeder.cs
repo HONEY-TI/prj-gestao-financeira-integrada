@@ -1,9 +1,8 @@
-﻿namespace Migrations.DataSeeders;
+﻿namespace Migrations.DataSeeders.Abstractions;
 
 public interface IDataSeeder
 {
-    void Insert();
-    void Update();
-    void BackupDatabase();
-    void RestoreDatabase(string file);
+    int Order { get; }
+
+    Task SeedAsync(CancellationToken cancellationToken);
 }
