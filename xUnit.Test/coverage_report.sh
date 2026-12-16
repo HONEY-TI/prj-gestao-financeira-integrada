@@ -1,68 +1,47 @@
-﻿#!/bin/bash
+#!/usr/bin/env bash
 
-# --- Diretórios base ---
-baseDirectory=$(realpath ..)
-projectTestPath="$baseDirectory/XunitTests"
-if [ ! -d "$projectTestPath" ]; then
-    projectTestPath="$baseDirectory/XunitTests"
+set -uo pipefail
+
+script_directory="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+repository_root="$(cd -- "$script_directory/.." && pwd)"
+test_project="$script_directory/xUnit.Test.csproj"
+results_root="$script_directory/TestResults"
+run_id="$(date -u +%Y%m%dT%H%M%SZ)"
+run_results="$results_root/coverage-$run_id"
+report_directory="$results_root/coveragereport"
+
+if ! command -v reportgenerator >/dev/null 2>&1; then
+    echo "Erro: reportgenerator não está instalado ou não está no PATH." >&2
+    exit 127
 fi
-projectAngular="$baseDirectory/AngularApp"
-sourceDirs="$baseDirectory/Despesas.Application:$baseDirectory/Despesas.Domain:$baseDirectory/Despesas.Repository:$baseDirectory/Despesas.Backend:$baseDirectory/AngularApp"
-filefilters="$baseDirectory/Despesas.DataSeeders/**;-$baseDirectory/Migrations.MySqlServer/**;-$baseDirectory/Migrations.MsSqlServer/**;-$baseDirectory/Despesas.CrossCutting/**;-$baseDirectory/Despesas.Application/HyperMedia/**"
-reportPath="$projectTestPath/TestResults"
-coveragePath="$reportPath/coveragereport"
-coverageAngularPath="$projectAngular/coverage"
 
-# --- Função para aguardar a pasta TestResults ---
-wait_testresults() {
-    local attempt=0
-    while [ ! -d "$reportPath" ]; do
-        echo "Aguardando TestResults..."
-        sleep 10
-        attempt=$((attempt + 1))
-        if [ "$attempt" -ge 6 ]; then
-            break
-        fi
-    done
-}
+mkdir -p "$run_results"
 
-# --- Executa testes backend e gera cobertura ---
-dotnet test "$projectTestPath/XUnit.Tests.csproj" \
-    --results-directory "$reportPath" \
-    -p:CollectCoverage=true \
-    -p:CoverletOutputFormat=cobertura \
-    --collect:"XPlat Code Coverage;Format=opencover"
+echo "Executando a suíte xUnit com coleta de cobertura..."
+set +e
+dotnet test "$test_project" \
+    --results-directory "$run_results" \
+    --collect:"XPlat Code Coverage" \
+    --logger "console;verbosity=minimal"
+test_exit_code=$?
+set -e
 
-wait_testresults
-
-# --- Encontra o arquivo coverage.cobertura.xml real ---
-coverageXmlFile=$(find "$reportPath" -type f -name "coverage.cobertura.xml" | head -n 1)
-
-if [ ! -f "$coverageXmlFile" ]; then
-    echo "Arquivo de cobertura não encontrado!"
+coverage_file="$(find "$run_results" -type f -name 'coverage.cobertura.xml' -print -quit)"
+if [[ -z "$coverage_file" || ! -f "$coverage_file" ]]; then
+    echo "Erro: o dotnet test não produziu coverage.cobertura.xml em $run_results." >&2
     exit 1
 fi
 
-# --- Gera relatório HTML/LCOV ---
+mkdir -p "$report_directory"
 reportgenerator \
-    -reports:"$coverageXmlFile" \
-    -targetdir:"$coveragePath" \
-    -reporttypes:"Html;lcov;" \
-    -sourcedirs:"$sourceDirs" \
-    -filefilters:-"$filefilters"
+    "-reports:$coverage_file" \
+    "-targetdir:$report_directory" \
+    "-reporttypes:Html;Cobertura;lcov" \
+    "-sourcedirs:$repository_root/src/Application;$repository_root/src/Domain;$repository_root/src/Infrastructure;$repository_root/src/Repository;$repository_root/src/CrossCutting;$repository_root/AppServer;$repository_root/migrations/DataSeeders"
 
-# --- Copia os resultados do teste mais recente ---
-latestDir=$(ls -td "$reportPath"/*/ | grep -v 'coveragereport' | head -n 1)
-if [ -n "$latestDir" ]; then
-    cp -r "$latestDir/"* "$reportPath/"
-else
-    echo "Nenhum diretório de resultados encontrado."
-fi
+echo "Relatórios de cobertura gerados:"
+echo "  HTML: $report_directory/index.html"
+echo "  Cobertura: $report_directory/Cobertura.xml"
+echo "  LCOV: $report_directory/lcov.info"
 
-# --- Verifica node_modules e instala se necessário ---
-if [ ! -d "$projectAngular/node_modules" ]; then
-    (cd "$projectAngular" && npm install)
-fi
-
-# --- Executa testes Angular com cobertura ---
-(cd "$projectAngular" && npm run test:coverage)
+exit "$test_exit_code"
