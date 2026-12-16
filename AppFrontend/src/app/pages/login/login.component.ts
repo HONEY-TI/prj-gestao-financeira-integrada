@@ -6,6 +6,7 @@ import { AlertComponent, AlertType } from '../../core/ui';
 import { ILogin, IAuth } from '../../model';
 import { AcessoService } from '../../services/acesso';
 import { AuthService, AuthGoogleService } from '../../services/auth';
+import { ImagemPerfilService } from '../../services/imagem-perfil';
 
 @Component({
   selector: 'app-login',
@@ -19,6 +20,7 @@ export class LoginComponent implements OnInit {
   acessoService = inject(AcessoService);
   authProviderService = inject(AuthService);
   authProviderGoogleService = inject(AuthGoogleService);
+  imagemPerfilService = inject(ImagemPerfilService);
   modalALert = inject(AlertComponent);
 
   loginForm!: FormGroup;
@@ -56,7 +58,7 @@ export class LoginComponent implements OnInit {
       .subscribe((result: { success: boolean; response?: IAuth; error?: unknown }) => {
         if (result.success) {
           this.authProviderService.login(result.response!);
-          this.router.navigate(['/dashboard']);
+          this.preloadProfileImageAndNavigate();
         } else {
             this.modalALert.open(AlertComponent, String(result.error), AlertType.Warning);
         }
@@ -66,12 +68,17 @@ export class LoginComponent implements OnInit {
   public onGoogleLoginClick(): void {
     this.authProviderGoogleService.handleGoogleLogin().subscribe({
       next: (auth: IAuth) => {
-        if (auth.authenticated) this.router.navigate(['/dashboard']);
+        if (auth.authenticated) this.preloadProfileImageAndNavigate();
       },
       error: (errorMessage: string) => {
         this.modalALert.open(AlertComponent, errorMessage, AlertType.Warning);
       },
     });
+  }
+
+  private preloadProfileImageAndNavigate(): void {
+    this.imagemPerfilService.getImagemPerfilUsuario().subscribe();
+    this.router.navigate(['/dashboard']);
   }
 
   public onTooglePassword(): void {
