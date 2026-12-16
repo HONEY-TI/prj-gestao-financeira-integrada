@@ -2,7 +2,6 @@
 using HealthChecks.UI.Client;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Caching.Distributed;
-using Migrations.DataSeeders.CommonDependenceInject;
 using Repository.Mapping.Abstractions;
 using WebApi.CommonDependenceInject;
 
@@ -19,12 +18,6 @@ public static class ApplicationBuilderExtensions
             app.MapOpenApi();
             app.AddSwaggerUIApiVersioning();
         }
-
-        // A base InMemory é criada vazia a cada inicialização do processo.
-        // Execute os seeders também fora de Development para que a API de
-        // demonstração/teste tenha os usuários iniciais disponíveis.
-        if (app.Services.GetRequiredService<DatabaseProvider>() == DatabaseProvider.InMemory)
-            app.Services.RunDataSeeders();
 
         // Segurança
         app.UseHsts();
