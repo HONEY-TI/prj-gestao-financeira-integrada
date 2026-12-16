@@ -22,18 +22,18 @@ Feature relacionada: `.backlog/features/feature-07-solucionar-e-remover-dependen
 | --- | --- |
 | 🌿 Branch de origem | `feature/solucionar-e-remover-dependencia-automapper` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 73 |
-| 📁 Arquivos alterados | 68 |
-| 📈 Diff | 68 files changed, 436 insertions(+), 264 deletions(-) |
+| 📝 Total de commits | 103 |
+| 📁 Arquivos alterados | 90 |
+| 📈 Diff | 90 files changed, 913 insertions(+), 346 deletions(-) |
 
 ---
 
 ## 📦 Repositórios/branches atualizados
 
 - **[prj-gestao-financeira-integrada](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/solucionar-e-remover-dependencia-automapper`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/solucionar-e-remover-dependencia-automapper)
-  - Commits: 72 de conteúdo, além do commit vazio inicial
-  - Arquivos alterados: 68
-  - Commit publicado: [184bf3c](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/184bf3c)
+  - Commits: 102 de conteúdo, além do commit vazio inicial
+  - Arquivos alterados: 90
+  - Commit publicado: [a8d9522](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/a8d9522)
 
 ---
 
@@ -44,6 +44,7 @@ Feature relacionada: `.backlog/features/feature-07-solucionar-e-remover-dependen
 - [x] Migração de AutoMapper para Mapster implementada
 - [x] Aplicação compilada sem erros
 - [ ] Revisão funcional
+- [x] Validação de compilação frontend/backend
 - [ ] Validação em ambiente Linux/jail
 
 ---
