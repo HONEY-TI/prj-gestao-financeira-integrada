@@ -37,6 +37,7 @@ reportgenerator \
     "-reports:$coverage_file" \
     "-targetdir:$report_directory" \
     "-reporttypes:Html;Cobertura;lcov" \
+    "-filefilters:-**/obj/**" \
     "-sourcedirs:$repository_root/src/Application;$repository_root/src/Domain;$repository_root/src/Infrastructure;$repository_root/src/Repository;$repository_root/src/CrossCutting;$repository_root/AppServer;$repository_root/migrations/DataSeeders"
 
 echo "Relatórios de cobertura gerados:"
