@@ -5,7 +5,7 @@
   "scripts": {
     "prestart": "node ./aspnetcore-https.cjs",
     "start": "run-script-os",
-    "dev": "ng serve --port 4201",
+    "dev": "cross-env API_URL=http://localhost:5488 NG_FORCE_TTY=false ng serve --port 4201 --watch",
     "start:windows": "cross-env NG_FORCE_TTY=false ng serve --port $PORT --ssl --ssl-cert \"%LOCALAPPDATA%\\ASP.NET\\https\\%npm_package_name%.pem\" --ssl-key \"%LOCALAPPDATA%\\ASP.NET\\https\\%npm_package_name%.key\" --watch",
     "start:default": "cross-env NG_FORCE_TTY=false ng serve --port $PORT --watch",
     "start:appserver-debug": "cross-env NG_FORCE_TTY=false ng serve --port 4201",
