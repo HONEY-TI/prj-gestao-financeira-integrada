@@ -1,20 +1,28 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
-		<Configuration>Release</Configuration>
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 		<GenerateAssemblyInfo>false</GenerateAssemblyInfo>
 	</PropertyGroup>
-
 	<ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.14" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="10.0.14" />
 		<PackageReference Include="EasyCryptoSalt" Version="1.0.4" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <ProjectReference Include="..\..\src\Repository\Repository.csproj" />
+		<ProjectReference Include="..\..\src\Repository\Repository.csproj" />
 	</ItemGroup>
 
-
-
+	<ItemGroup>
+		<Content Include="..\..\AppServer\appsettings.json"
+				Link="appsettings.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
+		<Content Include="..\..\AppServer\appsettings.Development.json"
+				Link="appsettings.Development.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
+	</ItemGroup>
 </Project>
