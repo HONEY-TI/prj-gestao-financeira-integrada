@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Repository.UnitOfWork.Abstractions;
 using Domain.Core.Aggreggates;
 using MediatR;
