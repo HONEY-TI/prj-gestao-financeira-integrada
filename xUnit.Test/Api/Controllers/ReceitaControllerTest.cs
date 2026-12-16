@@ -1,7 +1,6 @@
 ﻿using Application.Abstractions;
 using Application.Dtos;
 using Application.Dtos.Profile;
-using AutoMapper;
 using GlobalException.CustomExceptions.Core;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
