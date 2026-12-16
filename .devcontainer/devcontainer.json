@@ -1,22 +1,23 @@
 {
   "name": "prj-gestao-integrada",
   "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
-  "dockerComposeFile": [ "docker-compose.yml" ],
+  "dockerComposeFile": ["docker-compose.yml"],
   "service": "prj-gestao-integrada",
   "workspaceFolder": "/workspace",
   "remoteUser": "ubuntu",
   "updateRemoteUserUID": false,
   "overrideCommand": false,
   //"postCreateCommand": "tool-install.sh",
-  "postCreateCommand": "bash .devcontainer/tools/tool-install.sh",
+  "postCreateCommand": "tool-install.sh",
   "waitFor": "postCreateCommand",
   //"postStartCommand": "start.sh",
-  "postStartCommand": "bash .devcontainer/setup/start.sh",
+  "postStartCommand": "start.sh",
   "shutdownAction": "stopCompose",
   "containerEnv": {
     "DISPLAY": "${localEnv:DISPLAY::0}",
     "XAUTHORITY": "/tmp/.xauth-devc",
-    "VSCODE_IPC_HOOK_CLI": "${localEnv:VSCODE_IPC_HOOK_CLI}"
+    "VSCODE_IPC_HOOK_CLI": "${localEnv:VSCODE_IPC_HOOK_CLI}",
+    "NG_CLI_ANALYTICS": "false"
   },
   "mounts": [
     "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind",
@@ -29,17 +30,7 @@
     "onAutoForward": "ignore"
   },
   "forwardPorts": [
-    80,
-    443,
-    17015,
-    7309,
-    6379,
-    15183,
-    5488,
-    46233,
-    41555,
-    35923,
-    4200
+    80, 443, 17015, 7309, 6379, 15183, 5488, 46233, 41555, 35923, 4200
   ],
   "portsAttributes": {
     "17015": {
@@ -101,7 +92,7 @@
         "bierner.markdown-mermaid@1.32.1",
         // --- IA / produtividade ---
         "openai.chatgpt@26.810.52044",
-        // --- Visual / utilitários ---        
+        // --- Visual / utilitários ---
         "ms-dotnettools.csdevkit",
         "openai.chatgpt@26.810.52044",
         "dbaeumer.vscode-eslint",
@@ -128,7 +119,7 @@
         "arturock.gitstash@6.13.0",
         "donjayamanne.githistory@0.6.20",
         "arturock.gitstash@6.13.0",
-        "eamodio.gitlens@19.0.1"        
+        "eamodio.gitlens@19.0.1"
       ]
     }
   }
