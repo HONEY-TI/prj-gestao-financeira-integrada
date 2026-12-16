@@ -22,16 +22,16 @@ Feature relacionada: `.backlog/features/feature-04-ajuste-ambiente-angular.md`
 | --- | --- |
 | 🌿 Branch de origem | `feature/ajuste-ambiente-angular` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 202 |
-| 📁 Arquivos alterados | 138 |
-| ➕ Linhas adicionadas | 2828 |
-| ➖ Linhas removidas | 1999 |
+| 📝 Total de commits | 230 |
+| 📁 Arquivos alterados | 156 |
+| ➕ Linhas adicionadas | 3182 |
+| ➖ Linhas removidas | 2166 |
 
 ## 📦 Repositórios/branches atualizados
 
 - **[Repositório principal](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/ajuste-ambiente-angular`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/ajuste-ambiente-angular)
-  - Commits: 202
-  - Arquivos alterados: 138 — ambiente, AppServer, frontend Angular, IDs GUID, testes mockados e testes de integração.
+  - Commits: 230
+  - Arquivos alterados: 156 — ambiente, AppServer, frontend Angular, IDs GUID, testes mockados e testes de integração.
 
 ## Checklist
 
@@ -201,3 +201,33 @@ Os principais grupos documentados são:
 - `fix(receitas): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/receitas/receitas.component.ts` - 0d765cc
 - `fix(lancamentos): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/lancamentos/lancamentos.component.ts` - 2c50dce
 - `fix(interceptor): compartilhar refresh e omitir token ausente` `AppFrontend/src/app/shared/interceptors/http.interceptor.service.ts` - bfcccba
+
+
+## 📝 Commits desta atualização
+
+- refactor(AppHost): organizar extensões de health server `83a0b6b`
+- refactor(AppHost): separar health check de URL Redis `f3b378c`
+- refactor(AppHost): separar extensões Redis `707c379`
+- refactor(AppHost): separar configurações Redis `0430674`
+- refactor(AppHost): separar recurso Redis externo `0d801c5`
+- refactor(AppHost): separar recurso RedisInsight `4434def`
+- refactor(AppHost): separar health check Redis externo `4d35bfb`
+- feat(AppHost): configurar recursos da aplicação `36031c6`
+- feat(AppHost): expor composição dos recursos `1ebc76d`
+- feat(AppHost): representar grupos de recursos `8c007ad`
+- refactor(AppHost): organizar recurso de endpoint `0e508b1`
+- refactor(AppHost): organizar health check de endpoint `9f01d4e`
+- feat(AppHost): registrar recursos de banco de dados `2808a86`
+- feat(AppHost): representar conexão externa de banco `f8061d5`
+- feat(AppHost): definir abstração para configuradores `8c18c60`
+- refactor(AppHost): remover health resources do caminho antigo `0150807`
+- refactor(AppHost): remover Redis do caminho antigo `4a0d82f`
+- refactor(AppHost): remover endpoint do caminho antigo `200ca46`
+- refactor(AppHost): remover health check do caminho antigo `4f8be6e`
+- fix(AppServer): ajustar configuração de build Angular `b4fea87`
+- config(AppHost): registrar conexões de banco `e40d618`
+- fix(AppHost): desativar bundle CLI do Aspire `b2e957f`
+- refactor(AppHost): compor recursos por grupos `d513a8c`
+- fix(AppFrontend): usar porta configurada no Aspire `57c1a44`
+- feat(AppFrontend): adicionar configuração ESLint TypeScript `a60dc98`
+- fix(AppFrontend): remover configuração ESLint antiga `2942df3`
