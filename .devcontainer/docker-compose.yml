@@ -6,7 +6,10 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
-      "args": { "USERNAME": "ubuntu", "ENABLE_SWITCH_USER", "true" }    
+      args:
+        USERNAME: "ubuntu"
+        WORKSPACE: "/workspace"
+        ENABLE_SWITCH_USER: "true"     
     secrets:
       - env      
     environment:
@@ -80,7 +83,7 @@ services:
     tty: true
     stdin_open: true
     networks:
-      - dotnet-network
+      - dev-network 
       - redis-network
     deploy:
       resources:
@@ -178,7 +181,7 @@ volumes:
     external: true
 
 networks:
-  dotnet-network:
+  dev-network :
     external: true
   redis-network:
     external: true
