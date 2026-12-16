@@ -52,6 +52,7 @@ public class UsuarioController : AuthController
     public async Task<IActionResult> Put([FromBody] UsuarioDto usuarioDto)
     {
         usuarioDto.UsuarioId = UserIdentity;
+        usuarioDto.Id = UserIdentity;
         usuarioDto = await _usuarioBusiness.Update(usuarioDto)
             ?? throw new CustomException("Erro ao atualizar dados pessoais do usuário!");
         return Ok(usuarioDto);
@@ -66,6 +67,7 @@ public class UsuarioController : AuthController
     public async Task<IActionResult> Delete([FromBody] UsuarioDto usuarioDto)
     {
         usuarioDto.UsuarioId = UserIdentity;
+        usuarioDto.Id = UserIdentity;
         return await _usuarioBusiness.Delete(usuarioDto) 
             ? Ok(true) 
             : BadRequest("Erro ao excluir Usuário!");
