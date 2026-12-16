@@ -6,9 +6,12 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
-      "args": { "USERNAME": "ubuntu", "ENABLE_SWITCH_USER", "true" }    
+      args:
+        USERNAME: "ubuntu"
+        WORKSPACE: "/workspace"
+        ENABLE_SWITCH_USER: "true"
     secrets:
-      - env      
+      - env
     environment:
       NODE_OPTIONS: "--max-old-space-size=4096"
       GITHUB_TOKEN: ${GITHUB_TOKEN:?GITHUB_TOKEN não definido no .env}
@@ -17,11 +20,12 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       XAUTHORITY: /tmp/.xauth-devc
       DOTNET_GCHeapHardLimitPercent: "50"
-      UV_THREADPOOL_SIZE: "6"    
+      UV_THREADPOOL_SIZE: "6"
     volumes:
       - ../:/workspace:cached
-      - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached      
-      - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached 
+      - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached
+      - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached
+      - sqlite-data:/app/data:rw
       - vsc-nuget-packages:/home/ubuntu/.nuget/packages:cached
       - vsc-aspire-home:/home/ubuntu/.aspire:cached
       - vsc-apphost-bin:/workspace/AppHost/bin:cached
@@ -30,7 +34,7 @@ services:
       - vsc-appserver-obj:/workspace/AppServer/obj:cached
       - vsc-app-frontend-bin:/workspace/AppFrontend/bin:cached
       - vsc-app-frontend-obj:/workspace/AppFrontend/obj:cached
-      - vsc-app-frontend-node-modules:/workspace/AppFrontend/node_modules:cached 
+      - vsc-app-frontend-node-modules:/workspace/AppFrontend/node_modules:cached
       - vsc-app-frontend-angular:/workspace/AppFrontend/.angular:cached
       - vsc-dataseeders-bin:/workspace/migrations/DataSeeders/bin:cached
       - vsc-dataseeders-obj:/workspace/migrations/DataSeeders/obj:cached
@@ -56,7 +60,7 @@ services:
       - vsc-repository-mapping-obj:/workspace/src/Repository.Mapping/obj:cached
       - vsc-xunit-test-bin:/workspace/xUnit.Test/bin:cached
       - vsc-xunit-test-obj:/workspace/xUnit.Test/obj:cached
-    tmpfs: 
+    tmpfs:
       - /workspace/AppFrontend/dist
     ports:
       - "433:433"
@@ -80,7 +84,7 @@ services:
     tty: true
     stdin_open: true
     networks:
-      - dotnet-network
+      - dev-network
       - redis-network
     deploy:
       resources:
@@ -100,8 +104,10 @@ services:
 secrets:
   env:
     file: .env
-    
+
 volumes:
+  sqlite-data:
+    external: true
   vscode-extensions-shared-dotnet:
     external: true
   dotnet-node-modules:
@@ -178,9 +184,7 @@ volumes:
     external: true
 
 networks:
-  dotnet-network:
+  dev-network:
     external: true
   redis-network:
     external: true
-  
-  

@@ -1,4 +1,4 @@
-﻿using Business.Authentication.Abstractions;
+﻿using Application.Authentication.Configuration;
 using Microsoft.Extensions.Options;
 using System.Security.Cryptography.X509Certificates;
 

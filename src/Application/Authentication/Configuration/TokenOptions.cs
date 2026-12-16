@@ -1,11 +1,11 @@
-﻿namespace Business.Authentication.Abstractions;
+﻿namespace Application.Authentication.Configuration;
 
 public class TokenOptions
 {
     public string? Audience { get; set; }
     public string? Issuer { get; set; }
     public int Seconds { get; set; }
-    public int DaysToExpiry { get; set; }
+    public Expiry DaysToExpiry { get; set; } = new();
     public string? CertificatePath { get; set; }
     public string? PrivateKeyPath { get; set; }
     public bool UseDevelopmentCertificate { get; set; }

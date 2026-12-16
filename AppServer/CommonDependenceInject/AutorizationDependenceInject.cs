@@ -1,6 +1,6 @@
 ﻿using Application.Authentication;
 using Application.Authentication.Abstractions;
-using Business.Authentication.Abstractions;
+using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;

@@ -4,7 +4,7 @@ global using Domain.Entities;
 global using Infrastructure.DatabaseContexts;
 using AutoMapper;
 using Application.Authentication;
-using Business.Authentication.Abstractions;
+using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -113,17 +113,17 @@ public sealed class Usings
             Issuer = "XUnit-Issuer",
             Audience = "XUnit-Audience",
             Seconds = 3600,
-            DaysToExpiry = 1
+            DaysToExpiry = new Expiry(1m)
         });
         var signingConfigurations = new SigningConfigurations(Usings.GenerateCertificate(), options); var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingConfigurations.Key.ToString()));
 
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
         var claims = new[] { new Claim("sub", userId.ToString()) };
         var token = new JwtSecurityToken(
-            issuer: signingConfigurations.TokenConfiguration.Issuer,
-            audience: signingConfigurations.TokenConfiguration.Audience,
+            issuer: signingConfigurations.TokenOptions.Issuer,
+            audience: signingConfigurations.TokenOptions.Audience,
             claims: claims,
-            expires: DateTime.Now.AddHours(signingConfigurations.TokenConfiguration.Seconds),
+            expires: DateTime.Now.AddHours(signingConfigurations.TokenOptions.Seconds),
             signingCredentials: credentials
         );
 

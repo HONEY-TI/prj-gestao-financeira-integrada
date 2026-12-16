@@ -5,6 +5,7 @@ using Infrastructure.CommonDependenceInject;
 using Repository.CommonDependenceInject;
 using WebApi.CommonDependenceInject;
 using Migrations.DataSeeders.CommonDependenceInject;
+using Migrations.DataSeeders.Extensions;
 using Microsoft.Extensions.Caching.Distributed;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -53,7 +54,7 @@ builder.Services.AddAmazonS3BucketConfigurations(builder.Configuration);
 builder.Services.AddRepositories();
 builder.Services.AddServices();
 builder.Services.AddCrossCuttingConfiguration();
-builder.Services.AddDataSeeders();
+builder.Services.AddDataSeeders(builder.Configuration);
 
 // ============================================================
 // HEALTH CHECKS
@@ -64,6 +65,8 @@ builder.AddHealthCheckConfigurations();
 // APLICAÇÃO
 // ============================================================
 var app = builder.Build();
+
+await app.Services.InitializeDataSeedersAsync();
 
 // ============================================================
 // MIDDLEWARES

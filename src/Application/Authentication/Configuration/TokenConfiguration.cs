@@ -1,14 +1,12 @@
-﻿using Business.Authentication.Abstractions;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 
-namespace Application.Authentication;
-
+using Application.Authentication.Configuration;
 public class TokenConfiguration
 {
     public string? Audience { get; set; }
     public string? Issuer { get; set; }
     public int Seconds { get; set; }
-    public int DaysToExpiry { get; set; }
+    public Expiry? DaysToExpiry { get; set; }
 
     public TokenConfiguration(IOptions<TokenOptions> options)
     {

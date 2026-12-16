@@ -125,7 +125,65 @@ h2 {
   text-align: center;
 }
 
-.modal-header{
+.modal-content {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-panel);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--color-border);
+}
+
+.app-modal-header {
+  background-color: var(--color-surface-strong) !important;
+  color: var(--color-ink) !important;
+}
+
+.app-modal-header .btn-close-white {
+  filter: var(--modal-close-filter, none);
+}
+
+.modal-body,
+.modal-footer {
+  color: var(--color-ink);
+}
+
+.modal-content .btn-primary {
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent-strong);
+  --bs-btn-hover-border-color: var(--color-accent-strong);
+}
+
+.modal-content .btn-secondary {
+  --bs-btn-bg: var(--color-surface-strong);
+  --bs-btn-border-color: var(--color-border);
+  --bs-btn-color: var(--color-ink);
+  --bs-btn-hover-bg: var(--color-border);
+  --bs-btn-hover-border-color: var(--color-border);
+}
+
+.modal-content .alert-success {
+  --bs-alert-bg: var(--color-accent-soft);
+  --bs-alert-border-color: var(--color-success);
+  --bs-alert-color: var(--color-ink);
+}
+
+.modal-content .alert-danger {
+  --bs-alert-bg: var(--color-surface-strong);
+  --bs-alert-border-color: #dc3545;
+  --bs-alert-color: var(--color-ink);
+}
+
+body.dark-mode {
+  --modal-close-filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.modal-header {
   font-size: x-large;
   font-weight: bold;  
 }
+

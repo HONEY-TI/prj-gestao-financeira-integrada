@@ -93,6 +93,9 @@ fi
 chown -R "$APP_USER:$APP_GROUP" "$PROJECT_WORKSPACE" 2>/dev/null || true
 chown -R "$APP_USER:$APP_GROUP" "/opt/dotnet-tools/.store/aspire.cli/17.0.0" 2>/dev/null || true
 
+dotnet workload restore
+dotnet workload update
+
 # ==========================================
 # EXECUÇÃO
 # ==========================================

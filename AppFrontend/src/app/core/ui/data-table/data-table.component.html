@@ -1,4 +1,4 @@
-<div class="data-table-toolbar" aria-label="Controles da tabela">
+<div class="data-table-toolbar mb-1" aria-label="Controles da tabela">
   <label class="page-size-control">
     <span>Mostrando</span>
     <select
@@ -26,6 +26,7 @@
   </label>
 </div>
 
+<div class="data-table-table-wrapper">
 <table id="dataTableComponent" class="table table-striped row-border hover">
   <thead>
     <tr>
@@ -44,35 +45,42 @@
       >
         @for (column of columns; track column.data) {
           <td>
-          <span style="cursor: text">{{ cellValue(row, column.data) }}</span>
+            <span style="cursor: text">{{ cellValue(row, column.data) }}</span>
           </td>
         }
         <td>
           <div
             class="bg-warning bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1"
           >
-            <button type="button" class="btn p-0 border-0 bg-transparent" aria-label="Editar registro"
-              (click)="handleAction('edit', row['id']!, row, String(row['tipoCategoria'] ?? ''))"><i
-              class="bi bi-pencil-square"
-              style="cursor: pointer"
-            ></i></button>
+            <button
+              type="button"
+              class="btn p-0 border-0 bg-transparent"
+              aria-label="Editar registro"
+              (click)="handleAction('edit', row['id']!, row, String(row['tipoCategoria'] ?? ''))"
+            >
+              <i class="bi bi-pencil-square" style="cursor: pointer"></i>
+            </button>
           </div>
         </td>
         <td>
           <div
             class="bg-danger bg-opacity-75 text-center border border-2 border-dark-subtle rounded-circle p-1"
           >
-            <button type="button" class="btn p-0 border-0 bg-transparent" aria-label="Excluir registro"
-              (click)="handleAction('delete', row['id']!, row, String(row['tipoCategoria'] ?? ''))"><i
-              class="bi bi-trash"
-              style="cursor: pointer"
-            ></i></button>
+            <button
+              type="button"
+              class="btn p-0 border-0 bg-transparent"
+              aria-label="Excluir registro"
+              (click)="handleAction('delete', row['id']!, row, String(row['tipoCategoria'] ?? ''))"
+            >
+              <i class="bi bi-trash" style="cursor: pointer"></i>
+            </button>
           </div>
         </td>
       </tr>
     }
   </tbody>
 </table>
+</div>
 
 <div class="data-table-footer">
   <span class="data-table-info">

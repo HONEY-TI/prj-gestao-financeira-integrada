@@ -235,3 +235,4 @@ docker-compose.local.yml
 **/.gemini/
 **/AGENTS.md
 **/GEMINI.md
+!**/prj-gestao-financeira-integrada.code-workspace

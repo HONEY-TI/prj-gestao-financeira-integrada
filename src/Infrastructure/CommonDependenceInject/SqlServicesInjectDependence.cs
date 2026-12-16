@@ -34,6 +34,30 @@ public static class SqlServicesInjectDependence
                         Assembly.GetExecutingAssembly().GetName().Name)));
     }
 
+
+    public static IServiceCollection ConfigureSqliteContext(
+        this IServiceCollection services,
+        IConfiguration configuration)
+    {
+        var provider = DatabaseProvider.Sqlite;
+
+        var connectionString =
+            configuration.GetConnectionString("SqliteConnectionString")
+            ?? configuration.GetConnectionString("SqlConnectionString")
+            ?? throw new InvalidOperationException(
+                "Connection string 'SqliteConnectionString' não encontrada.");
+
+        return ConfigureContext(
+            services,
+            connectionString,
+            provider,
+            (options, connection) =>
+                options.UseSqlite(
+                    connection,
+                    b => b.MigrationsAssembly(
+                        Assembly.GetExecutingAssembly().GetName().Name)));
+    }
+
     public static IServiceCollection ConfigureMySqlServerContext(
         this IServiceCollection services,
         IConfiguration configuration)

@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Migrations.DataSeeders.Implementations;
 
-public class DataSeeder : IDataSeeder
+public class DataSeeder : Migrations.DataSeeders.IDataSeeder, Migrations.DataSeeders.Abstractions.IDataSeeder
 {
     private readonly IEnumerable<ISeeder> _seeders;
     private readonly IEnumerable<IUpdater> _updaters;
@@ -23,6 +23,16 @@ public class DataSeeder : IDataSeeder
         _dbMaintenance = dbMaintenance;
         _exceptionHandler = exceptionHandler;
         _logger = logger;
+    }
+
+    public int Order => 0;
+
+    public Task SeedAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        Insert();
+        Update();
+        return Task.CompletedTask;
     }
 
     public void Insert()
