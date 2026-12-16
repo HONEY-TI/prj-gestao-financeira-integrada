@@ -11,7 +11,6 @@ PREREQS=()
 #setup-codex     
 DEFAULT_TASKS=(
     setup-codex    
-    setup-shell
 )
 
 log() {
@@ -65,7 +64,7 @@ main() {
 
     acquire_lock    
 
-    # Não deixa falha de certificado derrubar o container
+    # Não deixa falha de certificado derrubar o container    
     aspire certs trust || log "⚠️ Falha ao confiar no certificado (seguindo)"
     local item
     for item in "${PREREQS[@]}"; do
@@ -77,9 +76,6 @@ main() {
     for item in "${tasks[@]}"; do
         run_task "$item" || log "⚠️ Tarefa falhou, continuando: $item"
     done
-    
-    ng completion
-    ng analytics off
 
     log "🎉 Post-start finalizado."
 }
