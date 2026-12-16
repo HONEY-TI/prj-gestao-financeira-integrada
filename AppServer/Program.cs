@@ -51,7 +51,7 @@ builder.Services.AddServicesCryptography(
 // ============================================================
 // INJEÇÃO DE DEPENDÊNCIAS
 // ============================================================
-builder.Services.AddApplicationAutoMapper();
+builder.Services.AddApplicationMapster();
 builder.Services.AddAmazonS3BucketConfigurations(builder.Configuration);
 builder.Services.AddRepositories();
 builder.Services.AddServices();
