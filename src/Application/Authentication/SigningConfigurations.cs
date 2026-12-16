@@ -1,6 +1,6 @@
 ﻿
 using Application.Authentication.Abstractions;
-using Business.Authentication.Abstractions;
+using Application.Authentication.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -14,7 +14,7 @@ namespace Application.Authentication;
 public class SigningConfigurations : ISigningConfigurations
 {
     public SecurityKey? Key { get; }
-    public TokenConfiguration TokenConfiguration { get; private set; }
+    public TokenOptions TokenOptions { get; }
     public SigningCredentials? SigningCredentials { get; private set; }
 
     public SigningConfigurations(
@@ -39,7 +39,7 @@ public class SigningConfigurations : ISigningConfigurations
 
     private SigningConfigurations(IOptions<TokenOptions> options)
     {
-        TokenConfiguration = new TokenConfiguration(options);
+        TokenOptions = options.Value;
     }
 
     public string CreateAccessToken(ClaimsIdentity identity)
@@ -48,13 +48,13 @@ public class SigningConfigurations : ISigningConfigurations
 
         var securityToken = handler.CreateToken(new SecurityTokenDescriptor
         {
-            Issuer = TokenConfiguration!.Issuer,
-            Audience = TokenConfiguration.Audience,
+            Issuer = TokenOptions.Issuer,
+            Audience = TokenOptions.Audience,
             SigningCredentials = SigningCredentials,
             Subject = identity,
             NotBefore = DateTime.UtcNow,
             IssuedAt = DateTime.UtcNow,
-            Expires = DateTime.UtcNow.AddSeconds(TokenConfiguration.Seconds)
+            Expires = DateTime.UtcNow.AddSeconds(TokenOptions.Seconds)
         });
 
         return handler.WriteToken(securityToken);
@@ -66,14 +66,14 @@ public class SigningConfigurations : ISigningConfigurations
 
         var securityToken = handler.CreateToken(new SecurityTokenDescriptor
         {
-            Audience = TokenConfiguration!.Audience,
-            Issuer = TokenConfiguration.Issuer,
+            Audience = TokenOptions.Audience,
+            Issuer = TokenOptions.Issuer,
             Claims = new Dictionary<string, object>
             {
                 ["KEY"] = Guid.NewGuid()
             },
             NotBefore = DateTime.UtcNow,
-            Expires = DateTime.UtcNow.AddDays(TokenConfiguration.DaysToExpiry)
+            Expires = TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow)
         });
 
         return handler.WriteToken(securityToken);
