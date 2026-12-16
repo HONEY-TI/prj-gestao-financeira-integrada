@@ -5,5 +5,5 @@ namespace GlobalException.CustomExceptions.Acesso;
 
 public class RefreshTokenInvalidoException : CustomException
 {
-    public RefreshTokenInvalidoException() : base("Refresh Token Inválido!", StatusCodes.Status204NoContent) { }
+    public RefreshTokenInvalidoException() : base("Refresh Token Inválido!", StatusCodes.Status401Unauthorized) { }
 }
