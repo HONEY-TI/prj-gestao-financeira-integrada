@@ -5,7 +5,7 @@ title: "PR(#4)-Ajuste Ambiente Angular"
 branch: feature/ajuste-ambiente-angular
 base: develop
 extends: feature-04-ajuste-ambiente-angular
-status: open
+status: merged
 ---
 
 ## 📋 Descrição
