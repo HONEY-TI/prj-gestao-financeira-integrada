@@ -22,17 +22,17 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 | --------------------- | ------------------ |
 | 🌿 Branch de origem   | `feature/organizar-migrations-ef-core-por-provider` |
 | 🎯 Branch de destino  | `develop` |
-| 📝 Total de commits   | 97 |
-| 📁 Arquivos alterados | 80 |
-| 📈 Diff                | 80 files changed, 3316 insertions(+), 404 deletions(-) |
+| 📝 Total de commits   | 100 |
+| 📁 Arquivos alterados | 82 |
+| 📈 Diff                | 82 files changed, 3328 insertions(+), 404 deletions(-) |
 
 ---
 
 ## 📦 Repositórios/branches atualizados
 
 - **[repositório pai](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/organizar-migrations-ef-core-por-provider`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/organizar-migrations-ef-core-por-provider)
-  - Commits: `97` (excluindo o commit vazio inicial)
-  - Arquivos alterados: `80`
+  - Commits: `100` (excluindo o commit vazio inicial)
+  - Arquivos alterados: `82`
 
 ---
 
@@ -48,6 +48,9 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 
 ## 📝 Commits
 
+- feat(raiz): prj gestao financeira integrada `prj-gestao-financeira-integrada.code-workspace` - a82dc84
+- fix(raiz): .gitignore `.gitignore` - bf8b5af
+- test(.backlog/pull-request): organizar migrations ef core por provider `.backlog/pull-request/organizar-migrations-ef-core-por-provider.md` - 2d883e9
 - test(.backlog/pull-request): organizar migrations ef core por provider `.backlog/pull-request/organizar-migrations-ef-core-por-provider.md` - 3564477
 - test(xUnit.Test/Migrations/DataSeeders): dataseederreceitatests `xUnit.Test/Migrations/DataSeeders/DataSeederReceitaTests.cs` - 9ad6457
 - test(xUnit.Test/Migrations/DataSeeders): dataseederdespesatests `xUnit.Test/Migrations/DataSeeders/DataSeederDespesaTests.cs` - e632644
