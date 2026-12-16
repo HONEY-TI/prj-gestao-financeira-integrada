@@ -34,7 +34,14 @@ export class AcessoService extends BaseService {
     return this.httpClient.post<boolean>(`${this.backendUrl}/ChangePassword`, login);
   }
 
+  public revokeToken(): Observable<void> {
+    return this.httpClient.post<void>(`${this.backendUrl}/RevokeToken`, null);
+  }
+
   public refreshToken(refreshToken: string): Observable<IAuth> {
-    return this.httpClient.get<IAuth>(`${this.backendUrl}/refreshtoken/${refreshToken}`);
+    return this.httpClient.post<IAuth>(
+      `${this.backendUrl}/refreshtoken/${encodeURIComponent(refreshToken)}`,
+      null,
+    );
   }
 }
