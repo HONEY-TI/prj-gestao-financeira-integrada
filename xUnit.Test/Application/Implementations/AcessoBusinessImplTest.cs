@@ -6,7 +6,6 @@ using Application.Dtos.Abstractions;
 using Application.Dtos.Core;
 using Application.Dtos.Profile;
 using Application.Implementations;
-using AutoMapper;
 using EasyCryptoSalt;
 using GlobalException.CustomExceptions.Acesso;
 using Infrastructure.Email;
