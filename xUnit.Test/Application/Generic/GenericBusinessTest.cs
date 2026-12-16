@@ -1,7 +1,6 @@
 ﻿using Application.Abstractions.Generic;
 using Application.Dtos;
 using Application.Dtos.Profile;
-using AutoMapper;
 using Microsoft.Extensions.Logging.Abstractions;
 using Repository.Persistency.Generic;
 using xUnit.Test.__mock__.Entities;
