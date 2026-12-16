@@ -37,6 +37,11 @@ export class LoginComponent implements OnInit {
   public onLoginClick(): void {
     const login: ILogin = this.loginForm.getRawValue();
 
+    this.prepareForNewLogin(() => this.authenticateWithCredentials(login));
+  }
+
+  private authenticateWithCredentials(login: ILogin): void {
+
     this.acessoService
       .signIn(login)
       .pipe(
@@ -66,13 +71,29 @@ export class LoginComponent implements OnInit {
   }
 
   public onGoogleLoginClick(): void {
-    this.authProviderGoogleService.handleGoogleLogin().subscribe({
-      next: (auth: IAuth) => {
-        if (auth.authenticated) this.preloadProfileImageAndNavigate();
-      },
-      error: (errorMessage: string) => {
-        this.modalALert.open(AlertComponent, errorMessage, AlertType.Warning);
-      },
+    this.prepareForNewLogin(() => {
+      this.authProviderGoogleService.handleGoogleLogin().subscribe({
+        next: (auth: IAuth) => {
+          if (auth.authenticated) this.preloadProfileImageAndNavigate();
+        },
+        error: (errorMessage: string) => {
+          this.modalALert.open(AlertComponent, errorMessage, AlertType.Warning);
+        },
+      });
+    });
+  }
+
+  private prepareForNewLogin(action: () => void): void {
+    const logout$ = this.authProviderService.logout?.();
+
+    if (!logout$) {
+      action();
+      return;
+    }
+
+    logout$.subscribe({
+      next: action,
+      error: action,
     });
   }
 
