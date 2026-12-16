@@ -5,27 +5,25 @@ title: "PR(#5)-Organizar Migrations EF Core por Provider"
 branch: feature/organizar-migrations-ef-core-por-provider
 base: develop
 extends: feature-05-integrar-seeders-e-migrations-ef-core
-status: draft
+status: open
 ---
 
 ## 📋 Descrição
 
-Integra as opções de data seeders ao startup do AppServer e adiciona factories de design time para que o EF Core CLI consiga criar o `RegisterContext` usando a configuração da aplicação.
+Implementa a integração configurável dos data seeders e o suporte de design time do EF Core para os projetos de migrations.
+
+Feature relacionada: `.backlog/features/feature-05-integrar-seeders-e-migrations-ef-core.md`
 
 ## Alterações
 
 - Registra e executa os seeders pelo runner assíncrono, controlado por `DataSeeders`.
 - Compartilha o carregamento da configuração no projeto de migrations.
-- Configura factories para SQL Server, MySQL e Oracle com connection strings e assemblies de migrations próprios.
-- Documenta o fluxo de migrations e a estrutura esperada dos arquivos.
+- Adiciona factories de design time para SQL Server, MySQL e Oracle.
+- Documenta o fluxo e a organização esperada dos arquivos de migration.
 
 ## Validação
 
-- Builds do projeto DataSeeders e dos projetos de migrations.
-- Criação de migration pelo EF Core CLI para SQL Server.
-
-## Revisão
-
-- [ ] Revisão funcional
-- [ ] Validar MySQL e Oracle com suas connection strings
-- [ ] Validar suporte SQLite separadamente; o provider não está implementado nesta PR
+- Build de `migrations/DataSeeders` concluído com dois avisos de nulabilidade existentes.
+- Build de `migrations/MsSqlServer` concluído sem avisos ou erros.
+- `dotnet ef migrations add Initial` concluído para SQL Server.
+- MySQL e Oracle aguardam validação com connection strings configuradas.
