@@ -4,7 +4,7 @@ import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
 import { from, throwError } from "rxjs";
 import { DashboardComponent } from "./dashboard.component";
 import { CommonModule } from '@angular/common';
-import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
+import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta/barra-ferramenta.module';
 import { LayoutComponent } from '../../core/layout/layout.component';
 import { AuthService, DashboardService, MenuService } from "../../services";
 import { AlertComponent, AlertType, BarChartComponent } from "../../core/ui";
@@ -28,11 +28,11 @@ describe('Unit Test DashboardComponent', () => {
     mockAuthService.isAuthenticated.and.returnValue(true);
 
     TestBed.configureTestingModule({
-      declarations: [DashboardComponent ],
+      declarations: [DashboardComponent],
       imports: [CommonModule, BarraFerramentaModule, LayoutComponent, RouterTestingModule,
         HttpClientTestingModule, BarChartComponent],
       providers: [MenuService,
-        { provide: AlertComponent, useValue: { open: () => {} } },
+        { provide: AlertComponent, useValue: { open: () => { } } },
         NgbActiveModal,
         { provide: AuthService, useValue: mockAuthService },
       ]
