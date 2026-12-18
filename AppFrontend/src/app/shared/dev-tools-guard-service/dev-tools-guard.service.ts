@@ -1,4 +1,4 @@
-import { Injectable, NgZone, inject } from '@angular/core';
+import { inject, Injectable, NgZone } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
 
@@ -6,10 +6,9 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class DevToolsGuardService {
+  private locked = false;
   private ngZone = inject(NgZone);
   private router = inject(Router);
-
-  private locked = false;
   private readonly DEVTOOLS_THRESHOLD = 160;
   private readonly DETECTION_INTERVAL = 500;
   private readonly PAGE_RELOAD: number = 10000;
@@ -17,7 +16,7 @@ export class DevToolsGuardService {
   private readonly DETECT_DEBUGGER_END_START: number = 50;
 
   constructor() {
-    if (environment.production) this.initDetection();
+    if (environment.enableDevToolsGuard) this.initDetection();
   }
 
   private initDetection(): void {
@@ -113,7 +112,7 @@ export class DevToolsGuardService {
   private detectConsoleUsage(): void {
     const originalLog = console.log;
 
-    console.log = (...args: unknown[]) => {
+    console.log = (...args: any[]) => {
       if (this.locked) {
         originalLog.apply(console, args);
         return;
@@ -131,6 +130,7 @@ export class DevToolsGuardService {
 
         const start = performance.now();
 
+        debugger;
 
         const end = performance.now();
 
@@ -153,11 +153,12 @@ export class DevToolsGuardService {
     this.startReloadLoop();
 
     setTimeout(() => {
+      debugger;
     }, 0);
   }
 
   private blockConsole(): void {
-    const noop = () => {};
+    const noop = () => { };
 
     console.log = noop;
     console.warn = noop;
