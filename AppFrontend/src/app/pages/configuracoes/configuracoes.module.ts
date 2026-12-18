@@ -11,16 +11,16 @@ import { ChangePasswordComponent } from './change-password/change-password.compo
 import { ConfiguracoesComponent } from './configuracoes.component';
 import { DeleteDPComponent } from './delete-dados-pessoais/deleteDP.component';
 import { FormsModule } from '@angular/forms';
-import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
+import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta/barra-ferramenta.module';
 import { LayoutModule } from '../../core/layout/layout.module';
 
 
 @NgModule({
-  declarations : [ConfiguracoesComponent, ChangeAvatarComponent, ChangePasswordComponent, DeleteDPComponent],
+  declarations: [ConfiguracoesComponent, ChangeAvatarComponent, ChangePasswordComponent, DeleteDPComponent],
   imports: [CommonModule, FormsModule, ReactiveFormsModule, ConfiguracoesRoutingModule,
     MatIconModule, MatFormFieldModule, MatInputModule, MatCheckboxModule,
     BarraFerramentaModule, LayoutModule]
 })
 
-export class ConfiguracoesModule {}
+export class ConfiguracoesModule { }
 

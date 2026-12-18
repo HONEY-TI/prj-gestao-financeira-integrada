@@ -1,22 +1,12 @@
 <div class="d-flex flex-column h-100">
   <nav
-    class="navbar p-2 navbar-expand-md navbar-expand-lg"
+    class="navbar p-2 navbar-expand-lg"
     [class.navbar-dark]="isDarkMode()"
     [class.bg-dark]="isDarkMode()"
     [class.navbar-light]="!isDarkMode()"
     [class.bg-light]="!isDarkMode()"
     [attr.data-bs-theme]="isDarkMode() ? 'dark' : 'light'"
   >
-    <button
-      class="navbar-toggler menu-toggle"
-      type="button"
-      (click)="toggleOffcanvas()"
-      aria-label="Abrir navegação"
-      aria-controls="offcanvasDarkNavbar"
-      [attr.aria-expanded]="isOffcanvasOpen"
-    >
-      <span class="navbar-toggler-icon"><i class="bi bi-list"></i></span>
-    </button>
     <a
       class="navbar-brand tituloHeader d-none d-md-block fs-6 fs-sm-5 fs-md-4 fs-lg-3 align-items-start"
       href="#"
@@ -112,8 +102,8 @@
     @if (isOffcanvasOpen) {
       <div class="offcanvas-backdrop fade show" (click)="closeOffcanvas()" aria-hidden="true"></div>
     }
-    <ul class="ms-auto d-flex justify-content-end align-items-center mb-0">
-      <li ngbDropdown placement="bottom-end" class="nav-item dropdown list-unstyled">
+    <ul class="desktop-profile d-flex justify-content-start align-items-center mb-0">
+      <li ngbDropdown placement="bottom-start" class="nav-item dropdown list-unstyled">
         <div class="header-actions-container">
           <button
             type="button"
@@ -138,7 +128,7 @@
         <ul
           ngbDropdownMenu
           id="profileDropdownMenu"
-          class="dropdown-menu dropdown-menu-end dropdown-menu-dark text-small shadow"
+          class="dropdown-menu dropdown-menu-dark text-small shadow"
           aria-labelledby="profileDropdown"
         >
           <li>
@@ -190,6 +180,16 @@
         </ul>
       </li>
     </ul>
+    <button
+      class="navbar-toggler menu-toggle ms-auto"
+      type="button"
+      (click)="toggleOffcanvas()"
+      aria-label="Abrir navegação"
+      aria-controls="offcanvasDarkNavbar"
+      [attr.aria-expanded]="isOffcanvasOpen"
+    >
+      <span class="navbar-toggler-icon"><i class="bi bi-list"></i></span>
+    </button>
   </nav>
-  <ng-content></ng-content>
+  <ng-content />
 </div>

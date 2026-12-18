@@ -13,13 +13,12 @@ import { AppRoutingModule } from './routes/app.routing.module';
 import { AcessoComponent } from './pages/acesso/acesso.component';
 import { AuthServiceBase } from './services/auth/auth.abstract.service';
 import { CookieConsentComponent, LayoutModule } from './core';
-import { AlertComponent, ModalFormComponent, ModalConfirmComponent } from './core/ui';
-import { AlertModule } from './core/ui/alert-component/alert.component.module';
+import { AlertComponent, ModalFormComponent, ModalConfirmComponent, BarraFerramentaModule } from './core/ui';
+import { AlertModule } from './core/ui/alert/alert.component.module';
 import { AcessoService } from './services/acesso';
 import { AuthService } from './services/auth';
 import { MenuService, CustomInterceptor } from './shared';
 import { BrowserModule } from '@angular/platform-browser';
-import { BarraFerramentaModule } from './core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
 import { DataTableModule } from './core/ui/data-table/data-table.component.module';
 import { CategoriasModule } from './pages/categorias/categorias.module';
 import { LoginModule } from './pages/login/login.module';
@@ -29,7 +28,7 @@ import { DespesasModule } from './pages/despesas';
 import { DashboardModule } from './pages/dashboard';
 import { LancamentosModule } from './pages/lancamentos';
 import { PerfilModule } from './pages/perfil';
-import { loadingInterceptor, LoadingModule } from './core/ui/loading-component';
+import { loadingInterceptor, LoadingModule } from './core/ui/loading';
 
 export function initializeAuth(authService: AuthServiceBase) {
   return () => authService.autoLogin();

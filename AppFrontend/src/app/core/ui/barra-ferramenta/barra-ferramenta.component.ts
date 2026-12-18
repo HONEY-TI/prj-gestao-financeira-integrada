@@ -12,17 +12,17 @@ export class BarraFerramentaComponent implements BarraFerramentaBase {
   filterAnoService = inject(FilterAnoService);
   filterMesAnoService = inject(FilterMesAnoService);
 
-  @Input() onClickNovo: () => void = () => {};
+  @Input() onClickNovo: () => void = () => { };
   @Input() btnNovo: boolean = false;
   @Input() dtAno: boolean = false;
   @Input() dtMesAno: boolean = false;
 
-  onChangeDataAno: () => void = () => {};
+  onChangeDataAno: () => void = () => { };
   setOnChangeDataAno = (onChangeDataAno: () => void) => {
     this.onChangeDataAno = onChangeDataAno;
   };
 
-  onChangeDataMesAno: () => void = () => {};
+  onChangeDataMesAno: () => void = () => { };
   setOnChangeDataMesAno = (onChangeMesAno: () => void) => {
     this.onChangeDataMesAno = onChangeMesAno;
   };

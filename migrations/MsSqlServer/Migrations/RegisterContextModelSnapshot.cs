@@ -312,6 +312,43 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                     b.ToTable("Receita", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.RefreshTokenSession", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AcessoId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime")
+                        .HasDefaultValueSql("GetDate()");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("TokenVerifier")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("AcessoId", "RevokedAt");
+
+                    b.ToTable("RefreshTokenSession", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.Usuario", b =>
                 {
                     b.Property<Guid>("Id")
@@ -345,6 +382,13 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                     b.Property<string>("Telefone")
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
+
+                    b.Property<string>("ThemePreference")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasDefaultValue("light");
 
                     b.HasKey("Id");
 
@@ -468,6 +512,17 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("Domain.Entities.RefreshTokenSession", b =>
+                {
+                    b.HasOne("Domain.Entities.Acesso", "Acesso")
+                        .WithMany("RefreshTokenSessions")
+                        .HasForeignKey("AcessoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Acesso");
+                });
+
             modelBuilder.Entity("Domain.Entities.Usuario", b =>
                 {
                     b.HasOne("Domain.Core.ValueObject.PerfilUsuario", "PerfilUsuario")
@@ -475,6 +530,11 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                         .HasForeignKey("PerfilUsuarioId");
 
                     b.Navigation("PerfilUsuario");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Acesso", b =>
+                {
+                    b.Navigation("RefreshTokenSessions");
                 });
 
             modelBuilder.Entity("Domain.Entities.Categoria", b =>

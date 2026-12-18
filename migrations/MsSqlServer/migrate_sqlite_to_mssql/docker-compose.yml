@@ -1,0 +1,34 @@
+#docker compose --profile migra run --rm --build migrate
+#docker run --rm -it migra-mssql:cli
+services:
+  migrate:
+    image: migra-mssql:cli
+    build:
+      context: .
+      dockerfile: Dockerfile
+    profiles: ["migra"]                    # não sobe no "up" normal
+    restart: "no"
+    environment:
+      MSSQL_SERVER: "sqlserver,1433"
+      MSSQL_USER: "sa"
+      MSSQL_PASSWORD: "!aA12345"           # a mesma do sqlserver
+      MSSQL_DB: "GestaoDB"
+      SQLITE_PATH: "/app/GestaoDB.db"
+    volumes:
+      - .:/app:rw
+      - sqlite-data:/app/data:cached
+    working_dir: /app
+    command: ["sh", "-c", "python wait_sqlserver.py && python main.py"]
+
+    networks:
+      - dev-network
+
+volumes:
+  sqlserver-data:
+    name: sqlserver-data
+  sqlite-data:
+    external: true
+
+networks:
+  dev-network:
+    external: true

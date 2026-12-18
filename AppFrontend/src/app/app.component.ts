@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { DevToolsGuardService } from './shared/dev-tools-guard-service/dev-tools-guard.service';
-import { LoadingService } from './core/ui/loading-component';
+import { LoadingService } from './core/ui/loading';
 
 @Component({
   selector: 'app-root',
@@ -9,7 +9,8 @@ import { LoadingService } from './core/ui/loading-component';
 })
 
 export class AppComponent {
-  private readonly devToolsGuard = inject(DevToolsGuardService);
-  private readonly loading = inject(LoadingService);
-
+  constructor(
+    private readonly devToolsGuard: DevToolsGuardService,
+    private readonly loading: LoadingService,
+  ) {}
 }

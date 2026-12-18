@@ -66,6 +66,12 @@ public class AcessoRepositorioImpl : IAcessoRepositorioImpl
 
         acesso.RefreshToken = string.Empty;
         acesso.RefreshTokenExpiry = null;
+        var sessions = await Context.RefreshTokenSession
+            .Where(session => session.AcessoId == acesso.Id && session.RevokedAt == null)
+            .ToListAsync();
+        foreach (var session in sessions)
+            session.RevokedAt = DateTime.UtcNow;
+
         await Context.SaveChangesAsync();
     }
 
@@ -80,6 +86,39 @@ public class AcessoRepositorioImpl : IAcessoRepositorioImpl
     public async Task RefreshTokenInfo(Acesso acesso)
     {
         Context.Acesso.Update(acesso);
+        await Context.SaveChangesAsync();
+    }
+
+    public async Task AddRefreshTokenSession(RefreshTokenSession session)
+    {
+        await Context.RefreshTokenSession.AddAsync(session);
+        await Context.SaveChangesAsync();
+    }
+
+    public async Task<RefreshTokenSession?> FindRefreshTokenSession(string tokenHash)
+    {
+        return await Context.RefreshTokenSession
+            .Include(session => session.Acesso)
+            .ThenInclude(acesso => acesso!.Usuario)
+            .ThenInclude(usuario => usuario!.PerfilUsuario)
+            .SingleOrDefaultAsync(session => session.TokenHash == tokenHash);
+    }
+
+    public async Task UpdateRefreshTokenSession(RefreshTokenSession session)
+    {
+        Context.RefreshTokenSession.Update(session);
+        await Context.SaveChangesAsync();
+    }
+
+    public async Task RevokeRefreshTokenSession(Guid sessionId)
+    {
+        var session = await Context.RefreshTokenSession
+            .SingleOrDefaultAsync(item => item.Id == sessionId);
+
+        if (session is null || session.RevokedAt.HasValue)
+            return;
+
+        session.RevokedAt = DateTime.UtcNow;
         await Context.SaveChangesAsync();
     }
 

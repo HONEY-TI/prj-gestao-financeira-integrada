@@ -2,7 +2,7 @@ import { Component, Input, TemplateRef, Type, inject } from '@angular/core';
 import { NgbModalConfig, NgbModal, NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
-  selector: 'app-alert-component',
+  selector: 'app-alert',
   templateUrl: './alert.component.html',
   standalone: false,
 })

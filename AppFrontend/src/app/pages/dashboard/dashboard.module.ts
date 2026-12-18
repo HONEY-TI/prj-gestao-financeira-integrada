@@ -4,14 +4,14 @@ import { BarChartComponent } from "../../core/ui";
 import { DashboardService } from "../../services";
 import { DashboardComponent } from "./dashboard.component";
 import { DashboardRoutingModule } from "./dashboard.routing.module";
-import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module";
+import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta/barra-ferramenta.module";
 import { LayoutModule } from "../../core/layout/layout.module";
 
 @NgModule({
-  declarations: [DashboardComponent ],
+  declarations: [DashboardComponent],
   imports: [CommonModule, DashboardRoutingModule, BarChartComponent, BarraFerramentaModule,
     LayoutModule],
-  providers: [DashboardService ]
+  providers: [DashboardService]
 })
 
-export class DashboardModule {}
+export class DashboardModule { }

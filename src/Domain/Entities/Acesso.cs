@@ -23,6 +23,7 @@ public class Acesso : BaseDomain
     public string? ExternalId { get; set; }    
 
     public virtual Usuario? Usuario { get; set; }
+    public virtual ICollection<RefreshTokenSession> RefreshTokenSessions { get; set; } = new List<RefreshTokenSession>();
     
     public void CreateAccount(Usuario usuario, string senha)
     {

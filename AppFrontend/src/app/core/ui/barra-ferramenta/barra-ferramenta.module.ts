@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { BarraFerramentaComponent } from './barra-ferramenta.component';
+import { BarraFerramentaComponent } from './';
 import { CommonModule } from '@angular/common';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -15,4 +15,4 @@ import { SaldoComponent } from './saldo/saldo.component';
   imports: [FormsModule, CommonModule, MatInputModule, MatFormFieldModule, MatNativeDateModule, MatDatepickerModule, SaldoComponent]
 })
 
-export class BarraFerramentaModule {}
+export class BarraFerramentaModule { }

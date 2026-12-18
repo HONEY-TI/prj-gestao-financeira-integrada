@@ -5,6 +5,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { IAuth } from '../../model';
 import { AcessoService } from '../acesso';
 import { AuthServiceBase } from './auth.abstract.service';
+import { ThemeService } from '../../core/ui/theme/theme.service';
 
 
 describe('AuthServiceBase Unit Test', () => {
@@ -12,6 +13,7 @@ describe('AuthServiceBase Unit Test', () => {
   let tokenStorage: jasmine.SpyObj<TokenStorageService>;
   let router: jasmine.SpyObj<Router>;
   let acessoService: jasmine.SpyObj<AcessoService>;
+  let themeService: jasmine.SpyObj<ThemeService>;
 
   class AuthServiceTest extends AuthServiceBase {
     constructor() {
@@ -30,13 +32,15 @@ describe('AuthServiceBase Unit Test', () => {
     ]);
     router = jasmine.createSpyObj('Router', ['navigate']);
     acessoService = jasmine.createSpyObj('AcessoService', ['refreshToken']);
+    themeService = jasmine.createSpyObj('ThemeService', ['refreshAccountTheme']);
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
         { provide: AuthServiceBase, useClass: AuthServiceTest },
         { provide: TokenStorageService, useValue: tokenStorage },
-        { provide: Router, useValue: router }
+        { provide: Router, useValue: router },
+        { provide: ThemeService, useValue: themeService }
       ]
     });
 
@@ -97,6 +101,7 @@ describe('AuthServiceBase Unit Test', () => {
     expect(tokenStorage.saveAccessToken).toHaveBeenCalledWith('a');
     expect(tokenStorage.saveRefreshToken).toHaveBeenCalledWith('b');
     expect(service['accessTokenSubject'].getValue()).toBe('a');
+    expect(themeService.refreshAccountTheme).toHaveBeenCalled();
     service.isAuthenticated$.subscribe(authenticated => expect(authenticated).toBeTrue());
   });
 

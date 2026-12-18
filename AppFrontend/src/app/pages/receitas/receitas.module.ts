@@ -11,16 +11,16 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
 import { DataTableModule } from "../../core/ui/data-table/data-table.component.module";
-import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module";
+import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta/barra-ferramenta.module";
 import { LayoutModule } from "../../core/layout/layout.module";
 import { CurrencyMaskModule } from "ng2-currency-mask";
 
 @NgModule({
-  declarations: [ReceitasComponent, ReceitasFormComponent ],
+  declarations: [ReceitasComponent, ReceitasFormComponent],
   imports: [CommonModule, ReactiveFormsModule, ReceitasRoutingModule, MatIconModule,
     MatNativeDateModule, MatDatepickerModule, MatFormFieldModule, MatInputModule,
     MatSelectModule, CurrencyMaskModule, DataTableModule, BarraFerramentaModule,
     LayoutModule],
   providers: [ReceitasFormComponent]
 })
-export class ReceitasModule {}
+export class ReceitasModule { }

@@ -238,3 +238,4 @@ docker-compose.local.yml
 !**/prj-gestao-financeira-integrada.code-workspace
 **/data-bak
 **/data
+**/pull-request/**

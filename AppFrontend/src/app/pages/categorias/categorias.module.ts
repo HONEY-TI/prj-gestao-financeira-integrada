@@ -6,7 +6,7 @@ import { CategoriaRoutingModule } from "./categorias.routing.module";
 import { CategoriaService } from "../../services";
 import { MatIconModule } from "@angular/material/icon";
 import { DataTableModule } from "../../core/ui/data-table/data-table.component.module";
-import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module";
+import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta/barra-ferramenta.module";
 import { ReactiveFormsModule } from "@angular/forms";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";

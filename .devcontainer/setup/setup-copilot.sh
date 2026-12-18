@@ -428,8 +428,13 @@ validate_config() {
 # Main
 # ==========================================================
 main() {
+    sudo chown -R "$CURRENT_USER:users" /.vscode-volume
+    sudo find /.vscode-volume -type d -exec chmod 775 {} +
+    rm -rf $HOME/.copilot
+    ln -s /.vscode-volume/.vscode-state/1000/.copilot "$HOME/.copilot"
+    truncate -s 0 "$HOME/.copilot/config.json"
     trap 'on_error $? $LINENO "$BASH_COMMAND"' ERR
-    trap cleanup_login EXIT
+    trap cleanup_login EXIT   
 
     prepare_environment
     ensure_authenticated

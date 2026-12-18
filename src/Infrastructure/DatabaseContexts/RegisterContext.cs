@@ -23,6 +23,7 @@ public class RegisterContext : BaseContext<RegisterContext>
     public DbSet<Usuario> Usuario { get; set; }
     public DbSet<ImagemPerfilUsuario> ImagemPerfilUsuario { get; set; }
     public DbSet<Lancamento> Lancamento { get; set; }
+    public DbSet<RefreshTokenSession> RefreshTokenSession { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,5 +37,6 @@ public class RegisterContext : BaseContext<RegisterContext>
         modelBuilder.ApplyConfiguration(new UsuarioMap(Provider));
         modelBuilder.ApplyConfiguration(new ImagemPerfilUsuarioMap(Provider));
         modelBuilder.ApplyConfiguration(new LancamentoMap(Provider));
+        modelBuilder.ApplyConfiguration(new RefreshTokenSessionMap(Provider));
     }
 }

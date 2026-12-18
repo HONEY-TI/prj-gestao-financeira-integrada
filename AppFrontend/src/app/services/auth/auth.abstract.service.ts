@@ -5,6 +5,7 @@ import { TokenStorageService } from './token/token.storage.service';
 import { IAuth } from '../../model';
 import { HttpClient } from '@angular/common/http';
 import { AcessoService } from '../acesso/acesso.service';
+import { ThemeService } from '../../core/ui/theme/theme.service';
 
 @Injectable({ providedIn: 'root' })
 
@@ -16,6 +17,7 @@ export abstract class AuthServiceBase {
   protected tokenStorage: TokenStorageService = inject(TokenStorageService);
   private router: Router = inject(Router);
   public acessoService: AcessoService = inject(AcessoService);
+  private themeService: ThemeService = inject(ThemeService);
 
   constructor() {
     const token = this.tokenStorage.getAccessToken();
@@ -45,6 +47,7 @@ export abstract class AuthServiceBase {
     this.tokenStorage.saveRefreshToken(auth.refreshToken);
     this.accessTokenSubject.next(auth.accessToken);
     this.isAuthenticated$.next(true);
+    this.themeService.refreshAccountTheme();
   }
 
   async autoLogin(): Promise<void> {
@@ -82,6 +85,7 @@ export abstract class AuthServiceBase {
 
       this.accessTokenSubject.next(result.accessToken);
       this.isAuthenticated$.next(true);
+      this.themeService.refreshAccountTheme();
       this.router.navigate(['/dashboard']);
     } catch {
       this.clearSession();

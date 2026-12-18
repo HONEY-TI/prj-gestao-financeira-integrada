@@ -12,7 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { DataTableModule } from '../../core/ui/data-table/data-table.component.module';
-import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
+import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta/barra-ferramenta.module';
 import { LayoutComponent } from '../../core/layout/layout.component';
 import { CurrencyMaskModule } from 'ng2-currency-mask';
 import { MenuService, ReceitaService } from "../../services";
@@ -31,7 +31,7 @@ describe('Unit Test ReceitasComponent', () => {
   ];
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [ReceitasComponent, ],
+      declarations: [ReceitasComponent,],
       imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule,
         MatSelectModule, CurrencyMaskModule, DataTableModule, BarraFerramentaModule,
         RouterTestingModule,
@@ -129,7 +129,7 @@ describe('Unit Test ReceitasComponent', () => {
 
   it('should open modalForm on onClickNovo', fakeAsync(() => {
     // Arrange
-    const modalRef = { shown: { subscribe: () => {} }, componentInstance: {} } as unknown;
+    const modalRef = { shown: { subscribe: () => { } }, componentInstance: {} } as unknown;
     spyOn(component.modalForm.modalService, 'open').and.returnValue(modalRef);
 
     // Act
@@ -142,7 +142,7 @@ describe('Unit Test ReceitasComponent', () => {
 
   it('should open modalform onClickEdit', () => {
     // Arrange
-    const modalRef = { shown: { subscribe: () => {} }, componentInstance: {} } as unknown;
+    const modalRef = { shown: { subscribe: () => { } }, componentInstance: {} } as unknown;
     spyOn(component.modalForm.modalService, 'open').and.returnValue(modalRef);
 
     // Act
@@ -154,7 +154,7 @@ describe('Unit Test ReceitasComponent', () => {
 
   it('should open Modal Confirm when onClickDelete', () => {
     // Arrange
-    const modalRef = { shown: { subscribe: () => {} }, componentInstance: {} } as unknown;
+    const modalRef = { shown: { subscribe: () => { } }, componentInstance: {} } as unknown;
     spyOn(component.modalConfirm, 'open').and.returnValue(modalRef);
 
     // Act

@@ -12,4 +12,8 @@ public interface IAcessoRepositorioImpl
     Task RevokeRefreshTokenByUsuarioId(Guid usuarioId);
     Task<Acesso?> FindByRefreshToken(string refreshToken);
     Task RefreshTokenInfo(Acesso acesso);    
+    Task AddRefreshTokenSession(RefreshTokenSession session);
+    Task<RefreshTokenSession?> FindRefreshTokenSession(string tokenHash);
+    Task UpdateRefreshTokenSession(RefreshTokenSession session);
+    Task RevokeRefreshTokenSession(Guid sessionId);
 }

@@ -12,7 +12,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { DataTableModule } from '../../core/ui/data-table/data-table.component.module';
-import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
+import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta/barra-ferramenta.module';
 import { LayoutComponent } from '../../core/layout/layout.component';
 import { CurrencyMaskModule } from 'ng2-currency-mask';
 import { DespesaService, MenuService } from "../../services";
@@ -27,11 +27,11 @@ describe('Unit Test DespesasComponent', () => {
   let fixture: ComponentFixture<DespesasComponent>;
   let despesaService: DespesaService;
   const mockDespesas: IDespesa[] = [
-    { id: 1, data: new Date(), descricao: 'Teste Despesas 1', valor: 1.05, dataVencimento: new Date(), categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 1 }},
-    { id: 2, data: new Date(), descricao: 'Teste Despesas 2', valor: 2.05, dataVencimento: new Date(), categoria: { id: 2, descricao: 'Categoria 2', idTipoCategoria: 1 }},
-    { id: 3, data: new Date(), descricao: 'Teste Despesas 3', valor: 3.05, dataVencimento: null, categoria: { id: 4, descricao: 'Categoria 4', idTipoCategoria: 1 }},
-    { id: 4, data: new Date(), descricao: 'Teste Despesas 4', valor: 4.44, dataVencimento: null, categoria: { id: 5, descricao: 'Categoria 5', idTipoCategoria: 1 }},
-    { id: 5, data: new Date(), descricao: 'Teste Despesas 5', valor: 5.55, dataVencimento: null, categoria: { id: 6, descricao: 'Categoria 6', idTipoCategoria: 1 }},
+    { id: 1, data: new Date(), descricao: 'Teste Despesas 1', valor: 1.05, dataVencimento: new Date(), categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 1 } },
+    { id: 2, data: new Date(), descricao: 'Teste Despesas 2', valor: 2.05, dataVencimento: new Date(), categoria: { id: 2, descricao: 'Categoria 2', idTipoCategoria: 1 } },
+    { id: 3, data: new Date(), descricao: 'Teste Despesas 3', valor: 3.05, dataVencimento: null, categoria: { id: 4, descricao: 'Categoria 4', idTipoCategoria: 1 } },
+    { id: 4, data: new Date(), descricao: 'Teste Despesas 4', valor: 4.44, dataVencimento: null, categoria: { id: 5, descricao: 'Categoria 5', idTipoCategoria: 1 } },
+    { id: 5, data: new Date(), descricao: 'Teste Despesas 5', valor: 5.55, dataVencimento: null, categoria: { id: 6, descricao: 'Categoria 6', idTipoCategoria: 1 } },
   ];
   const mockDespesasData: DespesaDataSet[] = [
     { id: 1, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Despesas 1', valor: 'R$ 1.05', dataVencimento: formatDateForDisplay(new Date()) ?? '', categoria: 'Categoria 1' },
@@ -47,9 +47,9 @@ describe('Unit Test DespesasComponent', () => {
         RouterTestingModule,
         LayoutComponent, HttpClientTestingModule, MatDatepickerModule, MatNativeDateModule],
       providers: [MenuService,
-        { provide: AlertComponent, useValue: { open: () => {} } },
-        { provide: ModalFormComponent, useValue: { modalService: { open: () => {} } } },
-        { provide: ModalConfirmComponent, useValue: { open: () => {} } },
+        { provide: AlertComponent, useValue: { open: () => { } } },
+        { provide: ModalFormComponent, useValue: { modalService: { open: () => { } } } },
+        { provide: ModalConfirmComponent, useValue: { open: () => { } } },
         NgbActiveModal, DespesaService, DespesasFormComponent]
     });
     fixture = TestBed.createComponent(DespesasComponent);
@@ -143,7 +143,7 @@ describe('Unit Test DespesasComponent', () => {
   it('should open modalForm on onClickNovo', fakeAsync(() => {
     // Arrange
     spyOn(component.modalForm.modalService, 'open').and.returnValue({
-      shown: { subscribe: () => {} },
+      shown: { subscribe: () => { } },
       componentInstance: {}
     } as unknown);
 
@@ -158,7 +158,7 @@ describe('Unit Test DespesasComponent', () => {
   it('should open ModalForm onClickEdit', fakeAsync(() => {
     // Arrange
     spyOn(component.modalForm.modalService, 'open').and.returnValue({
-      shown: { subscribe: () => {} },
+      shown: { subscribe: () => { } },
       componentInstance: {}
     } as unknown);
 
@@ -173,7 +173,7 @@ describe('Unit Test DespesasComponent', () => {
   it('should open Modal Confirm when onClickDelete', () => {
     // Arrange
     spyOn(component.modalConfirm, 'open').and.returnValue({
-      shown: { subscribe: () => {} },
+      shown: { subscribe: () => { } },
       componentInstance: {}
     } as unknown);
 

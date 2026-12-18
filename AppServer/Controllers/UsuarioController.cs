@@ -29,6 +29,29 @@ public class UsuarioController : AuthController
         return Ok(usuario);
     }
 
+    [HttpGet("Theme")]
+    [Authorize("Bearer", Roles = "User, Admin")]
+    [ProducesResponseType(200, Type = typeof(ThemePreferenceDto))]
+    [ProducesResponseType(401)]
+    public async Task<IActionResult> GetThemePreference()
+    {
+        return Ok(new ThemePreferenceDto
+        {
+            Theme = await _usuarioBusiness.GetThemePreference(UserIdentity),
+        });
+    }
+
+    [HttpPut("Theme")]
+    [Authorize("Bearer", Roles = "User, Admin")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(400, Type = typeof(string))]
+    [ProducesResponseType(401)]
+    public async Task<IActionResult> PutThemePreference([FromBody] ThemePreferenceDto preference)
+    {
+        await _usuarioBusiness.SetThemePreference(UserIdentity, preference.Theme);
+        return NoContent();
+    }
+
     [HttpPost]
     [Authorize("Bearer", Roles = "Admin")]
     [ProducesResponseType(200, Type = typeof(UsuarioDto))]

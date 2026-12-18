@@ -30,8 +30,7 @@ public static class SqlServicesInjectDependence
             (options, connection) =>
                 options.UseSqlServer(
                     connection,
-                    b => b.MigrationsAssembly(
-                        Assembly.GetExecutingAssembly().GetName().Name)));
+                    b => b.MigrationsAssembly("Migrations.MsSqlServer")));
     }
 
 
