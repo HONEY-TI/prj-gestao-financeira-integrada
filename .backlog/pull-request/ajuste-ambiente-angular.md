@@ -18,14 +18,14 @@ Feature relacionada: `.backlog/features/feature-04-ajuste-ambiente-angular.md`
 
 ## 📊 Estatísticas
 
-| Métrica | Valor |
-| --- | --- |
-| 🌿 Branch de origem | `feature/ajuste-ambiente-angular` |
-| 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 230 |
-| 📁 Arquivos alterados | 156 |
-| ➕ Linhas adicionadas | 3182 |
-| ➖ Linhas removidas | 2166 |
+| Métrica               | Valor                             |
+| --------------------- | --------------------------------- |
+| 🌿 Branch de origem   | `feature/ajuste-ambiente-angular` |
+| 🎯 Branch de destino  | `develop`                         |
+| 📝 Total de commits   | 230                               |
+| 📁 Arquivos alterados | 156                               |
+| ➕ Linhas adicionadas | 3182                              |
+| ➖ Linhas removidas   | 2166                              |
 
 ## 📦 Repositórios/branches atualizados
 
@@ -64,7 +64,7 @@ Os principais grupos documentados são:
 - `feat(AppFrontend/src/app/core/footer): footer.component` `AppFrontend/src/app/core/footer/footer.component.ts` - 93e3c7a
 - `fix(AppFrontend/src/app/core/layout): layout.component` `AppFrontend/src/app/core/layout/layout.component.html` - 2dd2e99
 - `feat(AppFrontend/src/app/core/privacy): privacy.component` `AppFrontend/src/app/core/privacy/privacy.component.ts` - bc8258a
-- `fix(AppFrontend/src/app/core/ui/barra-ferramenta-component): barra ferramenta.component` `AppFrontend/src/app/core/ui/barra-ferramenta-component/barra-ferramenta.component.html` - 6c9f96d
+- `fix(AppFrontend/src/app/core/ui/barra-ferramenta): barra ferramenta.component` `AppFrontend/src/app/core/ui/barra-ferramenta/barra-ferramenta.html` - 6c9f96d
 - `fix(AppFrontend/src/app/core/ui/data-table): data table.component.spec` `AppFrontend/src/app/core/ui/data-table/data-table.component.spec.ts` - c41cbd6
 - `fix(AppFrontend/src/app/core/ui/modal-confirm): modal.confirm.component` `AppFrontend/src/app/core/ui/modal-confirm/modal.confirm.component.ts` - e363900
 - `fix(AppFrontend/src/app/core/ui/modal-form): modal.form.component.spec` `AppFrontend/src/app/core/ui/modal-form/modal.form.component.spec.ts` - 7029724
@@ -122,10 +122,10 @@ Os principais grupos documentados são:
 - `refactor(layout): atualizar injeção de dependências` `AppFrontend/src/app/core/layout/layout.component.ts` - 04fe4bc
 - `refactor(alert): tipar conteúdo do modal` `AppFrontend/src/app/core/ui/alert-component/alert.component.ts` - 4520d5a
 - `refactor(chart): tipar dados e opções do gráfico` `AppFrontend/src/app/core/ui/bar-chart/bar-chart.component.ts` - 6ceab4d
-- `refactor(barra-ferramenta): tipar callbacks da abstração` `AppFrontend/src/app/core/ui/barra-ferramenta-component/barra-ferramenta.abstract.ts` - 46b4e87
-- `refactor(barra-ferramenta): tipar callbacks e injeções` `AppFrontend/src/app/core/ui/barra-ferramenta-component/barra-ferramenta.component.ts` - 27e33a5
-- `test(saldo): corrigir uso de datas nas specs` `AppFrontend/src/app/core/ui/barra-ferramenta-component/saldo/saldo.component.spec.ts` - 5fdea96
-- `refactor(saldo): atualizar injeção de dependências` `AppFrontend/src/app/core/ui/barra-ferramenta-component/saldo/saldo.component.ts` - 554da08
+- `refactor(barra-ferramenta): tipar callbacks da abstração` `AppFrontend/src/app/core/ui/barra-ferramenta/barra-ferramenta.abstract.ts` - 46b4e87
+- `refactor(barra-ferramenta): tipar callbacks e injeções` `AppFrontend/src/app/core/ui/barra-ferramenta/barra-ferramenta.ts` - 27e33a5
+- `test(saldo): corrigir uso de datas nas specs` `AppFrontend/src/app/core/ui/barra-ferramenta/saldo/saldo.component.spec.ts` - 5fdea96
+- `refactor(saldo): atualizar injeção de dependências` `AppFrontend/src/app/core/ui/barra-ferramenta/saldo/saldo.component.ts` - 554da08
 - `fix(tabela): aplicar controles acessíveis e fluxo nativo` `AppFrontend/src/app/core/ui/data-table/data-table.component.html` - 12444ae
 - `style(tabela): ajustar layout da paginação` `AppFrontend/src/app/core/ui/data-table/data-table.component.scss` - 01bec0a
 - `refactor(tabela): tipar linhas e callbacks` `AppFrontend/src/app/core/ui/data-table/data-table.component.ts` - 3dd67de
@@ -201,7 +201,6 @@ Os principais grupos documentados são:
 - `fix(receitas): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/receitas/receitas.component.ts` - 0d765cc
 - `fix(lancamentos): atualizar linhas após recarregar dados` `AppFrontend/src/app/pages/lancamentos/lancamentos.component.ts` - 2c50dce
 - `fix(interceptor): compartilhar refresh e omitir token ausente` `AppFrontend/src/app/shared/interceptors/http.interceptor.service.ts` - bfcccba
-
 
 ## 📝 Commits desta atualização
 
