@@ -6,7 +6,7 @@ import { DespesasFormComponent } from "../despesas/despesas-form/despesas.form.c
 import { ReceitasFormComponent } from "../receitas/receitas-form/receitas.form.component";
 import { LancamentosComponent } from "./lancamentos.component";
 import { DataTableModule } from '../../core/ui/data-table/data-table.component.module';
-import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
+import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta/barra-ferramenta.module';
 import { LayoutComponent } from '../../core/layout/layout.component';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -34,14 +34,14 @@ describe('Unit Test LancamentosComponent', () => {
   ];
 
   beforeEach(() => {
-      TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [LancamentosComponent],
       imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule,
         DataTableModule, BarraFerramentaModule, LayoutComponent, RouterTestingModule, HttpClientTestingModule],
       providers: [MenuService,
-        { provide: AlertComponent, useValue: { open: () => {} } },
-        { provide: ModalFormComponent, useValue: { modalService: { open: () => {} } } },
-        { provide: ModalConfirmComponent, useValue: { open: () => {} } },
+        { provide: AlertComponent, useValue: { open: () => { } } },
+        { provide: ModalFormComponent, useValue: { modalService: { open: () => { } } } },
+        { provide: ModalConfirmComponent, useValue: { open: () => { } } },
         NgbActiveModal, FilterMesAnoService, DespesasFormComponent, ReceitasFormComponent]
     });
     fixture = TestBed.createComponent(LancamentosComponent);
@@ -52,7 +52,7 @@ describe('Unit Test LancamentosComponent', () => {
     });
     component.barraFerramenta = {
       filterMesAnoService: TestBed.inject(FilterMesAnoService),
-      setOnChangeDataMesAno: () => {}
+      setOnChangeDataMesAno: () => { }
     } as unknown;
     component.lancamentosData = mockLancamentosData;
     // Os testes exercitam os métodos diretamente; não iniciar o ciclo de vida
@@ -128,7 +128,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open modalform Despesa onClickEdit', () => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickEdit(1, 'Despesa');
@@ -139,7 +139,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open modalform Receita onClickEdit', () => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickEdit(1, 'Receita');
@@ -150,7 +150,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open Modal Confirm Despesa when onClickDelete', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
+    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickDelete(1, 'Despesa');
@@ -161,7 +161,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open Modal Confirm Receita when onClickDelete', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => {} }, componentInstance: {} } as unknown);
+    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
 
     // Act
     component.onClickDelete(1, 'Receita');
