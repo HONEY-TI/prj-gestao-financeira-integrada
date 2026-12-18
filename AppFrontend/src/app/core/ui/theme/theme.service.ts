@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { TokenStorageService } from '../../../services/auth/token/token.storage.service';
+import { UsuarioService } from '../../../services/usuarios/usuario.service';
 
 @Injectable({
   providedIn: 'root'
@@ -10,18 +12,27 @@ export class ThemeService {
   private readonly DARK_CLASS = 'dark-mode';
   private readonly LIGHT_CLASS = 'light-mode';
   private _isDarkMode = signal<boolean>(false);
+  private readonly tokenStorage = inject(TokenStorageService);
+  private readonly usuarioService = inject(UsuarioService);
 
   readonly isDarkMode = this._isDarkMode.asReadonly();
 
   constructor() {
     this.loadTheme();
+    this.refreshAccountTheme();
   }
 
   toggle(): void {
     const newValue = !this._isDarkMode();
     this._isDarkMode.set(newValue);
     this.applyTheme(newValue);
-    this.saveTheme(newValue);
+    this.saveThemeLocally(newValue);
+
+    if (this.tokenStorage.getAccessToken()) {
+      this.usuarioService.setThemePreference(newValue ? 'dark' : 'light').subscribe({
+        error: (error) => console.error('Não foi possível salvar a preferência de tema.', error),
+      });
+    }
   }
 
   private loadTheme(): void {
@@ -33,8 +44,24 @@ export class ThemeService {
     this.applyTheme(isDark);
 
     if (!saved) {
-      this.saveTheme(isDark);
+      this.saveThemeLocally(isDark);
     }
+  }
+
+  refreshAccountTheme(): void {
+    if (!this.tokenStorage.getAccessToken()) {
+      return;
+    }
+
+    this.usuarioService.getThemePreference().subscribe({
+      next: ({ theme }) => {
+        const isDark = theme === 'dark';
+        this._isDarkMode.set(isDark);
+        this.applyTheme(isDark);
+        this.saveThemeLocally(isDark);
+      },
+      error: (error) => console.error('Não foi possível carregar a preferência de tema.', error),
+    });
   }
 
   private applyTheme(isDark: boolean): void {
@@ -52,7 +79,7 @@ export class ThemeService {
     document.body.classList.add(this.LIGHT_CLASS);
   }
 
-  private saveTheme(isDark: boolean): void {
+  private saveThemeLocally(isDark: boolean): void {
     if (typeof document === 'undefined') {
       return;
     }
@@ -72,6 +99,6 @@ export class ThemeService {
         .split('; ')
         .find((entry) => entry.startsWith(`${this.LEGACY_COOKIE_KEY}=`));
 
-    return cookie ? cookie.substring(this.COOKIE_KEY.length + 1) : null;
+    return cookie ? cookie.substring(cookie.indexOf('=') + 1) : null;
   }
 }
