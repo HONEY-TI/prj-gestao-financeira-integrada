@@ -13,7 +13,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { DataTableModule } from '../../core/ui/data-table/data-table.component.module';
-import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
+import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta/barra-ferramenta.module';
 import { LayoutComponent } from '../../core/layout/layout.component';
 import { MenuService, CategoriaService } from "../../services";
 import { RouterTestingModule } from '@angular/router/testing';
@@ -37,16 +37,24 @@ describe('Unit Test CategoriasComponent', () => {
         RouterTestingModule,
         HttpClientTestingModule],
       providers: [MenuService,
-        { provide: AlertComponent, useValue: { open: () => {} } },
-        { provide: ModalFormComponent, useValue: {
-          modalService: { open: () => ({ shown: { subscribe: () => {} }, componentInstance: {
-            setAction: () => {}, setRefresh: () => {}, setCategoria: () => {}
-          } }) }
-        } },
-        { provide: ModalConfirmComponent, useValue: {
-          open: () => ({ componentInstance: { setConfirmButton: () => {} } })
-        } },
-        { provide: DataTableComponent, useValue: { loadData: () => {}, rerender: () => {}, row: {} } },
+        { provide: AlertComponent, useValue: { open: () => { } } },
+        {
+          provide: ModalFormComponent, useValue: {
+            modalService: {
+              open: () => ({
+                shown: { subscribe: () => { } }, componentInstance: {
+                  setAction: () => { }, setRefresh: () => { }, setCategoria: () => { }
+                }
+              })
+            }
+          }
+        },
+        {
+          provide: ModalConfirmComponent, useValue: {
+            open: () => ({ componentInstance: { setConfirmButton: () => { } } })
+          }
+        },
+        { provide: DataTableComponent, useValue: { loadData: () => { }, rerender: () => { }, row: {} } },
         NgbActiveModal, CategoriaService]
     });
     fixture = TestBed.createComponent(CategoriasComponent);
@@ -157,8 +165,8 @@ describe('Unit Test CategoriasComponent', () => {
   it('should open modalForm on onClickNovo', () => {
     // Arrange
     spyOn(component.modalForm.modalService, 'open').and.returnValue({
-      shown: { subscribe: () => {} },
-      componentInstance: { setConfirmButton: () => {} }
+      shown: { subscribe: () => { } },
+      componentInstance: { setConfirmButton: () => { } }
     } as unknown);
 
     // Act
@@ -217,8 +225,8 @@ describe('Unit Test CategoriasComponent', () => {
   it('should open modalConfirm when onDeleteClick', () => {
     // Arrange
     spyOn(component.modalConfirm, 'open').and.returnValue({
-      shown: { subscribe: () => {} },
-      componentInstance: { setConfirmButton: () => {} }
+      shown: { subscribe: () => { } },
+      componentInstance: { setConfirmButton: () => { } }
     } as unknown);
 
     // Act
