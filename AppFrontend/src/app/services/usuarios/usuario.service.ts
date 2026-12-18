@@ -33,4 +33,12 @@ export class UsuarioService extends BaseService {
   deleteUsuario(usuario: IUsuario): unknown {
     return this.httpClient.delete<IUsuario>(`${this.backendUrl}`, { body: usuario });
   }
+
+  getThemePreference(): Observable<{ theme: 'light' | 'dark' }> {
+    return this.httpClient.get<{ theme: 'light' | 'dark' }>(`${this.backendUrl}/Theme`);
+  }
+
+  setThemePreference(theme: 'light' | 'dark'): Observable<void> {
+    return this.httpClient.put<void>(`${this.backendUrl}/Theme`, { theme });
+  }
 }
