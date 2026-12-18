@@ -1,6 +1,7 @@
 ﻿using Infrastructure.Email;
 using Repository.Mapping.Abstractions;
 using Domain.Core.ValueObject;
+using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Repository.Persistency.Abstractions;
 using System.Linq.Expressions;
@@ -67,6 +68,34 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
         Assert.NotNull(result);
         Assert.IsType<Acesso>(result);
         Assert.Equal(mockAcesso, result);
+    }
+
+    [Fact]
+    public async Task RefreshTokenSession_Should_Be_Persisted_Found_And_Revoked()
+    {
+        var context = _fixture.Context;
+        var acesso = await context.Acesso.FirstAsync();
+        var repository = new AcessoRepositorioImpl(context);
+        var session = new RefreshTokenSession
+        {
+            AcessoId = acesso.Id,
+            TokenHash = Guid.NewGuid().ToString("N").PadRight(64, 'A'),
+            TokenVerifier = "test-token-verifier",
+            ExpiresAt = DateTime.UtcNow.AddDays(1),
+        };
+
+        await repository.AddRefreshTokenSession(session);
+        var found = await repository.FindRefreshTokenSession(session.TokenHash);
+
+        Assert.NotNull(found);
+        Assert.Equal(session.Id, found.Id);
+        Assert.Equal(acesso.Id, found.AcessoId);
+        Assert.Null(found.RevokedAt);
+
+        await repository.RevokeRefreshTokenSession(session.Id);
+
+        var revoked = await repository.FindRefreshTokenSession(session.TokenHash);
+        Assert.NotNull(revoked?.RevokedAt);
     }
 
     [Fact]
