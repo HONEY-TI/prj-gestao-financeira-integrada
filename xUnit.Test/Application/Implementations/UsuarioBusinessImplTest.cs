@@ -138,8 +138,32 @@ public sealed class UsuarioBusinessImplTest
         Assert.IsType<UsuarioDto>(result);
         Assert.Equal(usuarioDto.Id, result.Id);
         _repositorioMock.Verify(repo => repo.Update(It.IsAny<Usuario>()), Times.Never);
-        _unitOfWork.Verify(repo => repo.Repository.Get(It.IsAny<Guid>()), Times.Once);
+        _unitOfWork.Verify(repo => repo.Repository.Get(It.IsAny<Guid>()), Times.Exactly(2));
         _unitOfWork.Verify(repo => repo.Repository.Update(It.IsAny<Usuario>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Update_Should_Preserve_Existing_Theme_Preference()
+    {
+        var usuario = _usuarios.First();
+        usuario.ThemePreference = "dark";
+        var usuarioDto = _mapper.Map<UsuarioDto>(usuario);
+        _unitOfWork.Setup(uow => uow.Repository.Get(It.IsAny<Guid>())).ReturnsAsync(usuario);
+
+        await _usuarioBusiness.Update(usuarioDto);
+
+        _unitOfWork.Verify(
+            uow => uow.Repository.Update(It.Is<Usuario>(updated => updated.ThemePreference == "dark")),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public async Task SetThemePreference_Should_Reject_Empty_Theme(string theme)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _usuarioBusiness.SetThemePreference(Guid.NewGuid(), theme));
     }
 
     [Fact]
