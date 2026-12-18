@@ -11,7 +11,7 @@ import { Observable, catchError, finalize, shareReplay, switchMap, throwError } 
 import { IAuth } from '../../model';
 import { AcessoService } from '../../services/acesso';
 import { TokenStorageService } from '../../services/auth';
-import { LoadingService } from '../../core/ui/loading-component/loading.service';
+import { LoadingService } from '../../core/ui/loading/loading.service';
 
 @Injectable({
   providedIn: 'root',
