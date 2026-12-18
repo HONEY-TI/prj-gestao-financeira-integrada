@@ -69,7 +69,11 @@ public class AcessoController : UnitControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> RevokeToken()
     {
-        await _acessoBusiness.RevokeToken(UserIdentity);
+        var sessionId = Guid.TryParse(User.FindFirst("sid")?.Value, out var parsedSessionId)
+            ? parsedSessionId
+            : (Guid?)null;
+
+        await _acessoBusiness.RevokeToken(UserIdentity, sessionId);
         return NoContent();
     }
 
