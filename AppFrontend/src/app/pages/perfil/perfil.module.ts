@@ -8,16 +8,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { NgxMaskDirective, NgxMaskPipe, provideNgxMask } from 'ngx-mask';
-import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module';
+import { BarraFerramentaModule } from '../../core/ui/barra-ferramenta/barra-ferramenta.module';
 import { LayoutModule } from '../../core/layout/layout.module';
 
 
 
 @NgModule({
-  declarations: [PerfilComponent ],
+  declarations: [PerfilComponent],
   imports: [CommonModule, FormsModule, ReactiveFormsModule, PerfilRoutingModule,
-            MatIconModule, MatInputModule, MatFormFieldModule, MatNativeDateModule, NgxMaskDirective, NgxMaskPipe,
-            BarraFerramentaModule, LayoutModule],
+    MatIconModule, MatInputModule, MatFormFieldModule, MatNativeDateModule, NgxMaskDirective, NgxMaskPipe,
+    BarraFerramentaModule, LayoutModule],
   providers: [provideNgxMask()]
 
 })
