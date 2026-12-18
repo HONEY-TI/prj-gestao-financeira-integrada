@@ -96,7 +96,7 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 - fix(AppFrontend/src/app/core/ui/data-table): data table.component `AppFrontend/src/app/core/ui/data-table/data-table.component.scss` - e0d5d65
 - fix(AppFrontend/src/app/core/ui/data-table): data table.component `AppFrontend/src/app/core/ui/data-table/data-table.component.html` - f3eb73d
 - refactor(AppFrontend/src/app/core/ui/barra-ferramenta): barra ferramenta.component `AppFrontend/src/app/core/ui/barra-ferramenta/barra-ferramenta.scss` - aafdc1b
-- fix(AppFrontend/src/app/core/ui/alert-component): alert.component `AppFrontend/src/app/core/ui/alert-component/alert.component.html` - 09cba27
+- fix(AppFrontend/src/app/core/ui/alert): alert.component `AppFrontend/src/app/core/ui/alert/alert.component.html` - 09cba27
 - fix(.devcontainer/setup): start `.devcontainer/setup/start.sh` - 0220c62
 - fix(.devcontainer): docker compose `.devcontainer/docker-compose.yml` - ce12b7a
 - test(.backlog/pull-request): integrar seeders e migrations ef core `.backlog/pull-request/integrar-seeders-e-migrations-ef-core.md` - e1f5c8f
