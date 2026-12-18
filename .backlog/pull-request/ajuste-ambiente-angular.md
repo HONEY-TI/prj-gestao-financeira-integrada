@@ -120,7 +120,7 @@ Os principais grupos documentados são:
 - `fix(frontend): remover etapa de obfuscação do build` `AppFrontend/package.json` - 36dc3f3
 - `fix(layout): tornar navegação acessível` `AppFrontend/src/app/core/layout/layout.component.html` - 99d5b1f
 - `refactor(layout): atualizar injeção de dependências` `AppFrontend/src/app/core/layout/layout.component.ts` - 04fe4bc
-- `refactor(alert): tipar conteúdo do modal` `AppFrontend/src/app/core/ui/alert-component/alert.component.ts` - 4520d5a
+- `refactor(alert): tipar conteúdo do modal` `AppFrontend/src/app/core/ui/alert/alert.component.ts` - 4520d5a
 - `refactor(chart): tipar dados e opções do gráfico` `AppFrontend/src/app/core/ui/bar-chart/bar-chart.component.ts` - 6ceab4d
 - `refactor(barra-ferramenta): tipar callbacks da abstração` `AppFrontend/src/app/core/ui/barra-ferramenta/barra-ferramenta.abstract.ts` - 46b4e87
 - `refactor(barra-ferramenta): tipar callbacks e injeções` `AppFrontend/src/app/core/ui/barra-ferramenta/barra-ferramenta.ts` - 27e33a5
