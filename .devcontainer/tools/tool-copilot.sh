@@ -65,8 +65,7 @@ copilot_install() {
     [[ -n "$version" ]] || {
         log "❌ Versão do Copilot CLI vazia."
         return 1
-    }
-
+    }    
     log "✅ Copilot CLI instalado e validado: $version"
 }
 
