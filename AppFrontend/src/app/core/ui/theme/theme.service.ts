@@ -4,7 +4,9 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class ThemeService {
-  private readonly STORAGE_KEY = 'theme-mode';
+  private readonly COOKIE_KEY = '_gi_theme';
+  private readonly LEGACY_COOKIE_KEY = 'theme-mode';
+  private readonly COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
   private readonly DARK_CLASS = 'dark-mode';
   private readonly LIGHT_CLASS = 'light-mode';
   private _isDarkMode = signal<boolean>(false);
@@ -23,15 +25,7 @@ export class ThemeService {
   }
 
   private loadTheme(): void {
-    let saved: string | null = null;
-
-    try {
-      if (typeof localStorage !== 'undefined') {
-        saved = localStorage.getItem(this.STORAGE_KEY);
-      }
-    } catch {
-      saved = null;
-    }
+    const saved = this.readThemeCookie();
 
     const isDark = saved ? saved === 'dark' : false;
 
@@ -59,12 +53,25 @@ export class ThemeService {
   }
 
   private saveTheme(isDark: boolean): void {
-    try {
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem(this.STORAGE_KEY, isDark ? 'dark' : 'light');
-      }
-    } catch {
-      // TODO: Fazer Review Ignora indisponibilidade de storage em SSR/runtime restrito.
+    if (typeof document === 'undefined') {
+      return;
     }
+
+    document.cookie = `${this.COOKIE_KEY}=${isDark ? 'dark' : 'light'}; path=/; max-age=${this.COOKIE_MAX_AGE}; SameSite=Lax`;
+  }
+
+  private readThemeCookie(): string | null {
+    if (typeof document === 'undefined') {
+      return null;
+    }
+
+    const cookie = document.cookie
+      .split('; ')
+      .find((entry) => entry.startsWith(`${this.COOKIE_KEY}=`))
+      ?? document.cookie
+        .split('; ')
+        .find((entry) => entry.startsWith(`${this.LEGACY_COOKIE_KEY}=`));
+
+    return cookie ? cookie.substring(this.COOKIE_KEY.length + 1) : null;
   }
 }
