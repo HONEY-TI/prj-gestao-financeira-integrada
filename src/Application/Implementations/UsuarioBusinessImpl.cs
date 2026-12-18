@@ -76,6 +76,9 @@ public class UsuarioBusinessImpl<Dto> : BusinessBase<Dto, Usuario>, IUsuarioBusi
             var usuario = Mapper.Map<Usuario>(dto);
             // A identidade da conta vem do token e nunca do Id enviado pelo cliente.
             usuario.Id = dto.UsuarioId;
+            var existingUsuario = await UnitOfWork!.Repository.Get(usuario.Id)
+                ?? throw new UsuarioNaoEncontradoException();
+            usuario.ThemePreference = existingUsuario.ThemePreference;
             await UnitOfWork!.Repository.Update(usuario);
             await UnitOfWork.CommitAsync();
             var updated = await UnitOfWork.Repository.Get(usuario.Id)
@@ -141,5 +144,28 @@ public class UsuarioBusinessImpl<Dto> : BusinessBase<Dto, Usuario>, IUsuarioBusi
         {
             throw new CustomException("Erro ao atualizar a imagem de perfil. Tente novamente mais tarde.");
         }
+    }
+
+    public async Task<string> GetThemePreference(Guid userIdentity)
+    {
+        var usuario = await UnitOfWork!.Repository.Get(userIdentity)
+            ?? throw new UsuarioNaoEncontradoException();
+        return usuario.ThemePreference;
+    }
+
+    public async Task SetThemePreference(Guid userIdentity, string themePreference)
+    {
+        if (string.IsNullOrWhiteSpace(themePreference))
+            throw new ArgumentException("Tema inválido. Use 'light' ou 'dark'.");
+
+        var normalized = themePreference.Trim().ToLowerInvariant();
+        if (normalized is not ("light" or "dark"))
+            throw new ArgumentException("Tema inválido. Use 'light' ou 'dark'.");
+
+        var usuario = await UnitOfWork!.Repository.Get(userIdentity)
+            ?? throw new UsuarioNaoEncontradoException();
+        usuario.ThemePreference = normalized;
+        await UnitOfWork.Repository.Update(usuario);
+        await UnitOfWork.CommitAsync();
     }
 }
