@@ -9,6 +9,9 @@ describe('TokenStorageService', () => {
     service = TestBed.inject(TokenStorageService);
     sessionStorage.clear();
     localStorage.clear();
+    document.cookie = '_gi_refresh_token=; path=/; max-age=0';
+    document.cookie = 'refresh-token=; path=/; max-age=0';
+    document.cookie = '%40refresh-token=; path=/; max-age=0';
   });
 
   it('should be created', () => {
@@ -19,7 +22,7 @@ describe('TokenStorageService', () => {
     service.saveAccessToken('access123');
     const token = service.getAccessToken();
     expect(token).toBe('access123');
-    expect(sessionStorage.getItem('@access-token')).toBe('access123');
+    expect(localStorage.getItem('@access-token')).toBe('access123');
   });
 
   it('should overwrite access token', () => {
@@ -27,14 +30,14 @@ describe('TokenStorageService', () => {
     service.saveAccessToken('newToken');
     const token = service.getAccessToken();
     expect(token).toBe('newToken');
-    expect(sessionStorage.getItem('@access-token')).toBe('newToken');
+    expect(localStorage.getItem('@access-token')).toBe('newToken');
   });
 
   it('should save and get refresh token', () => {
     service.saveRefreshToken('refresh123');
     const token = service.getRefreshToken();
     expect(token).toBe('refresh123');
-    expect(localStorage.getItem('@refresh-token')).toBe('refresh123');
+    expect(document.cookie).toContain('_gi_refresh_token=refresh123');
   });
 
   it('should clear session and remove refresh token', () => {
@@ -43,15 +46,15 @@ describe('TokenStorageService', () => {
     service.clear();
     expect(service.getAccessToken()).toBeNull();
     expect(service.getRefreshToken()).toBeNull();
-    expect(sessionStorage.getItem('@access-token')).toBeNull();
-    expect(localStorage.getItem('@refresh-token')).toBeNull();
+    expect(localStorage.getItem('@access-token')).toBeNull();
+    expect(service.getRefreshToken()).toBeNull();
   });
 
-  it('should sign out (clear session storage only)', () => {
+  it('should sign out and clear stored tokens', () => {
     service.saveAccessToken('access123');
     service.saveRefreshToken('refresh123');
     service.signOut();
     expect(service.getAccessToken()).toBeNull();
-    expect(service.getRefreshToken()).toBe('refresh123'); // localStorage não é limpo pelo signOut
+    expect(service.getRefreshToken()).toBeNull();
   });
 });
