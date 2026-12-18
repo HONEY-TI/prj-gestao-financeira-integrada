@@ -76,6 +76,7 @@ public class SigningConfigurations : ISigningConfigurations
             Audience = TokenOptions.Audience,
             Issuer = TokenOptions.Issuer,
             Claims = claims,
+            SigningCredentials = SigningCredentials,
             NotBefore = DateTime.UtcNow,
             Expires = TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow)
         });
