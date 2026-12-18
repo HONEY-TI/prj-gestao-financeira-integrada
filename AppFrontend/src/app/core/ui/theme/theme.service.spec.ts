@@ -6,14 +6,16 @@ describe('ThemeService', () => {
   let service: ThemeService;
 
   beforeEach(() => {
-    localStorage.clear();
+    document.cookie = '_gi_theme=; path=/; max-age=0';
+    document.cookie = 'theme-mode=; path=/; max-age=0';
     document.body.classList.remove('dark-mode', 'light-mode');
     TestBed.configureTestingModule({});
     service = TestBed.inject(ThemeService);
   });
 
   afterEach(() => {
-    localStorage.clear();
+    document.cookie = '_gi_theme=; path=/; max-age=0';
+    document.cookie = 'theme-mode=; path=/; max-age=0';
     document.body.classList.remove('dark-mode', 'light-mode');
   });
 
@@ -42,7 +44,7 @@ describe('ThemeService', () => {
     expect(service.isDarkMode()).toBeFalse();
     expect(document.body.classList.contains('light-mode')).toBeTrue();
     expect(document.body.classList.contains('dark-mode')).toBeFalse();
-    expect(localStorage.getItem('theme-mode')).toBe('light');
+    expect(document.cookie).toContain('_gi_theme=light');
   });
 
   it('should apply dark mode when toggled from default', () => {
@@ -51,6 +53,6 @@ describe('ThemeService', () => {
     expect(service.isDarkMode()).toBeTrue();
     expect(document.body.classList.contains('dark-mode')).toBeTrue();
     expect(document.body.classList.contains('light-mode')).toBeFalse();
-    expect(localStorage.getItem('theme-mode')).toBe('dark');
+    expect(document.cookie).toContain('_gi_theme=dark');
   });
 });
