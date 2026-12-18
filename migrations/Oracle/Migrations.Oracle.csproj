@@ -34,4 +34,15 @@
 		<ProjectReference Include="..\..\src\Repository\Repository.csproj" />
 		<ProjectReference Include="..\DataSeeders\Migrations.DataSeeders.csproj" />
 	</ItemGroup>
+
+	<ItemGroup>
+		<Content Include="..\..\AppServer\appsettings.json"
+				Link="appsettings.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
+		<Content Include="..\..\AppServer\appsettings.Development.json"
+				Link="appsettings.Development.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
+	</ItemGroup>		
 </Project>
