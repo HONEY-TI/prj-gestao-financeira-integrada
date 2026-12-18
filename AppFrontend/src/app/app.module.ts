@@ -14,7 +14,7 @@ import { AcessoComponent } from './pages/acesso/acesso.component';
 import { AuthServiceBase } from './services/auth/auth.abstract.service';
 import { CookieConsentComponent, LayoutModule } from './core';
 import { AlertComponent, ModalFormComponent, ModalConfirmComponent, BarraFerramentaModule } from './core/ui';
-import { AlertModule } from './core/ui/alert-component/alert.component.module';
+import { AlertModule } from './core/ui/alert/alert.component.module';
 import { AcessoService } from './services/acesso';
 import { AuthService } from './services/auth';
 import { MenuService, CustomInterceptor } from './shared';
@@ -28,7 +28,7 @@ import { DespesasModule } from './pages/despesas';
 import { DashboardModule } from './pages/dashboard';
 import { LancamentosModule } from './pages/lancamentos';
 import { PerfilModule } from './pages/perfil';
-import { loadingInterceptor, LoadingModule } from './core/ui/loading-component';
+import { loadingInterceptor, LoadingModule } from './core/ui/loading';
 
 export function initializeAuth(authService: AuthServiceBase) {
   return () => authService.autoLogin();
