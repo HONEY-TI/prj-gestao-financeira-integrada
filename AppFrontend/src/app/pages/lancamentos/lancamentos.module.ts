@@ -11,14 +11,14 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatIconModule } from "@angular/material/icon";
 import { MatInputModule } from "@angular/material/input";
 import { DataTableModule } from "../../core/ui/data-table/data-table.component.module";
-import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta-component/barra-ferramenta.component.module";
+import { BarraFerramentaModule } from "../../core/ui/barra-ferramenta/barra-ferramenta.module";
 import { LayoutModule } from "../../core/layout/layout.module";
 
 @NgModule({
-  declarations: [LancamentosComponent ],
+  declarations: [LancamentosComponent],
   imports: [CommonModule, LancamentosRoutingModule, ReactiveFormsModule, MatIconModule,
     MatInputModule, MatFormFieldModule, MatNativeDateModule, MatDatepickerModule,
     DataTableModule, BarraFerramentaModule, LayoutModule],
   providers: [DespesasFormComponent, ReceitasFormComponent]
 })
-export class LancamentosModule {}
+export class LancamentosModule { }
