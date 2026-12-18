@@ -11,4 +11,6 @@ public interface IUsuarioBusiness<Dto> where Dto : UsuarioDto, new()
     Task<bool> Delete(Dto dto);
     Task<byte[]> GetProfileImage(Guid userIdentity);
     Task<byte[]> UpdateProfileImage(Guid userIdentity, IFormFile file);
+    Task<string> GetThemePreference(Guid userIdentity);
+    Task SetThemePreference(Guid userIdentity, string themePreference);
 }
