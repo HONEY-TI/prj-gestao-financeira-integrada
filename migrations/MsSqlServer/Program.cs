@@ -10,11 +10,12 @@ using Infrastructure.CommonInjectDependence;
 using Repository.CommonDependenceInject;
 
 var host = Host.CreateDefaultBuilder(args)
+    .UseContentRoot(AppContext.BaseDirectory)
     .ConfigureServices((context, services) =>
     {
         services.ConfigureMsSqlServerContext(context.Configuration);
 
-        string environment = context.Configuration["Environment"] ?? "Production";
+        string environment = context.HostingEnvironment.EnvironmentName;
         Console.WriteLine($"Environment: {environment}");
 
         var cryptoKey = context.Configuration["CryptoConfigurations:Key"];
