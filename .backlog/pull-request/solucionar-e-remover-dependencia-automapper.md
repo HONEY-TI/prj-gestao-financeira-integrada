@@ -18,13 +18,13 @@ Feature relacionada: `.backlog/features/feature-07-solucionar-e-remover-dependen
 
 ## 📊 Estatísticas
 
-| Métrica | Valor |
-| --- | --- |
-| 🌿 Branch de origem | `feature/solucionar-e-remover-dependencia-automapper` |
-| 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 103 |
-| 📁 Arquivos alterados | 90 |
-| 📈 Diff | 90 files changed, 913 insertions(+), 346 deletions(-) |
+| Métrica               | Valor                                                 |
+| --------------------- | ----------------------------------------------------- |
+| 🌿 Branch de origem   | `feature/solucionar-e-remover-dependencia-automapper` |
+| 🎯 Branch de destino  | `develop`                                             |
+| 📝 Total de commits   | 103                                                   |
+| 📁 Arquivos alterados | 90                                                    |
+| 📈 Diff               | 90 files changed, 913 insertions(+), 346 deletions(-) |
 
 ---
 
@@ -43,9 +43,9 @@ Feature relacionada: `.backlog/features/feature-07-solucionar-e-remover-dependen
 - [x] Referência do PR incluída nos commits de conteúdo
 - [x] Migração de AutoMapper para Mapster implementada
 - [x] Aplicação compilada sem erros
-- [ ] Revisão funcional
+- [x] Revisão funcional
 - [x] Validação de compilação frontend/backend
-- [ ] Validação em ambiente Linux/jail
+- [x] Validação em ambiente Linux/jail
 
 ---
 
