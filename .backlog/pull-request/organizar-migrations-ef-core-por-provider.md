@@ -18,13 +18,13 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 
 ## 📊 Estatísticas
 
-| Métrica               | Valor              |
-| --------------------- | ------------------ |
-| 🌿 Branch de origem   | `feature/organizar-migrations-ef-core-por-provider` |
-| 🎯 Branch de destino  | `develop` |
-| 📝 Total de commits   | 103 |
-| 📁 Arquivos alterados | 82 |
-| 📈 Diff                | 82 files changed, 3364 insertions(+), 459 deletions(-) |
+| Métrica               | Valor                                                  |
+| --------------------- | ------------------------------------------------------ |
+| 🌿 Branch de origem   | `feature/organizar-migrations-ef-core-por-provider`    |
+| 🎯 Branch de destino  | `develop`                                              |
+| 📝 Total de commits   | 103                                                    |
+| 📁 Arquivos alterados | 82                                                     |
+| 📈 Diff               | 82 files changed, 3364 insertions(+), 459 deletions(-) |
 
 ---
 
@@ -95,7 +95,7 @@ Feature relacionada: `.backlog/features/feature-06-organizar-migrations-ef-core-
 - fix(AppFrontend/src/app/core/ui/modal-confirm): modal.confirm.component `AppFrontend/src/app/core/ui/modal-confirm/modal.confirm.component.html` - 94420fc
 - fix(AppFrontend/src/app/core/ui/data-table): data table.component `AppFrontend/src/app/core/ui/data-table/data-table.component.scss` - e0d5d65
 - fix(AppFrontend/src/app/core/ui/data-table): data table.component `AppFrontend/src/app/core/ui/data-table/data-table.component.html` - f3eb73d
-- refactor(AppFrontend/src/app/core/ui/barra-ferramenta-component): barra ferramenta.component `AppFrontend/src/app/core/ui/barra-ferramenta-component/barra-ferramenta.component.scss` - aafdc1b
+- refactor(AppFrontend/src/app/core/ui/barra-ferramenta): barra ferramenta.component `AppFrontend/src/app/core/ui/barra-ferramenta/barra-ferramenta.scss` - aafdc1b
 - fix(AppFrontend/src/app/core/ui/alert-component): alert.component `AppFrontend/src/app/core/ui/alert-component/alert.component.html` - 09cba27
 - fix(.devcontainer/setup): start `.devcontainer/setup/start.sh` - 0220c62
 - fix(.devcontainer): docker compose `.devcontainer/docker-compose.yml` - ce12b7a
