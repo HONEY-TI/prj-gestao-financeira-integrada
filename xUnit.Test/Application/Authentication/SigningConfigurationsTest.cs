@@ -1,8 +1,10 @@
 ﻿using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Builder;
 using Application.Authentication;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Moq;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
@@ -133,5 +135,19 @@ public sealed class SigningConfigurationsTest
         // Assert
         Assert.False(string.IsNullOrWhiteSpace(refreshToken));
         Assert.True(handler.CanReadToken(refreshToken));
+    }
+
+    [Fact]
+    public void CertificateLoader_Should_Use_Host_Environment()
+    {
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(host => host.EnvironmentName)
+            .Returns(Environments.Production);
+        var tokenOptions = Options.Create(new TokenOptions());
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => CertificateLoader.Load(tokenOptions, environment.Object));
+
+        Assert.Equal("JWT certificate configuration is missing.", exception.Message);
     }
 }
