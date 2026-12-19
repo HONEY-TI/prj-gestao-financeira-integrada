@@ -1,0 +1,22 @@
+
+# Dependências e builds
+**/node_modules/
+**/bin/
+**/obj/
+**/dist/
+**/build/
+**/coverage/
+**/.angular/
+**/TestResults/
+**/packages/
+
+**/.DS_Store
+**/Thumbs.db
+**/core
+**/core.*
+
+# Outros arquivos
+**/__pycache__/
+**/*.pyc
+**/tmp/
+**/temp/

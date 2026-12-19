@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspire.localhost:17015;http://aspire.localhost:15183",
+      "environmentVariables": {
+        "DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
+        "RUNNING_IN_DEVCONTAINER": "false",
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://aspire.localhost:21209",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://aspire.localhost:22176"
+      }
+    },
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://aspire.localhost:15183",
+      "environmentVariables": {
+        "DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
+        "ASPIRE_ALLOW_UNSECURED_TRANSPORT": "true",
+        "RUNNING_IN_DEVCONTAINER": "false",
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://aspire.localhost:19031",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://aspire.localhost:20103"
+      }
+    },
+    "development-container": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://aspire.localhost:17015;http://aspire.localhost:15183",
+      "environmentVariables": {
+        "DOTNET_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS": "true",
+        "RUNNING_IN_DEVCONTAINER": "true",
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "https://localhost:21209",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "https://localhost:22176",
+        "ASPIRE_EXTERNAL_HTTPS_PORT": "17016",
+        "ASPIRE_EXTERNAL_HTTP_PORT": "15184"
+      }
+    }
+  }
+}

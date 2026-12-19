@@ -51,6 +51,9 @@ public class DataSeederAcesso : ISeeder
         string senha,
         int perfilId)
     {
+        if (_context.Usuario.Any(usuario => usuario.Email == email))
+            return;
+
         var usuario = new Usuario
         {
             Nome = nome,

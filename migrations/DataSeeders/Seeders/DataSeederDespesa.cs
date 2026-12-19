@@ -16,75 +16,79 @@ public class DataSeederDespesa : ISeeder
 
     public void Insert()
     {
-        SeedInternal(isInsert: true);
+        SeedInternal(isInsert: true, 2024);
+        SeedInternal(isInsert: true, 2025);
+        SeedInternal(isInsert: true, 2026);
     }
 
     public void Seed()
     {
-        SeedInternal(isInsert: false);
+        SeedInternal(isInsert: false, 2024);
+        SeedInternal(isInsert: false, 2025);
+        SeedInternal(isInsert: false, 2026);
     }
 
-    private void SeedInternal(bool isInsert)
+
+    private void SeedInternal(bool isInsert, int anoDados)
     {
-        var user = _context.Usuario.FirstOrDefault(u => u.Nome.Equals("Teste"));
-        if (user == null) return;
-
-        var categorias = _context.Categoria
-            .Where(c => c.UsuarioId == user.Id)
-            .ToList()
-            .GroupBy(c => c.Descricao)
-            .ToDictionary(g => g.Key, g => g.First().Id);
-
-        if (categorias.Count == 0)
-            return;
-
-        var despesasBase = new List<(string Descricao, string Categoria)>
+        foreach (var user in _context.Usuario.ToList())
         {
-            ("Conta de Luz", "Casa"),
-            ("Compra de mantimentos", "Casa"),
-            ("Serviço de Limpeza", "Serviços"),
-            ("Consulta Médica", "Saúde"),
-            ("Imposto de Renda", "Imposto"),
-            ("Passagem de Ônibus", "Transporte"),
-            ("Cinema", "Lazer"),
-            ("Outros gastos", "Outros"),
-            ("Compra de roupas", "Casa"),
-            ("Serviço de manutenção", "Serviços")
-        };
+            var categorias = _context.Categoria
+                .Where(c => c.UsuarioId == user.Id
+                    && c.TipoCategoriaId == (int)Domain.Core.ValueObject.TipoCategoria.CategoriaType.Despesa)
+                .ToList()
+                .GroupBy(c => c.Descricao)
+                .ToDictionary(g => g.Key, g => g.First().Id);
 
-        // Dados fictícios para todos os meses de janeiro a dezembro.
-        const int anoDados = 2026;
-        var startDate = new DateTime(anoDados, 1, 1);
-        var endDate = new DateTime(anoDados, 12, 31);
+            if (categorias.Count == 0)
+                continue;
 
-        var despesas = GenerateDespesas(user, categorias, despesasBase, startDate, endDate);
-
-        foreach (var despesa in despesas)
-        {
-            if (isInsert)
+            var despesasBase = new List<(string Descricao, string Categoria)>
             {
-                _context.Add(despesa);
-            }
-            else
-            {
-                var existing = _context.Despesa.FirstOrDefault(d =>
-                    d.Descricao == despesa.Descricao &&
-                    d.UsuarioId == despesa.UsuarioId &&
-                    d.Data == despesa.Data);
+                ("Conta de Luz", "Casa"),
+                ("Compra de mantimentos", "Casa"),
+                ("Serviço de Limpeza", "Serviços"),
+                ("Consulta Médica", "Saúde"),
+                ("Imposto de Renda", "Imposto"),
+                ("Passagem de Ônibus", "Transporte"),
+                ("Cinema", "Lazer"),
+                ("Outros gastos", "Outros"),
+                ("Compra de roupas", "Casa"),
+                ("Serviço de manutenção", "Serviços")
+            };
 
-                if (existing != null)
-                {
-                    existing.Valor = despesa.Valor;
-                    existing.DataVencimento = despesa.DataVencimento;
-                }
-                else
+            var startDate = new DateTime(anoDados, 1, 1);
+            var endDate = new DateTime(anoDados, 12, 31);
+
+            var despesas = GenerateDespesas(user, categorias, despesasBase, startDate, endDate);
+
+            foreach (var despesa in despesas)
+            {
+                if (isInsert)
                 {
                     _context.Add(despesa);
                 }
-            }
-        }
+                else
+                {
+                    var existing = _context.Despesa.FirstOrDefault(d =>
+                        d.Descricao == despesa.Descricao &&
+                        d.UsuarioId == despesa.UsuarioId &&
+                        d.Data == despesa.Data);
 
-        _context.SaveChanges();
+                    if (existing != null)
+                    {
+                        existing.Valor = despesa.Valor;
+                        existing.DataVencimento = despesa.DataVencimento;
+                    }
+                    else
+                    {
+                        _context.Add(despesa);
+                    }
+                }
+            }
+
+            _context.SaveChanges();
+        }
     }
 
     private List<Despesa> GenerateDespesas(
@@ -120,7 +124,8 @@ public class DataSeederDespesa : ISeeder
         if (vencimento.Month != month.Month)
             vencimento = new DateTime(month.Year, month.Month, DateTime.DaysInMonth(month.Year, month.Month));
 
-        decimal valor = Math.Round((decimal)(_random.NextDouble() * 1000 + 10), 2);
+        decimal despesa = Random.Shared.Next(100, 1500) + (decimal)Random.Shared.NextDouble();
+        decimal valor = Math.Round(despesa, 2);
 
         Guid categoriaId;
         if (!categorias.TryGetValue(item.Categoria, out categoriaId))

@@ -1,13 +1,13 @@
-﻿using AutoMapper;
-using Application.Dtos;
+﻿using Application.Dtos;
 using Application.Dtos.Profile;
 using Application.Implementations;
-using GlobalException.CustomExceptions.Core;
-using Repository.UnitOfWork.Abstractions;
 using Domain.Core.ValueObject;
 using Domain.Entities;
+using GlobalException.CustomExceptions.Core;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Repository.Persistency.Generic;
+using Repository.UnitOfWork.Abstractions;
 using System.Linq.Expressions;
 using xUnit.Test.__mock__.Entities;
 
@@ -24,7 +24,7 @@ public sealed class UsuarioBusinessImplTest
     {
         _repositorioMock = new Mock<IRepositorio<Usuario>>();
         _unitOfWork = new Mock<IUnitOfWork<Usuario>>();
-        _mapper = new Mapper(new MapperConfiguration(cfg => { cfg.AddProfile<UsuarioProfile>(); }));
+        _mapper = new Mapper(new MapperConfiguration(cfg => { cfg.AddProfile<UsuarioProfile>(); }, NullLoggerFactory.Instance));
         _usuarioBusiness = new UsuarioBusinessImpl<UsuarioDto>(_mapper, _repositorioMock.Object, _unitOfWork.Object);
         _usuarios = UsuarioFaker.Instance.GetNewFakersUsuarios();
     }
@@ -138,8 +138,32 @@ public sealed class UsuarioBusinessImplTest
         Assert.IsType<UsuarioDto>(result);
         Assert.Equal(usuarioDto.Id, result.Id);
         _repositorioMock.Verify(repo => repo.Update(It.IsAny<Usuario>()), Times.Never);
-        _unitOfWork.Verify(repo => repo.Repository.Get(It.IsAny<Guid>()), Times.Once);
+        _unitOfWork.Verify(repo => repo.Repository.Get(It.IsAny<Guid>()), Times.Exactly(2));
         _unitOfWork.Verify(repo => repo.Repository.Update(It.IsAny<Usuario>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Update_Should_Preserve_Existing_Theme_Preference()
+    {
+        var usuario = _usuarios.First();
+        usuario.ThemePreference = "dark";
+        var usuarioDto = _mapper.Map<UsuarioDto>(usuario);
+        _unitOfWork.Setup(uow => uow.Repository.Get(It.IsAny<Guid>())).ReturnsAsync(usuario);
+
+        await _usuarioBusiness.Update(usuarioDto);
+
+        _unitOfWork.Verify(
+            uow => uow.Repository.Update(It.Is<Usuario>(updated => updated.ThemePreference == "dark")),
+            Times.Once);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    public async Task SetThemePreference_Should_Reject_Empty_Theme(string theme)
+    {
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => _usuarioBusiness.SetThemePreference(Guid.NewGuid(), theme));
     }
 
     [Fact]

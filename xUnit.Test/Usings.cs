@@ -2,9 +2,11 @@
 global using Xunit;
 global using Domain.Entities;
 global using Infrastructure.DatabaseContexts;
-using AutoMapper;
+global using Mapster;
+global using MapsterMapper;
+global using Mapper = MapsterMapper.Mapper;
 using Application.Authentication;
-using Business.Authentication.Abstractions;
+using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +23,8 @@ using Microsoft.Extensions.Logging;
 
 public sealed class Usings
 {
+    public const string CertificatePassword = "12345!";
+
     private Usings() { }
 
     public static Mock<DbSet<T>> MockDbSet<T>(List<T> data, DbContext? context = null)
@@ -90,12 +94,18 @@ public sealed class Usings
             Issuer = "testIssuer",
             Audience = "testAudience",
             Seconds = 30,
-            Certificate = "certificate/webapi-cert.pfx",
-            Password = "12345!"
+            CertificatePath = "certificate/webapi-cert.pfx",
+            PrivateKeyPath = CertificatePassword
         });
 
-        string certificatePath = Path.Combine(AppContext.BaseDirectory, options.Value.Certificate);
-        return new X509Certificate2(certificatePath, options.Value.Password, X509KeyStorageFlags.Exportable | X509KeyStorageFlags.MachineKeySet);
+        string certificatePath = Path.Combine(AppContext.BaseDirectory, options.Value.CertificatePath);
+        if (!File.Exists(certificatePath))
+            throw new FileNotFoundException("Certificado de teste não encontrado.", certificatePath);
+
+        return new X509Certificate2(
+            certificatePath,
+            options.Value.PrivateKeyPath,
+            X509KeyStorageFlags.Exportable | X509KeyStorageFlags.MachineKeySet);
     }
 
     public static string GenerateJwtToken(Guid userId)
@@ -105,17 +115,17 @@ public sealed class Usings
             Issuer = "XUnit-Issuer",
             Audience = "XUnit-Audience",
             Seconds = 3600,
-            DaysToExpiry = 1
+            DaysToExpiry = new Expiry(1m)
         });
         var signingConfigurations = new SigningConfigurations(Usings.GenerateCertificate(), options); var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingConfigurations.Key.ToString()));
 
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
         var claims = new[] { new Claim("sub", userId.ToString()) };
         var token = new JwtSecurityToken(
-            issuer: signingConfigurations.TokenConfiguration.Issuer,
-            audience: signingConfigurations.TokenConfiguration.Audience,
+            issuer: signingConfigurations.TokenOptions.Issuer,
+            audience: signingConfigurations.TokenOptions.Audience,
             claims: claims,
-            expires: DateTime.Now.AddHours(signingConfigurations.TokenConfiguration.Seconds),
+            expires: DateTime.Now.AddHours(signingConfigurations.TokenOptions.Seconds),
             signingCredentials: credentials
         );
 

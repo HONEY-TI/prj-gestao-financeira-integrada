@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Domain.Core.Aggreggates;
 using Repository.Persistency.Generic;
 

@@ -1,0 +1,189 @@
+@use 'sass:meta';
+@use '@angular/material' as mat;
+@use '_variables' as v; // importa variáveis globais
+@use "bootstrap/dist/css/bootstrap.min.css";
+@use "bootstrap-icons/font/bootstrap-icons.css";
+@use "mdb-ui-kit/css/mdb.min.css";
+@use "datatables.net-dt/css/jquery.dataTables.css";
+@use "datatables.net-select-dt/css/select.dataTables.css";
+
+
+// Plus imports for other components in your app.
+
+// Include the common styles for Angular Material. We include this here so that you only
+// have to load a single css file for Angular Material in your app.
+// Be sure that you only ever include this mixin once!
+@include mat.core();
+
+// Define the palettes for your theme using the Material Design palettes available in palette.scss
+// (imported above). For each palette, you can optionally specify a default, lighter, and darker
+// hue. Available color palettes: https://material.io/design/color/
+
+$my-theme: mat.define-theme((color: (theme-type: light,
+        primary: mat.$azure-palette),
+      typography: (brand-family: 'sans-serif'
+      ),
+      density: (scale: -5)));
+
+$my-dark-theme: mat.define-theme((color: (theme-type: dark,
+        primary: mat.$azure-palette),
+      typography: (brand-family: 'sans-serif'
+      ),
+      density: (scale: -5)));
+
+// Include theme styles for core and each component used in your app.
+// Alternatively, you can import and @include the theme mixins for each component
+// that you are using.
+html {
+  @include mat.all-component-themes($my-theme);
+}
+
+body.dark-mode {
+  @include mat.all-component-themes($my-dark-theme);
+}
+
+html,
+body {
+  height: v.$height-full;
+  overflow: hidden;
+  color: var(--color-ink);
+  background-color: var(--color-page);
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+footer {
+  .opacity-50 {
+    opacity: v.$footer-opacity;
+  }
+}
+
+h2 {
+  font-size: smaller;
+  font-weight: lighter;
+  margin: 2vw;
+  color: v.$h2-color;
+}
+
+.scroll-content {
+  scrollbar-width: 0;
+  scrollbar-color: v.$scroll-thumb-color;
+  scroll-margin: 0;
+  border: 0;
+}
+
+.scroll-content::-webkit-scrollbar-corner {
+  width: 0;
+}
+
+/* Works on Chrome, Edge, and Safari */
+.scroll-content::-webkit-scrollbar {
+  width: v.$scrollbar-width;
+}
+
+.scroll-content::-webkit-scrollbar-track {
+  scroll-margin: 0;
+  background-color: transparent;
+  border: 0;
+}
+
+.scroll-content::-webkit-scrollbar-thumb {
+  scroll-margin: 0;
+  background-color: transparent;
+  border-radius: v.$scroll-thumb-radius;
+  border: v.$scroll-thumb-border;
+}
+
+.content-header-max-height {
+  height: v.$height-header;
+}
+
+.content-barra-ferramenta-max-height {
+  height: v.$height-header;
+  padding: v.$padding-barra-ferramenta;
+  padding-bottom: 0;
+  margin-bottom: v.$margin-barra-ferramenta;
+}
+
+.content-body-max-height {
+  height: v.$height-body;
+  max-width: v.$max-width-body;
+  max-height: v.$max-height-body;
+  margin-bottom: 1.4vh;
+}
+
+// Classe Responsável por Abrir elementos a frente do modalformComponent ex.: Mat-Select, Mat-Datepicker
+.cdk-overlay-container {
+  z-index: 1999;
+}
+
+.loading-modal .modal-content {
+  background-color: transparent;
+  text-align: center;
+}
+
+.modal-content {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-border);
+  box-shadow: var(--shadow-panel);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--color-border);
+}
+
+.app-modal-header {
+  background-color: var(--color-surface-strong) !important;
+  color: var(--color-ink) !important;
+}
+
+.app-modal-header .btn-close-white {
+  filter: var(--modal-close-filter, none);
+}
+
+.modal-body,
+.modal-footer {
+  color: var(--color-ink);
+}
+
+.modal-content .btn-primary {
+  --bs-btn-bg: var(--color-accent);
+  --bs-btn-border-color: var(--color-accent);
+  --bs-btn-hover-bg: var(--color-accent-strong);
+  --bs-btn-hover-border-color: var(--color-accent-strong);
+}
+
+.modal-content .btn-secondary {
+  --bs-btn-bg: var(--color-surface-strong);
+  --bs-btn-border-color: var(--color-border);
+  --bs-btn-color: var(--color-ink);
+  --bs-btn-hover-bg: var(--color-border);
+  --bs-btn-hover-border-color: var(--color-border);
+}
+
+.modal-content .alert-success {
+  --bs-alert-bg: var(--color-accent-soft);
+  --bs-alert-border-color: var(--color-success);
+  --bs-alert-color: var(--color-ink);
+}
+
+.modal-content .alert-danger {
+  --bs-alert-bg: var(--color-surface-strong);
+  --bs-alert-border-color: #dc3545;
+  --bs-alert-color: var(--color-ink);
+}
+
+body.dark-mode {
+  --modal-close-filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.modal-header {
+  font-size: x-large;
+  font-weight: bold;  
+}
+

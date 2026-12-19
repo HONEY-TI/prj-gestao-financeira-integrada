@@ -1,0 +1,192 @@
+.dashboard {
+    display: grid;
+    gap: 1.75rem;
+    margin: 0 auto;
+    max-width: 1280px;
+}
+
+.dashboard-heading,
+.activity-heading {
+    align-items: flex-end;
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.section-eyebrow {
+    color: #64748b;
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    margin-bottom: 0.45rem;
+}
+
+.dashboard-heading h2 {
+    color: #172033;
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    margin: 0;
+}
+
+.dashboard-heading p {
+    color: #64748b;
+    margin: 0.55rem 0 0;
+}
+
+.period-chip {
+    background: #fff;
+    border: 1px solid #e5eaf1;
+    border-radius: 999px;
+    color: #475569;
+    font-size: 0.82rem;
+    padding: 0.55rem 0.9rem;
+    white-space: nowrap;
+}
+
+.summary-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.summary-card,
+.activity-card {
+    background: #fff;
+    border: 1px solid #e8edf3;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(24, 39, 75, 0.04);
+}
+
+.summary-card {
+    min-height: 172px;
+    padding: 1.35rem;
+}
+
+.balance-card {
+    border-top: 3px solid #4968d8;
+}
+
+.card-label {
+    align-items: center;
+    color: #526078;
+    display: flex;
+    font-size: 0.9rem;
+    font-weight: 600;
+    gap: 0.7rem;
+}
+
+.metric-icon {
+    align-items: center;
+    border-radius: 0.7rem;
+    display: inline-flex;
+    font-size: 1rem;
+    font-weight: 700;
+    height: 2.25rem;
+    justify-content: center;
+    width: 2.25rem;
+}
+
+.balance-icon {
+    background: #edf1ff;
+    color: #4968d8;
+}
+
+.income-icon {
+    background: #e8f7ef;
+    color: #188452;
+}
+
+.expense-icon {
+    background: #fff0ed;
+    color: #cf573f;
+}
+
+.metric-value {
+    color: #172033;
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    margin: 1.2rem 0 0.55rem;
+}
+
+.metric-hint {
+    color: #8994a6;
+    font-size: 0.78rem;
+    margin: 0;
+}
+
+.activity-card {
+    min-height: 280px;
+    padding: 1.5rem;
+}
+
+.activity-heading {
+    align-items: center;
+    border-bottom: 1px solid #edf0f4;
+    padding-bottom: 1.1rem;
+}
+
+.activity-heading h3 {
+    color: #172033;
+    font-size: 1.1rem;
+    font-weight: 650;
+    margin: 0;
+}
+
+.empty-state {
+    align-items: center;
+    color: #7b8798;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 190px;
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.empty-state-icon {
+    align-items: center;
+    background: #f0f3f8;
+    border-radius: 50%;
+    color: #68778e;
+    display: inline-flex;
+    font-size: 1.5rem;
+    height: 3rem;
+    justify-content: center;
+    margin-bottom: 0.8rem;
+    width: 3rem;
+}
+
+.empty-state p {
+    font-size: 0.9rem;
+    margin: 0;
+    max-width: 28rem;
+}
+
+@media (max-width: 800px) {
+    .summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+        min-height: 150px;
+    }
+}
+
+@media (max-width: 560px) {
+    .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .period-chip {
+        white-space: normal;
+    }
+
+    .activity-card {
+        padding: 1.1rem;
+    }
+}

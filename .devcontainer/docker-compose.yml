@@ -1,32 +1,79 @@
 #ssh -T github-alexfaria # ssh -T gitlab-alexfaria
 services:
-  dotnet-devcontainer:
-    container_name: dotnet-devcontainer
-    image: dotnet-devcontainer:latest
-    tty: true
-    stdin_open: true    
+  prj-gestao-integrada:
+    image: prj-gestao-integrada:cli
+    container_name: prj-gestao-integrada
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
-      "args": { "USERNAME": "ubuntu", "ENABLE_SWITCH_USER", "true" }
+      args:
+        USERNAME: "ubuntu"
+        WORKSPACE: "/workspace"
+        ENABLE_SWITCH_USER: "true"
+    secrets:
+      - env
     environment:
       NODE_OPTIONS: "--max-old-space-size=4096"
       GITHUB_TOKEN: ${GITHUB_TOKEN:?GITHUB_TOKEN não definido no .env}
+      REDIS_HOST: ${REDIS_HOST:-redis-cache}
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
       XAUTHORITY: /tmp/.xauth-devc
-    env_file:
-      - .env
+      DOTNET_GCHeapHardLimitPercent: "50"
+      UV_THREADPOOL_SIZE: "6"
     volumes:
-      - ../:/workspace:rw
-      - vscode-extensions-shared:/home/ubuntu/.vscode-server/extensions:rw
-      - dotnet-node-modules:/workspace/frontend/node_modules:rw 
+      - ../:/workspace:cached
+      - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached
+      - vscode-volume:/.vscode-volume:cached
+      - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached
+      - sqlite-data:/workspace/data:cached
+      - vsc-nuget-packages:/home/ubuntu/.nuget/packages:cached
+      - vsc-aspire-home:/home/ubuntu/.aspire:cached
+      - vsc-apphost-bin:/workspace/AppHost/bin:cached
+      - vsc-apphost-obj:/workspace/AppHost/obj:cached
+      - vsc-appserver-bin:/workspace/AppServer/bin:cached
+      - vsc-appserver-obj:/workspace/AppServer/obj:cached
+      - vsc-app-frontend-bin:/workspace/AppFrontend/bin:cached
+      - vsc-app-frontend-obj:/workspace/AppFrontend/obj:cached
+      - vsc-app-frontend-node-modules:/workspace/AppFrontend/node_modules:cached
+      - vsc-app-frontend-angular:/workspace/AppFrontend/.angular:cached
+      - vsc-dataseeders-bin:/workspace/migrations/DataSeeders/bin:cached
+      - vsc-dataseeders-obj:/workspace/migrations/DataSeeders/obj:cached
+      - vsc-mssqlserver-bin:/workspace/migrations/MsSqlServer/bin:cached
+      - vsc-mssqlserver-obj:/workspace/migrations/MsSqlServer/obj:cached
+      - vsc-mysqlserver-bin:/workspace/migrations/MySqlServer/bin:cached
+      - vsc-mysqlserver-obj:/workspace/migrations/MySqlServer/obj:cached
+      - vsc-oracle-bin:/workspace/migrations/Oracle/bin:cached
+      - vsc-oracle-obj:/workspace/migrations/Oracle/obj:cached
+      - vsc-application-bin:/workspace/src/Application/bin:cached
+      - vsc-application-obj:/workspace/src/Application/obj:cached
+      - vsc-crosscutting-bin:/workspace/src/CrossCutting/bin:cached
+      - vsc-crosscutting-obj:/workspace/src/CrossCutting/obj:cached
+      - vsc-domain-bin:/workspace/src/Domain/bin:cached
+      - vsc-domain-obj:/workspace/src/Domain/obj:cached
+      - vsc-globalexception-bin:/workspace/src/GlobalException/bin:cached
+      - vsc-globalexception-obj:/workspace/src/GlobalException/obj:cached
+      - vsc-infrastructure-bin:/workspace/src/Infrastructure/bin:cached
+      - vsc-infrastructure-obj:/workspace/src/Infrastructure/obj:cached
+      - vsc-repository-bin:/workspace/src/Repository/bin:cached
+      - vsc-repository-obj:/workspace/src/Repository/obj:cached
+      - vsc-repository-mapping-bin:/workspace/src/Repository.Mapping/bin:cached
+      - vsc-repository-mapping-obj:/workspace/src/Repository.Mapping/obj:cached
+      - vsc-xunit-test-bin:/workspace/xUnit.Test/bin:cached
+      - vsc-xunit-test-obj:/workspace/xUnit.Test/obj:cached
+    tmpfs:
+      - /workspace/AppFrontend/dist
     ports:
-      - 7309:7309
-      - 5488:5488
-      - 17015:17015
-      - 15183:15183
-      - 46233:46233
-      - 41555:41555
-      - 35923:35923
+      - "433:433"
+      - "80:80"
+      - "17016:17015"
+      - "7310:7309"
+      - "5489:5488"
+      - "4200:4200"
+      - "15184:15183"
+      - "46234:46233"
+      - "41556:41555"
+      - "35924:35923"
     cap_add:
       - NET_ADMIN
       - NET_RAW
@@ -35,28 +82,103 @@ services:
       - apparmor=unconfined
       - seccomp:unconfined
     command: sleep infinity
+    tty: true
+    stdin_open: true
     networks:
-      - dotnet-network
+      - dev-network
+      - redis-network
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "1"
-    deploy:
-      resources:
-        limits:
-          memory: 4G
-          cpus: '2'
-        reservations:
-          memory: 2G
-          cpus: '1'        
+
+secrets:
+  env:
+    file: .env
 
 volumes:
-  vscode-extensions-shared:
+  sqlite-data:
+    external: true
+  vscode-extensions-shared-dotnet:
     external: true
   dotnet-node-modules:
     external: true
+  shell_history-shared-dotnet:
+    external: true
+  vsc-aspire-home:
+    external: true
+  vsc-nuget-packages:
+    external: true
+  vsc-apphost-bin:
+    external: true
+  vsc-apphost-obj:
+    external: true
+  vsc-appserver-bin:
+    external: true
+  vsc-appserver-obj:
+    external: true
+  vsc-dataseeders-bin:
+    external: true
+  vsc-dataseeders-obj:
+    external: true
+  vsc-mssqlserver-bin:
+    external: true
+  vsc-mssqlserver-obj:
+    external: true
+  vsc-mysqlserver-bin:
+    external: true
+  vsc-mysqlserver-obj:
+    external: true
+  vsc-oracle-bin:
+    external: true
+  vsc-oracle-obj:
+    external: true
+  vsc-application-bin:
+    external: true
+  vsc-application-obj:
+    external: true
+  vsc-crosscutting-bin:
+    external: true
+  vsc-crosscutting-obj:
+    external: true
+  vsc-domain-bin:
+    external: true
+  vsc-domain-obj:
+    external: true
+  vsc-globalexception-bin:
+    external: true
+  vsc-globalexception-obj:
+    external: true
+  vsc-infrastructure-bin:
+    external: true
+  vsc-infrastructure-obj:
+    external: true
+  vsc-repository-bin:
+    external: true
+  vsc-repository-obj:
+    external: true
+  vsc-repository-mapping-bin:
+    external: true
+  vsc-repository-mapping-obj:
+    external: true
+  vsc-xunit-test-bin:
+    external: true
+  vsc-xunit-test-obj:
+    external: true
+  vsc-app-frontend-bin:
+    external: true
+  vsc-app-frontend-obj:
+    external: true
+  vsc-app-frontend-node-modules:
+    external: true
+  vsc-app-frontend-angular:
+    external: true
+  vscode-volume:
+    external: true
 
 networks:
-  dotnet-network:
+  dev-network:
+    external: true
+  redis-network:
     external: true

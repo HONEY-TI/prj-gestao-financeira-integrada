@@ -1,17 +1,53 @@
-﻿### MsSqlSever Add Migrations 
+# Migrations do SQL Server
 
-## É nesseráro setar a variavel de ambiente para Migratiosn antes de Usar o Migrations 
+O projeto `Migrations.MsSqlServer.csproj` vincula os arquivos `AppServer/appsettings*.json` ao diretório de saída. Em execução, `Program.cs` usa esse diretório como content root, então o host carrega a configuração vinculada e aplica migrations do SQL Server usando `SqlServerConnectionString`. O `RegisterContextFactory` carrega a mesma configuração para os comandos do EF Core em design time.
 
-## Set-Item -Path Env:DOTNET_ENVIRONMENT -Value "Development"
-### Set-Item -Path Env:DOTNET_ENVIRONMENT -Value "Production"
+> Este projeto usa o provider SQL Server. A connection string SQLite também existente na configuração do AppServer não habilita migrations SQLite neste projeto.
 
-## Migrations.Application
-dotnet ef migrations add Initial -c MsSqlServerContext -p ./Migrations.MsSqlServer/Migrations.MsSqlServer.csproj -s ./WebApi -o Migrations.Application
-dotnet ef migrations add Change-Ids-TypeInt-to-UUID -c MsSqlServerContext -p ./Migrations.MsSqlServer/Migrations.MsSqlServer.csproj -s ./Despesas.WebApi -o Migrations.Application
+Defina `DOTNET_ENVIRONMENT=Development` antes de executar a aplicação de migrations.
 
-dotnet ef database update -c MsSqlServerContext -p Migrations.MsSqlServer.csproj -s /WebApi
+## Estrutura dos arquivos
 
+O snapshot fica diretamente em `Migrations`; os arquivos de migration ficam em `Migrations/Aplication`:
 
-# Return to a state creatred by Mingrations
-dotnet ef database update 20231221234827_InitialCreate
-dotnet ef database update 20231222054303_Changes-Props_Email_Password_To_Value_Objects
+```text
+Migrations/
+├── RegisterContextModelSnapshot.cs
+└── Aplication/
+    ├── 20261216082521_Initial.cs
+    ├── 20261216082521_Initial.Designer.cs
+    ├── 20261218150648_PersistThemeAndRefreshSessions.cs
+    └── 20261218150648_PersistThemeAndRefreshSessions.Designer.cs
+```
+
+`PersistThemeAndRefreshSessions` adds the account-level theme preference and per-browser refresh-token sessions. Session tokens are indexed by SHA-256 for lookup and also stored as salted `_crypto` verifiers.
+
+O EF Core grava o snapshot no diretório especificado por `-o`. Depois de criar uma migration, mova o snapshot para a pasta pai:
+
+```bash
+mv Migrations/Aplication/RegisterContextModelSnapshot.cs Migrations/RegisterContextModelSnapshot.cs
+```
+
+## Criar uma migration
+
+Execute a partir de `migrations/MsSqlServer`:
+
+```bash
+dotnet ef migrations add <NomeDaMigration> \
+    -p Migrations.MsSqlServer.csproj \
+    -o Migrations/Aplication
+
+mv Migrations/Aplication/RegisterContextModelSnapshot.cs Migrations/RegisterContextModelSnapshot.cs
+```
+
+## Aplicar migrations
+
+```bash
+dotnet ef database update -p Migrations.MsSqlServer.csproj
+```
+
+Para executar o migrador e os seeders registrados:
+
+```bash
+DOTNET_ENVIRONMENT=Development dotnet run --project Migrations.MsSqlServer.csproj
+```

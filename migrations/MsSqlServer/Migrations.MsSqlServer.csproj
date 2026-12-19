@@ -1,18 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
+		<Configuration>Release</Configuration> 
 		<OutputType>Exe</OutputType>
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
-
-	<ItemGroup>
-		<Content Include="appsettings.json">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
-		</Content>
-	</ItemGroup>
-
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.14" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.14" />
@@ -36,8 +29,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<None Include="..\..\.editorconfig" Link=".editorconfig">
-			<DependentUpon>$(MSBuildProjectDirectory)</DependentUpon>
-		</None>
+		<Content Include="..\..\AppServer\appsettings.json"
+				Link="appsettings.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
+		<Content Include="..\..\AppServer\appsettings.Development.json"
+				Link="appsettings.Development.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
 	</ItemGroup>
 </Project>

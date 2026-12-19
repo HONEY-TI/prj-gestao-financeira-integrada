@@ -56,16 +56,69 @@ public class AcessoRepositorioImpl : IAcessoRepositorioImpl
         await Context.SaveChangesAsync();
     }
 
-    public async Task<Acesso> FindByRefreshToken(string refreshToken)
+    public async Task RevokeRefreshTokenByUsuarioId(Guid usuarioId)
     {
-        var acesso = await Context.Acesso.SingleOrDefaultAsync(a => a.RefreshToken == refreshToken);
-        if (acesso is null) return null;
-        return acesso;
+        var acesso = await Context.Acesso
+            .SingleOrDefaultAsync(account => account.UsuarioId == usuarioId);
+
+        if (acesso is null)
+            throw new ArgumentException("Conta de acesso não encontrada!");
+
+        acesso.RefreshToken = string.Empty;
+        acesso.RefreshTokenExpiry = null;
+        var sessions = await Context.RefreshTokenSession
+            .Where(session => session.AcessoId == acesso.Id && session.RevokedAt == null)
+            .ToListAsync();
+        foreach (var session in sessions)
+            session.RevokedAt = DateTime.UtcNow;
+
+        await Context.SaveChangesAsync();
+    }
+
+    public async Task<Acesso?> FindByRefreshToken(string refreshToken)
+    {
+        return await Context.Acesso
+            .Include(c => c.Usuario)
+            .ThenInclude(u => u!.PerfilUsuario)
+            .SingleOrDefaultAsync(a => a.RefreshToken == refreshToken);
     }
 
     public async Task RefreshTokenInfo(Acesso acesso)
     {
         Context.Acesso.Update(acesso);
+        await Context.SaveChangesAsync();
+    }
+
+    public async Task AddRefreshTokenSession(RefreshTokenSession session)
+    {
+        await Context.RefreshTokenSession.AddAsync(session);
+        await Context.SaveChangesAsync();
+    }
+
+    public async Task<RefreshTokenSession?> FindRefreshTokenSession(string tokenHash)
+    {
+        return await Context.RefreshTokenSession
+            .Include(session => session.Acesso)
+            .ThenInclude(acesso => acesso!.Usuario)
+            .ThenInclude(usuario => usuario!.PerfilUsuario)
+            .SingleOrDefaultAsync(session => session.TokenHash == tokenHash);
+    }
+
+    public async Task UpdateRefreshTokenSession(RefreshTokenSession session)
+    {
+        Context.RefreshTokenSession.Update(session);
+        await Context.SaveChangesAsync();
+    }
+
+    public async Task RevokeRefreshTokenSession(Guid sessionId)
+    {
+        var session = await Context.RefreshTokenSession
+            .SingleOrDefaultAsync(item => item.Id == sessionId);
+
+        if (session is null || session.RevokedAt.HasValue)
+            return;
+
+        session.RevokedAt = DateTime.UtcNow;
         await Context.SaveChangesAsync();
     }
 

@@ -7,7 +7,7 @@ description: Arquitetura e fluxos observados na aplicação original.
 
 ## Fluxo de execução
 
-O ponto de entrada é `WebApi/Program.cs`. Ele registra CORS, controllers, versionamento/Swagger, o contexto de dados escolhido, JWT, criptografia, AutoMapper, S3, repositórios, serviços, cross-cutting e health checks. Depois configura middleware de exceção, HTTPS, cultura, CORS, arquivos estáticos, autenticação, autorização e endpoints.
+O ponto de entrada é `WebApi/Program.cs`. Ele registra CORS, controllers, versionamento/Swagger, o contexto de dados escolhido, JWT, criptografia, Mapster, S3, repositórios, serviços, cross-cutting e health checks. Depois configura middleware de exceção, HTTPS, cultura, CORS, arquivos estáticos, autenticação, autorização e endpoints.
 
 ## Camadas
 

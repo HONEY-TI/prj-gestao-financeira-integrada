@@ -1,0 +1,31 @@
+﻿<script type="module" src="@Assets["Components/Layout/NavMenu.razor.js"]"></script>
+
+<div class="brand-row">
+    <a class="brand" href="" aria-label="Gestão Financeira - painel inicial">
+        <span class="brand-mark" aria-hidden="true">GF</span>
+        <span class="brand-copy">
+            <strong>Gestão Financeira</strong>
+            <small>CONTROLE INTEGRADO</small>
+        </span>
+    </a>
+    <label class="menu-toggle" for="nav-toggle" aria-label="Abrir ou fechar menu" aria-controls="nav-scrollable">☰</label>
+</div>
+
+<input id="nav-toggle" type="checkbox" title="Abrir menu de navegação" aria-label="Abrir menu de navegação" class="navbar-toggler" />
+
+<div id="nav-scrollable" class="nav-scrollable">
+    <nav class="nav flex-column" aria-label="Navegação principal">
+        <span class="nav-caption">MENU PRINCIPAL</span>
+        <div class="nav-item">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="nav-icon" aria-hidden="true">⌂</span>
+                <span>Painel</span>
+            </NavLink>
+        </div>
+    </nav>
+
+    <div class="sidebar-note">
+        <span class="sidebar-note-mark" aria-hidden="true">i</span>
+        <p>Seu espaço para acompanhar e organizar as finanças.</p>
+    </div>
+</div>

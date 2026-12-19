@@ -1,26 +1,16 @@
 ﻿using Application.Dtos.Core;
 using Domain.Entities;
+using Mapster;
 
 namespace Application.Dtos.Profile;
-public class AcessoProfile : AutoMapper.Profile
+public class AcessoProfile : IRegister
 {
-    public AcessoProfile()
+    public void Register(TypeAdapterConfig config)
     {
-        CreateMap<AcessoDto, Usuario>().ReverseMap();
-        CreateMap<AcessoDto, GoogleAuthenticationDto>().ReverseMap();
-
-        CreateMap<Acesso, AcessoDto>().AfterMap((s, d) =>
-        {
-            d.Senha = "********";
-        }).ReverseMap();
-
-
-        CreateMap<AcessoDto, Usuario>().ReverseMap();
-        CreateMap<Acesso, AcessoDto>().AfterMap((s, d) =>
-        {
-            d.Senha = "********";
-        }).ReverseMap();
-              
-
+        config.NewConfig<AcessoDto, Usuario>().TwoWays();
+        config.NewConfig<AcessoDto, GoogleAuthenticationDto>().TwoWays();
+        config.NewConfig<Acesso, AcessoDto>()
+            .Map(dest => dest.Senha, _ => "********")
+            .TwoWays();
     }
 }

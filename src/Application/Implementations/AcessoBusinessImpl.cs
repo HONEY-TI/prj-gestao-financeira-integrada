@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Application.Abstractions;
 using Application.Authentication;
 using Application.Authentication.Abstractions;
@@ -14,7 +14,9 @@ using Microsoft.AspNetCore.Http;
 using Repository.Persistency.Abstractions;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
+using System.Text;
 using static Domain.Core.ValueObject.PerfilUsuario;
 
 namespace Application.Implementations;
@@ -32,19 +34,25 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         throw new CustomException(message, statusCode);
     }
 
-    private Task<AuthenticationDto> AuthenticationSuccess(Acesso acesso)
+    private Task<AuthenticationDto> AuthenticationSuccess(Acesso acesso, string refreshToken, Guid sessionId)
     {
+        var usuario = acesso.Usuario
+            ?? throw new UsuarioInexistenteException();
+        var perfilUsuario = usuario.PerfilUsuario
+            ?? throw new UsuarioInexistenteException();
+
         ClaimsIdentity identity = new ClaimsIdentity(new[]
         {
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
-            new Claim("role",  ((Perfil)acesso.Usuario.PerfilUsuario.Id).ToString()),
+            new Claim("role", ((Perfil)perfilUsuario.Id).ToString()),
             new Claim(JwtRegisteredClaimNames.Sub, acesso.UsuarioId.ToString()),
-            new Claim(JwtRegisteredClaimNames.AuthTime, acesso.RefreshTokenExpiry == null ? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString() : acesso.RefreshTokenExpiry.ToString()),
+            new Claim(JwtRegisteredClaimNames.AuthTime, acesso.RefreshTokenExpiry?.ToString() ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
             new Claim(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()),
+            new Claim("sid", sessionId.ToString()),
         });
 
         DateTime createDate = DateTime.Now;
-        DateTime expirationDate = createDate + TimeSpan.FromSeconds(_singingConfiguration.TokenConfiguration.Seconds);
+        DateTime expirationDate = createDate + TimeSpan.FromSeconds(_singingConfiguration.TokenOptions.Seconds);
         string token = _singingConfiguration.CreateAccessToken(identity);
 
         var dto = new AuthenticationDto
@@ -53,7 +61,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
             Created = createDate.ToString("yyyy-MM-dd HH:mm:ss"),
             Expiration = expirationDate.ToString("yyyy-MM-dd HH:mm:ss"),
             AccessToken = token,
-            RefreshToken = acesso.RefreshToken
+            RefreshToken = refreshToken
         };
 
         return Task.FromResult(dto);
@@ -71,7 +79,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         Regex regex = new Regex(pattern);
 
         if (!regex.IsMatch(email))
-            throw new EmailInvalidoException(); 
+            throw new EmailInvalidoException();
     }
 
     private void CheckIfUserIsTeste(Guid userIdentity)
@@ -79,6 +87,38 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         var isUserTeste = _repositorio.Find(accout => accout.Login.Contains("teste@teste.com") && accout.UsuarioId == userIdentity);
         if (isUserTeste is not null)
             throw new CampoObrigatorioException("Senha deste usuário não pode ser atualizada");
+    }
+
+    private async Task<(string Token, Guid SessionId)> CreateRefreshTokenSession(Acesso acesso)
+    {
+        var token = _crypto.Encrypt(
+                _singingConfiguration.GenerateRefreshToken(acesso.UsuarioId));
+
+        var session = new RefreshTokenSession
+        {
+            AcessoId = acesso.Id,
+            TokenHash = HashRefreshToken(token),
+            TokenVerifier = token,
+            ExpiresAt = _singingConfiguration.TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow),
+        };
+        await _repositorio.AddRefreshTokenSession(session);
+        return (token, session.Id);
+    }
+
+    private async Task<string> RotateRefreshToken(RefreshTokenSession session)
+    {
+        var token = _crypto.Encrypt(
+                _singingConfiguration.GenerateRefreshToken(session.Acesso!.UsuarioId));
+        session.TokenHash = HashRefreshToken(token);
+        session.TokenVerifier = token;
+        session.ExpiresAt = _singingConfiguration.TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow);
+        await _repositorio.UpdateRefreshTokenSession(session);
+        return token;
+    }
+
+    private static string HashRefreshToken(string token)
+    {
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
     }
 
     public AcessoBusinessImpl(IMapper mapper, IAcessoRepositorioImpl repositorio, SigningConfigurations singingConfiguration, IEmailSender emailSender, ICrypto crypto)
@@ -101,8 +141,8 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
 
     public async Task<AuthenticationDto> ValidateCredentials(DtoLogin loginDto)
     {
-         Acesso baseLogin = await _repositorio.Find(c => c.Login.Equals(loginDto.Email))
-            ?? throw new UsuarioInexistenteException();
+        Acesso baseLogin = await _repositorio.Find(c => c.Login.Equals(loginDto.Email))
+           ?? throw new UsuarioInexistenteException();
 
         if (baseLogin?.Usuario?.StatusUsuario == StatusUsuario.Inativo)
             throw new UsuarioInativoException();
@@ -113,10 +153,8 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         bool credentialsValid = baseLogin is not null && loginDto?.Email == baseLogin.Login;
         if (credentialsValid)
         {
-            baseLogin.RefreshToken = _singingConfiguration.GenerateRefreshToken();
-            baseLogin.RefreshTokenExpiry = DateTime.UtcNow.AddDays(_singingConfiguration.TokenConfiguration.DaysToExpiry);
-            await _repositorio.RefreshTokenInfo(baseLogin);
-            return await AuthenticationSuccess(baseLogin);
+            var (refreshToken, sessionId) = await CreateRefreshTokenSession(baseLogin);
+            return await AuthenticationSuccess(baseLogin, refreshToken, sessionId);
         }
 
         throw new CustomException("Usuário Inválido!", StatusCodes.Status401Unauthorized);
@@ -124,8 +162,8 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
 
     public async Task<AuthenticationDto> ValidateExternalCredentials(GoogleAuthenticationDto authenticationDto)
     {
-        Acesso? baseLogin =  await _repositorio.Find(c => (c.ExternalProvider == authenticationDto.ExternalProvider 
-        && c.ExternalId == authenticationDto.ExternalId) 
+        Acesso? baseLogin = await _repositorio.Find(c => (c.ExternalProvider == authenticationDto.ExternalProvider
+        && c.ExternalId == authenticationDto.ExternalId)
         && c.Login.Equals(authenticationDto.Email));
 
         if (baseLogin == null && !string.IsNullOrEmpty(authenticationDto.ExternalProvider))
@@ -140,34 +178,74 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         bool credentialsValid = baseLogin is not null && authenticationDto.Email == baseLogin.Login;
         if (credentialsValid && baseLogin is not null)
         {
-            baseLogin.RefreshToken = _singingConfiguration.GenerateRefreshToken();
-            baseLogin.RefreshTokenExpiry = DateTime.UtcNow.AddDays(_singingConfiguration.TokenConfiguration.DaysToExpiry);
-            await _repositorio.RefreshTokenInfo(baseLogin);
-            return await AuthenticationSuccess(baseLogin);
+            var (refreshToken, sessionId) = await CreateRefreshTokenSession(baseLogin);
+            return await AuthenticationSuccess(baseLogin, refreshToken, sessionId);
         }
         return AuthenticationException("Usuário Inválido!");
     }
 
-    public async Task<AuthenticationDto> ValidateCredentials(string refreshToken)
+    public async Task<AuthenticationDto> ValidateCredentials(string refreshToken, Guid? accessUserId = null)
     {
-        var baseLogin = await _repositorio.FindByRefreshToken(refreshToken);
+        var session = await _repositorio.FindRefreshTokenSession(HashRefreshToken(refreshToken));
 
-        var credentialsValid = baseLogin is not null &&
-                               baseLogin.RefreshTokenExpiry >= DateTime.UtcNow &&
-                               refreshToken.Equals(baseLogin.RefreshToken) &&
-                               _singingConfiguration.ValidateRefreshToken(refreshToken);
+        if (session is null)
+        {
+            return await RefreshLegacyToken(refreshToken, accessUserId);
+        }
 
-        if (credentialsValid)
-            return await AuthenticationSuccess(baseLogin);
-        else if (baseLogin is not null)
-            await RevokeToken(baseLogin.Id);
+        var acesso = session.Acesso
+            ?? throw new RefreshTokenInvalidoException();
 
-        throw new RefreshTokenInvalidoException();
+        if (accessUserId.HasValue && acesso.UsuarioId != accessUserId.Value)
+        {
+            await _repositorio.RevokeRefreshTokenSession(session.Id);
+            throw new RefreshTokenInvalidoException();
+        }
+
+        var credentialsValid = !session.RevokedAt.HasValue
+            && session.ExpiresAt >= DateTime.UtcNow
+            && _crypto.Verify(refreshToken, session.TokenVerifier)
+            && _singingConfiguration.ValidateRefreshToken(refreshToken, acesso.UsuarioId);
+
+        if (!credentialsValid)
+        {
+            await _repositorio.RevokeRefreshTokenSession(session.Id);
+            throw new RefreshTokenInvalidoException();
+        }
+
+        var rotatedToken = await RotateRefreshToken(session);
+        return await AuthenticationSuccess(acesso, rotatedToken, session.Id);
     }
 
-    public Task RevokeToken(Guid idUsuario)
+    private async Task<AuthenticationDto> RefreshLegacyToken(string refreshToken, Guid? accessUserId)
     {
-        return _repositorio.RevokeRefreshToken(idUsuario);
+        var acesso = await _repositorio.FindByRefreshToken(refreshToken);
+        if (acesso is null)
+            throw new RefreshTokenInvalidoException();
+
+        var credentialsValid = acesso.RefreshTokenExpiry >= DateTime.UtcNow
+            && _singingConfiguration.ValidateRefreshToken(refreshToken, acesso.UsuarioId);
+
+        if (!credentialsValid || (accessUserId.HasValue && acesso.UsuarioId != accessUserId.Value))
+        {
+            await _repositorio.RevokeRefreshToken(acesso.Id);
+            throw new RefreshTokenInvalidoException();
+        }
+
+        await _repositorio.RevokeRefreshToken(acesso.Id);
+        var (rotatedToken, sessionId) = await CreateRefreshTokenSession(acesso);
+        return await AuthenticationSuccess(acesso, rotatedToken, sessionId);
+    }
+
+    public async Task RevokeToken(Guid idUsuario, Guid? sessionId = null)
+    {
+        if (sessionId.HasValue)
+        {
+            await _repositorio.RevokeRefreshTokenSession(sessionId.Value);
+            return;
+        }
+
+        await _repositorio.RevokeRefreshTokenByUsuarioId(idUsuario);
     }
 
     public async Task RecoveryPassword(string email)
@@ -182,9 +260,11 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         try
         {
             await _repositorio.RecoveryPassword(email, newPassword);
-            _emailSender.SendEmailPassword(acesso.Usuario, newPassword);
+            var usuario = acesso.Usuario
+                ?? throw new UsuarioInexistenteException();
+            _emailSender.SendEmailPassword(usuario, newPassword);
         }
-        catch 
+        catch
         {
             throw new EmailException();
         }
@@ -194,5 +274,5 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
     {
         CheckIfUserIsTeste(idUsuario);
         await _repositorio.ChangePassword(idUsuario, _crypto.Encrypt(password));
-    }  
+    }
 }

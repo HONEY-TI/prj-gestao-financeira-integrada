@@ -10,11 +10,12 @@ using Infrastructure.CommonInjectDependence;
 using Repository.CommonDependenceInject;
 
 var host = Host.CreateDefaultBuilder(args)
+    .UseContentRoot(AppContext.BaseDirectory)
     .ConfigureServices((context, services) =>
     {
         services.ConfigureMsSqlServerContext(context.Configuration);
 
-        string environment = context.Configuration["Environment"] ?? "Production";
+        string environment = context.HostingEnvironment.EnvironmentName;
         Console.WriteLine($"Environment: {environment}");
 
         var cryptoKey = context.Configuration["CryptoConfigurations:Key"];
@@ -23,7 +24,7 @@ var host = Host.CreateDefaultBuilder(args)
         if (string.IsNullOrEmpty(cryptoKey) || string.IsNullOrEmpty(cryptoAuthSalt))
             throw new Exception("CryptoConfigurations não encontradas no App.config.");
 
-        var inMemoryConfig = new Dictionary<string, string>
+        var inMemoryConfig = new Dictionary<string, string?>
         {
             { "CryptoConfigurations:Key", cryptoKey },
             { "CryptoConfigurations:AuthSalt", cryptoAuthSalt }

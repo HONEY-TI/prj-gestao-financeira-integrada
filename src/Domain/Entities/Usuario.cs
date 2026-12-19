@@ -8,6 +8,7 @@ public class Usuario : BaseDomain
     public string SobreNome { get; set; } = String.Empty;
     public string Telefone { get; set; } = String.Empty;
     public string Email { get; set; } = String.Empty;
+    public string ThemePreference { get; set; } = "light";
     public virtual StatusUsuario StatusUsuario { get; set; }
     public virtual PerfilUsuario? PerfilUsuario { get; set; }
     public byte[]? Profile { get; set; }

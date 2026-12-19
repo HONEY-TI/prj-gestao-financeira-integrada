@@ -1,8 +1,10 @@
-﻿using Business.Authentication.Abstractions;
+﻿using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
+using Application.Authentication;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Moq;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
@@ -18,8 +20,8 @@ public sealed class SigningConfigurationsTest
             Issuer = "testIssuer",
             Audience = "testAudience",
             Seconds = 30,
-            Certificate = "certificate/webapi-cert.pfx",
-            Password = "12345T!"
+            CertificatePath = "certificate/webapi-cert.pfx",
+            PrivateKeyPath = Usings.CertificatePassword
         });
     }
 
@@ -133,5 +135,19 @@ public sealed class SigningConfigurationsTest
         // Assert
         Assert.False(string.IsNullOrWhiteSpace(refreshToken));
         Assert.True(handler.CanReadToken(refreshToken));
+    }
+
+    [Fact]
+    public void CertificateLoader_Should_Use_Host_Environment()
+    {
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(host => host.EnvironmentName)
+            .Returns(Environments.Production);
+        var tokenOptions = Options.Create(new TokenOptions());
+
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => CertificateLoader.Load(tokenOptions, environment.Object));
+
+        Assert.Equal("JWT certificate configuration is missing.", exception.Message);
     }
 }

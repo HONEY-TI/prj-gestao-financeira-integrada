@@ -9,6 +9,11 @@ public interface IAcessoRepositorioImpl
     Task ChangePassword(Guid idUsuario, string password);
     Task RecoveryPassword(string email, string newPassword);
     Task RevokeRefreshToken(Guid idUsuario);
-    Task<Acesso> FindByRefreshToken(string refreshToken);
+    Task RevokeRefreshTokenByUsuarioId(Guid usuarioId);
+    Task<Acesso?> FindByRefreshToken(string refreshToken);
     Task RefreshTokenInfo(Acesso acesso);    
+    Task AddRefreshTokenSession(RefreshTokenSession session);
+    Task<RefreshTokenSession?> FindRefreshTokenSession(string tokenHash);
+    Task UpdateRefreshTokenSession(RefreshTokenSession session);
+    Task RevokeRefreshTokenSession(Guid sessionId);
 }

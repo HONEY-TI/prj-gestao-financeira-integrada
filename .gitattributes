@@ -1,2 +1,32 @@
-# Auto detect text files and perform LF normalization
+
+# Normalização padrão
 * text=auto
+
+# Arquivos de código e configuração: LF
+*.cs text eol=lf
+*.csproj text eol=lf
+*.esproj text eol=lf
+*.sln text eol=lf
+*.json text eol=lf
+*.sh text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Arquivos Windows: CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Arquivos binários
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.dll binary
+*.exe binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

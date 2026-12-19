@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using MapsterMapper;
 using Application.Abstractions;
 using GlobalException.CustomExceptions;
 using GlobalException.CustomExceptions.Core;

@@ -1,7 +1,8 @@
-﻿namespace Repository.Mapping.Abstractions; 
+﻿namespace Repository.Mapping.Abstractions;
 
 public enum DatabaseProvider
 {
+    Sqlite,
     SqlServer,
     MySql,
     Oracle,

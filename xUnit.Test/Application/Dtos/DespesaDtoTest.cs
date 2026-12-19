@@ -1,5 +1,5 @@
-﻿using AutoMapper;
-using Application.Dtos.Profile;
+﻿using Application.Dtos;
+using Microsoft.Extensions.Logging.Abstractions;
 using xUnit.Test.__mock__.Entities;
 
 namespace xUnit.Test.Application.Dtos;
@@ -11,7 +11,7 @@ public sealed class DespesaDtoTest
         // Arrange 
         var mapper = new Mapper(new MapperConfiguration(cfg => {
             cfg.AddProfile<DespesaProfile>();
-        }));
+        }, NullLoggerFactory.Instance));
 
         // Act
         var despesa = DespesaFaker.Instance.Despesas().First();

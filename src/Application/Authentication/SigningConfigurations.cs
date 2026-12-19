@@ -1,5 +1,6 @@
-﻿using Application.Authentication.Abstractions;
-using Business.Authentication.Abstractions;
+﻿
+using Application.Authentication.Abstractions;
+using Application.Authentication.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -13,89 +14,123 @@ namespace Application.Authentication;
 public class SigningConfigurations : ISigningConfigurations
 {
     public SecurityKey? Key { get; }
-    public TokenConfiguration? TokenConfiguration { get; private set; }
+    public TokenOptions TokenOptions { get; }
     public SigningCredentials? SigningCredentials { get; private set; }
 
-    public SigningConfigurations(X509Certificate2? x509Certificate, IOptions<TokenOptions> options) : this(options)
+    public SigningConfigurations(
+        X509Certificate2? x509Certificate,
+        IOptions<TokenOptions> options,
+        IHostEnvironment? environment = null) : this(options)
     {
-        RSA? rsa = x509Certificate?.GetRSAPrivateKey()
-                ?? x509Certificate?.GetRSAPublicKey()
-                ?? RSA.Create(2048);
+        RSA rsa = x509Certificate?.GetRSAPrivateKey()
+            ?? (environment?.IsProduction() == true
+                ? throw new InvalidOperationException("A valid RSA certificate is required in Production.")
+                : RSA.Create(2048));
 
         var rsaKey = new RsaSecurityKey(rsa)
         {
-            KeyId = Guid.NewGuid().ToString()
+            KeyId = x509Certificate?.Thumbprint ?? Guid.NewGuid().ToString()
         };
 
         Key = rsaKey;
-        SigningCredentials = new SigningCredentials(Key, SecurityAlgorithms.RsaSha256);
+        SigningCredentials = new SigningCredentials(
+            Key,
+            SecurityAlgorithms.RsaSha256);
     }
 
     private SigningConfigurations(IOptions<TokenOptions> options)
     {
-        TokenConfiguration = new TokenConfiguration(options);
-        var environment = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
-        if (environment == Environments.Production) return;
-
-        if (!String.IsNullOrEmpty(options.Value.Certificate) && (environment != "Test") && ((environment != Environments.Staging)))
-        {
-            string certificatePath = Path.Combine(AppContext.BaseDirectory, options.Value.Certificate);
-            X509Certificate2 certificate = X509CertificateLoader.LoadPkcs12FromFile(certificatePath, options.Value.Password, X509KeyStorageFlags.Exportable | X509KeyStorageFlags.MachineKeySet);
-            RSA? rsa = null;
-            rsa = certificate.GetRSAPublicKey();
-            RsaSecurityKey rsaSecurityKey = new RsaSecurityKey(rsa);
-            rsaSecurityKey.KeyId = Guid.NewGuid().ToString();
-            SigningCredentials signingCredentials = new SigningCredentials(rsaSecurityKey, SecurityAlgorithms.RsaSha256Signature);
-            Key = rsaSecurityKey;
-            SigningCredentials = signingCredentials;
-        }
-        else
-        {
-            using (RSACryptoServiceProvider provider = new RSACryptoServiceProvider(2048))
-            {
-                Key = new RsaSecurityKey(provider.ExportParameters(true));
-                SigningCredentials = new SigningCredentials(Key, SecurityAlgorithms.RsaSha256Signature);
-            }
-        }
+        TokenOptions = options.Value;
     }
 
     public string CreateAccessToken(ClaimsIdentity identity)
     {
-        JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
-        SecurityToken securityToken = handler.CreateToken(new SecurityTokenDescriptor
+        var handler = new JwtSecurityTokenHandler();
+
+        var securityToken = handler.CreateToken(new SecurityTokenDescriptor
         {
-            Issuer = TokenConfiguration.Issuer,
-            Audience = TokenConfiguration.Audience,
+            Issuer = TokenOptions.Issuer,
+            Audience = TokenOptions.Audience,
             SigningCredentials = SigningCredentials,
             Subject = identity,
             NotBefore = DateTime.UtcNow,
             IssuedAt = DateTime.UtcNow,
-            Expires = DateTime.UtcNow.AddSeconds(TokenConfiguration.Seconds),
-        });
-
-        string token = handler.WriteToken(securityToken);
-        return token;
-    }
-
-    public string GenerateRefreshToken()
-    {
-        JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
-        SecurityToken securityToken = handler.CreateToken(new SecurityTokenDescriptor()
-        {
-            Audience = TokenConfiguration.Audience,
-            Issuer = TokenConfiguration.Issuer,
-            Claims = new Dictionary<string, object> { { "KEY", Guid.NewGuid() } },
-            NotBefore = DateTime.UtcNow,
-            Expires = DateTime.UtcNow.AddDays(TokenConfiguration.DaysToExpiry),
+            Expires = DateTime.UtcNow.AddSeconds(TokenOptions.Seconds)
         });
 
         return handler.WriteToken(securityToken);
     }
 
-    public bool ValidateRefreshToken(string refreshToken)
+    public string GenerateRefreshToken(Guid? userId = null)
     {
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var jwtToken = tokenHandler.ReadToken(refreshToken.Replace("Bearer ", "")) as JwtSecurityToken;
-        return jwtToken?.ValidTo >= DateTime.UtcNow;
+        var handler = new JwtSecurityTokenHandler();
+        var claims = new Dictionary<string, object>
+        {
+            ["KEY"] = Guid.NewGuid()
+        };
+
+        if (userId.HasValue)
+            claims[JwtRegisteredClaimNames.Sub] = userId.Value.ToString();
+
+        var securityToken = handler.CreateToken(new SecurityTokenDescriptor
+        {
+            Audience = TokenOptions.Audience,
+            Issuer = TokenOptions.Issuer,
+            Claims = claims,
+            SigningCredentials = SigningCredentials,
+            NotBefore = DateTime.UtcNow,
+            Expires = TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow)
+        });
+
+        return handler.WriteToken(securityToken);
+    }
+
+    public bool ValidateRefreshToken(string refreshToken, Guid? expectedUserId = null)
+    {
+        var handler = new JwtSecurityTokenHandler();
+
+        if (string.IsNullOrWhiteSpace(refreshToken))
+            return false;
+
+        try
+        {
+            var principal = handler.ValidateToken(
+                refreshToken.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase),
+                new TokenValidationParameters
+                {
+                    ValidateIssuer = true,
+                    ValidIssuer = TokenOptions.Issuer,
+                    ValidateAudience = true,
+                    ValidAudience = TokenOptions.Audience,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = Key,
+                    ValidateLifetime = true,
+                    ClockSkew = TimeSpan.Zero
+                },
+                out _);
+
+            if (!expectedUserId.HasValue)
+                return true;
+
+            var subject = principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
+                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            // Refresh tokens antigos não possuíam o claim `sub`. Nesses casos,
+            // a associação exata do token ao Acesso já foi validada no banco;
+            // a renovação abaixo emite um token novo com o usuário identificado.
+            if (string.IsNullOrWhiteSpace(subject))
+                return true;
+
+            return Guid.TryParse(subject, out var tokenUserId)
+                && tokenUserId == expectedUserId.Value;
+        }
+        catch (SecurityTokenException)
+        {
+            return false;
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
     }
 }

@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
-	<PropertyGroup>
+  <PropertyGroup>
+    <Configuration>Release</Configuration>
 		<OutputType>Exe</OutputType>
 		<TargetFramework>net10.0</TargetFramework>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -8,10 +8,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Content Include="appsettings.json">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<CopyToPublishDirectory>Never</CopyToPublishDirectory>
-		</Content>
+	  <Compile Remove=".docker_scipts_backup_restore\**" />
+	  <EmbeddedResource Remove=".docker_scipts_backup_restore\**" />
+	  <None Remove=".docker_scipts_backup_restore\**" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -37,12 +36,13 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<Folder Include=".docker_scipts_backup_restore\" />
-	</ItemGroup>
-
-	<ItemGroup>
-		<None Include="..\..\.editorconfig" Link=".editorconfig">
-			<DependentUpon>$(MSBuildProjectDirectory)</DependentUpon>
-		</None>
-	</ItemGroup>
+		<Content Include="..\..\AppServer\appsettings.json"
+				Link="appsettings.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
+		<Content Include="..\..\AppServer\appsettings.Development.json"
+				Link="appsettings.Development.json"
+				CopyToOutputDirectory="PreserveNewest"
+				CopyToPublishDirectory="Never" />
+	</ItemGroup>		
 </Project>

@@ -21,6 +21,7 @@ public class UsuarioMap : BaseMap<Usuario, Guid>
         builder.Property(u => u.Nome).HasMaxLength(50).IsRequired();
         builder.Property(u => u.SobreNome).HasMaxLength(50).IsRequired();
         builder.Property(u => u.Telefone).HasMaxLength(15).IsRequired(false);
+        builder.Property(u => u.ThemePreference).HasMaxLength(10).HasDefaultValue("light").IsRequired();
 
         builder.HasOne(u => u.PerfilUsuario).WithMany();
 
