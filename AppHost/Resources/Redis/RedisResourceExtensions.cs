@@ -53,7 +53,7 @@ internal static class RedisResourceExtensions
         this IResourceBuilder<TDestination> destination,
         IResourceBuilder<IResourceWithConnectionString> redis)
         where TDestination : IResourceWithEnvironment, IResourceWithWaitSupport
-        => destination.WithReference(redis).WaitFor(redis);
+        => destination.WithReference(redis, "cache").WaitFor(redis);
 
     // ---------------------------------------------------------------- externo
 
@@ -158,7 +158,6 @@ internal static class RedisResourceExtensions
             .AddRedis(name)
             .WithParentRelationship(redisGroup)
             .WithDataVolume($"{name}-data")
-            .WithLifetime(ContainerLifetime.Persistent)
             .WithRedisInsight(
                 insight => insight
                     .WithParentRelationship(redisGroup)
