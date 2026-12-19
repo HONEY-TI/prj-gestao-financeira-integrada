@@ -1,4 +1,5 @@
 using System.Data.Common;
+using AppHost.Resources.Groups;
 using Aspire.Hosting.ApplicationModel;
 using Microsoft.Extensions.Configuration;
 
@@ -11,6 +12,7 @@ internal static class DatabaseResourceExtensions
         string name,
         string connectionStringName,
         string displayName,
+        IResourceBuilder<ResourceGroup> parent,
         string? defaultConnectionString = null)
     {
         var connectionString = builder.Configuration.GetConnectionString(connectionStringName)
@@ -22,8 +24,11 @@ internal static class DatabaseResourceExtensions
                 $"ConnectionStrings:{connectionStringName} is not configured.");
         }
 
+        ArgumentNullException.ThrowIfNull(parent);
+
         return builder
             .AddResource(new DatabaseConnectionResource(name, connectionString))
+            .WithParentRelationship(parent)
             .ExcludeFromManifest()
             .WithInitialState(new CustomResourceSnapshot
             {
