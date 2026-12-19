@@ -5,7 +5,7 @@ title: "PR(#7)-Refatorar Toolbar e Persistência de Sessão Angular"
 branch: feature/refatorar-toolbar-e-persistencia-de-sessao-angular
 base: develop
 extends: feature-08-refatorar-toolbar-e-persistencia-de-sessao-angular
-status: open
+status: merged
 ---
 
 ## 📋 Descrição
@@ -22,9 +22,9 @@ Feature relacionada: `.backlog/features/feature-08-refatorar-toolbar-e-persisten
 | --- | --- |
 | 🌿 Branch de origem | `feature/refatorar-toolbar-e-persistencia-de-sessao-angular` |
 | 🎯 Branch de destino | `develop` |
-| 📝 Total de commits | 130 |
-| 📁 Arquivos alterados | 102 |
-| 📈 Diff | 102 files changed, 2122 insertions(+), 313 deletions(-) |
+| 📝 Total de commits | 131 |
+| 📁 Arquivos alterados | 103 |
+| 📈 Diff | 103 files changed, 2363 insertions(+), 322 deletions(-) |
 
 ### Commits por tipo
 
@@ -32,7 +32,7 @@ Feature relacionada: `.backlog/features/feature-08-refatorar-toolbar-e-persisten
 | --- | ---: |
 | build | 5 |
 | chore | 32 |
-| docs | 8 |
+| docs | 9 |
 | feat | 36 |
 | fix | 5 |
 | refactor | 20 |
@@ -71,7 +71,7 @@ Feature relacionada: `.backlog/features/feature-08-refatorar-toolbar-e-persisten
 | `AppFrontend/src/environments` | 1 |
 | `AppServer` | 1 |
 | `AppServer/Controllers` | 2 |
-| `backlog` | 6 |
+| `backlog` | 7 |
 | `config` | 1 |
 | `migrate_mssql_to_sqlite` | 3 |
 | `migrations/MsSqlServer` | 15 |
@@ -98,9 +98,9 @@ Feature relacionada: `.backlog/features/feature-08-refatorar-toolbar-e-persisten
 ## 📦 Repositórios/branches atualizados
 
 - **[prj-gestao-financeira-integrada](https://github.com/HONEY-TI/prj-gestao-financeira-integrada)** — branch [`feature/refatorar-toolbar-e-persistencia-de-sessao-angular`](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/tree/feature/refatorar-toolbar-e-persistencia-de-sessao-angular)
-  - Commits: 129 (exclui o commit inicial vazio)
-  - Arquivos alterados: 102 — 102 files changed, 2122 insertions(+), 313 deletions(-).
-  - Commit publicado: [751c0eb](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/751c0eb707fe3831b2be61570623f2a0b8957432)
+  - Commits: 130 (exclui o commit inicial vazio)
+  - Arquivos alterados: 103 — 103 files changed, 2363 insertions(+), 322 deletions(-).
+  - Commit publicado: [71cba03](https://github.com/HONEY-TI/prj-gestao-financeira-integrada/commit/71cba03725e7220fd07a9b7a471264a5e5b3e203)
 
 ---
 
@@ -116,6 +116,7 @@ Feature relacionada: `.backlog/features/feature-08-refatorar-toolbar-e-persisten
 
 ## 📝 Commits
 
+- docs(backlog): atualizar documentação das PRs relacionadas `.backlog/pull-request/refatorar-toolbar-e-persistencia-de-sessao-angular.md, .backlog/pull-request/solucionar-e-remover-dependencia-automapper.md` - 71cba03
 - refactor(migrate_mssql_to_sqlite): corrigir caminho do aguardo SQL Server `migrations/MsSqlServer/migrate_mssql_to_sqlite/wait_sqlserver.py` - 751c0eb
 - refactor(migrate_mssql_to_sqlite): corrigir caminho do conversor `migrations/MsSqlServer/migrate_mssql_to_sqlite/main.py` - 7a4be3f
 - refactor(migrate_mssql_to_sqlite): remover espaço do caminho do Dockerfile `migrations/MsSqlServer/migrate_mssql_to_sqlite/Dockerfile` - 0ebf8b4
