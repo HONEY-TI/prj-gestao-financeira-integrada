@@ -11,4 +11,4 @@ internal sealed record ExternalRedisSettings(
     string? ConnectionString = null,
     string RedisUrl = "redis://127.0.0.1:6379",
     string? InsightUrl = "http://127.0.0.1:5540",
-    string InsightHealthUrl = "http://redis-insight:5540");
+    string InsightHealthUrl = "http://127.0.0.1:5540");
