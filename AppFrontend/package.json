@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "prestart": "node ./aspnetcore-https.cjs",
+    "prestart": "node ./aspnetcore-https.cjs --name=aspire.localhost",
     "start": "run-script-os",
     "dev": "cross-env API_URL=http://localhost:5488 NG_FORCE_TTY=false ng serve --port 4201 --watch",
-    "start:windows": "cross-env NG_FORCE_TTY=false ng serve --port $PORT --ssl --ssl-cert \"%LOCALAPPDATA%\\ASP.NET\\https\\%npm_package_name%.pem\" --ssl-key \"%LOCALAPPDATA%\\ASP.NET\\https\\%npm_package_name%.key\" --watch",
+    "start:windows": "cross-env NG_FORCE_TTY=false ng serve --port %PORT% --ssl --ssl-cert \"%LOCALAPPDATA%\\ASP.NET\\https\\aspire.localhost.pem\" --ssl-key \"%LOCALAPPDATA%\\ASP.NET\\https\\aspire.localhost.key\" --watch",
     "start:default": "cross-env NG_FORCE_TTY=false ng serve --port $PORT --watch",
     "start:appserver-debug": "cross-env NG_FORCE_TTY=false ng serve --port 4201",
     "start:appserver-release": "cross-env API_URL=http://localhost:5490 ng serve --port 4201",
