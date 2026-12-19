@@ -35,15 +35,18 @@
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" Version="10.3.1" />
   </ItemGroup>
   <ItemGroup>
-		<Content Include="certificate\webapi-cert.pfx">
-			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-			<ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-		</Content>
-	</ItemGroup>
+    <Content Include="certificate\webapi-cert.pfx">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\migrations\DataSeeders\Migrations.DataSeeders.csproj" />
     <ProjectReference Include="..\src\Application\Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="wwwroot\" />
   </ItemGroup>
 
   <PropertyGroup>
@@ -58,14 +61,10 @@
     <!-- Instala dependências somente for Release -->
     <Exec WorkingDirectory="$(SpaRoot)\" Command="npm ci" Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
     <!-- Instala as dependências, se necessário -->
-    <Exec WorkingDirectory="$(SpaRoot)\"
-          Command="npm ci"
-          Condition="'$(IsDockerBuild)' != 'true' AND !Exists('$(SpaRoot)\node_modules')" />
+    <Exec WorkingDirectory="$(SpaRoot)\" Command="npm ci" Condition="'$(IsDockerBuild)' != 'true' AND !Exists('$(SpaRoot)\node_modules')" />
 
     <!-- Build Angular -->
-    <Exec WorkingDirectory="$(SpaRoot)\"
-          Command="npm run build"
-          Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
+    <Exec WorkingDirectory="$(SpaRoot)\" Command="npm run build" Condition="'$(DesignTimeBuild)' != 'true' AND '$(Configuration)' == 'Release'" />
   </Target>
 
   <Target Name="PublishFrontend" AfterTargets="ComputeFilesToPublish">
