@@ -195,13 +195,14 @@
     <Build Solution="Release|*" Project="false" />
   </Project>
 </Folder>
-  <Project Path="AppHost/AppHost.csproj" />
+<Folder Name="/docs/"><File Path="docs/01-inventario.md" /><File Path="docs/02-arquitetura-atual.md" /><File Path="docs/03-plano-refatoracao.md" /><File Path="docs/04-arquitetura-destino.md" /><File Path="docs/05-mapeamento-componentes.md" /><File Path="docs/06-validacao.md" /></Folder>
   <Project Path="AppFrontend/AppFrontend.esproj">
     <Build />
     <Deploy />
   </Project>
+  <Project Path="AppHost/AppHost.csproj" />
   <Project Path="AppServer/AppServer.csproj" />
   <Project Path="xUnit.Test/xUnit.Test.csproj" Id="b64d91bb-9ced-477f-9b36-12923f3981b5">
     <Build Project="false" />
   </Project>
-<Folder Name="/docs/"><File Path="docs/01-inventario.md" /><File Path="docs/02-arquitetura-atual.md" /><File Path="docs/03-plano-refatoracao.md" /><File Path="docs/04-arquitetura-destino.md" /><File Path="docs/05-mapeamento-componentes.md" /><File Path="docs/06-validacao.md" /></Folder></Solution>
+</Solution>
