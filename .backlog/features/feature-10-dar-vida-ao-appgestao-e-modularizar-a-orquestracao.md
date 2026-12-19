@@ -30,7 +30,7 @@ para persistência, assinatura de tokens e resolução de perfis de execução.
 - [x] A configuração de persistência e assinatura de tokens fica registrada por
       extensões reutilizáveis em `Application` e `Infrastructure`.
 - [x] A resolução de perfil de execução é compartilhada pelos recursos do host
-      por meio de `ProjectLaunchProfileResolver`.
+      por meio de `AppHost/ProjectLaunchProfileResolver.cs`.
 - [ ] A documentação da PR registra os commits, métricas e repositórios
       atualizados após a publicação do changeset.
 
@@ -45,8 +45,14 @@ para persistência, assinatura de tokens e resolução de perfis de execução.
   tokens para módulos de injeção de dependência reutilizáveis.
 - Adicionado `GestaoWebResourceConfigurator` para encapsular a composição do
   frontend com Redis, bancos de dados e `AppServer`.
+- Reposicionado `ProjectLaunchProfileResolver` para a raiz do `AppHost`,
+  mantendo o mesmo namespace e permitindo o compartilhamento entre os
+  configuradores de recursos.
 
 ## Validação
 
-- Build do projeto `AppGestao.Web` executado com sucesso antes da publicação.
+- Build `Release` do projeto `AppGestao.Web` concluído com sucesso, sem
+  warnings ou erros.
+- O build `Debug` permanece condicionado à remoção de uma pasta de artefato
+  local pré-existente em `AppGestao/bin/Debug/net10.0/AppGestao.Web`.
 
