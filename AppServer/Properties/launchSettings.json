@@ -24,7 +24,7 @@
         "DOTNET_RUNNING_IN_CONTAINER": "false"
       }
     },
-    "https-container": {
+    "development-container": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
@@ -36,7 +36,7 @@
         "DOTNET_RUNNING_IN_CONTAINER": "true"
       }
     },
-    "production-internal": {
+    "production-container": {
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": false,
