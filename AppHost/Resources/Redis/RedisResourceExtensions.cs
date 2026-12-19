@@ -1,4 +1,5 @@
 using System.Net;
+using AppHost.Resources.Groups;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -9,7 +10,8 @@ namespace AppHost.Resources.Redis;
 internal static class RedisResourceExtensions
 {
     private const string UseExternalKey = "Redis:UseExternal";
-    private const string InsightName = "redis-insight";
+    private const string InsightName = "redis-insights";
+    private const string InsightDashboardUrl = "http://redis-insight:5540";
 
     /// <summary>
     /// Registra o Redis (e o RedisInsight) como recursos do Aspire, aparecendo no dashboard nos dois modos.
@@ -17,25 +19,31 @@ internal static class RedisResourceExtensions
     /// - Redis:UseExternal = false -> o Aspire cria Redis + RedisInsight novos.
     /// </summary>
     /// <example>
-    /// var cache = builder.AddRedisCache("cache",
+    /// var redis = builder.AddRedisCache("redis-cache",
     ///     new ExternalRedisSettings(ConnectionString: "redis-cache:6379,abortConnect=false"),
     ///     useExternalByDefault: true);
     ///
     /// var server = builder.AddProject&lt;Projects.AppServer&gt;("server")
-    ///     .WithRedisCache(cache)
+    ///     .WithRedisCache(redis)
     ///     .WithExternalHttpEndpoints();
     /// </example>
     public static IResourceBuilder<IResourceWithConnectionString> AddRedisCache(
         this IDistributedApplicationBuilder builder,
-        string name = "cache",
-        ExternalRedisSettings? external = null,
-        bool useExternalByDefault = false)
+        string name,
+        IResourceBuilder<ResourceGroup> redisGroup,
+        ExternalRedisSettings external,
+        bool useExternalByDefault)
     {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentNullException.ThrowIfNull(redisGroup);
+        ArgumentNullException.ThrowIfNull(external);
+
         var useExternal = builder.Configuration.GetValue(UseExternalKey, useExternalByDefault);
 
         return useExternal
-            ? AddExternalRedis(builder, name, external ?? new ExternalRedisSettings())
-            : AddManagedRedis(builder, name);
+            ? AddExternalRedis(builder, name, redisGroup, external)
+            : AddManagedRedis(builder, name, redisGroup);
     }
 
     /// <summary>
@@ -43,19 +51,25 @@ internal static class RedisResourceExtensions
     /// </summary>
     public static IResourceBuilder<TDestination> WithRedisCache<TDestination>(
         this IResourceBuilder<TDestination> destination,
-        IResourceBuilder<IResourceWithConnectionString> cache)
+        IResourceBuilder<IResourceWithConnectionString> redis)
         where TDestination : IResourceWithEnvironment, IResourceWithWaitSupport
-        => destination.WithReference(cache).WaitFor(cache);
+        => destination.WithReference(redis).WaitFor(redis);
 
     // ---------------------------------------------------------------- externo
 
     private static IResourceBuilder<IResourceWithConnectionString> AddExternalRedis(
         IDistributedApplicationBuilder builder,
         string name,
+        IResourceBuilder<ResourceGroup> redisGroup,
         ExternalRedisSettings settings)
     {
         // appsettings / user-secrets / variável de ambiente têm prioridade sobre o fallback
         var connectionString = builder.Configuration.GetConnectionString(name);
+        if (string.IsNullOrWhiteSpace(connectionString) && name == "redis-cache")
+        {
+            connectionString = builder.Configuration.GetConnectionString("cache");
+        }
+
         if (string.IsNullOrWhiteSpace(connectionString))
         {
             connectionString = settings.ConnectionString;
@@ -67,7 +81,7 @@ internal static class RedisResourceExtensions
                 $"Redis externo habilitado ('{UseExternalKey}'), mas ConnectionStrings:{name} não foi configurada.");
         }
 
-        var options = ConfigurationOptions.Parse(connectionString);
+        var options = RedisConnectionOptionsFactory.Create(connectionString);
         var source = string.Join(", ", options.EndPoints.Select(FormatEndpoint));
 
         // Health check registrado ANTES de ser referenciado
@@ -77,6 +91,7 @@ internal static class RedisResourceExtensions
 
         var cache = builder
             .AddResource(new ExternalRedisResource(name, connectionString))
+            .WithParentRelationship(redisGroup)
             .WithHealthCheck(checkName)
             .ExcludeFromManifest()
             .WithInitialState(new CustomResourceSnapshot
@@ -90,7 +105,7 @@ internal static class RedisResourceExtensions
 
         if (!string.IsNullOrWhiteSpace(settings.InsightUrl))
         {
-            AddExternalInsight(builder, cache, settings);
+            AddExternalInsight(builder, redisGroup, settings);
         }
 
         return cache;
@@ -98,17 +113,22 @@ internal static class RedisResourceExtensions
 
     private static void AddExternalInsight(
         IDistributedApplicationBuilder builder,
-        IResourceBuilder<ExternalRedisResource> cache,
+        IResourceBuilder<ResourceGroup> redisGroup,
         ExternalRedisSettings settings)
     {
         var checkName = $"{InsightName}-check";
+        var healthCheckUrl = builder.Configuration.GetValue<bool>("RUNNING_IN_DEVCONTAINER")
+            ? "http://redis-insight:5540"
+            : settings.InsightHealthUrl;
+
         builder.Services.AddHealthChecks()
-            .AddCheck(checkName, new UrlHealthCheck(settings.InsightHealthUrl));
+            .AddCheck(checkName, new UrlHealthCheck(healthCheckUrl));
 
         builder
             .AddResource(new ExternalRedisInsightResource(InsightName))
-            .WithParentRelationship(cache)
+            .WithParentRelationship(redisGroup)
             .WithHealthCheck(checkName)
+            .WithUrl(InsightDashboardUrl, InsightDashboardUrl)
             .ExcludeFromManifest()
             .WithInitialState(new CustomResourceSnapshot
             {
@@ -116,7 +136,7 @@ internal static class RedisResourceExtensions
                 State = KnownResourceStates.Running,
                 StartTimeStamp = DateTime.UtcNow,
                 Properties = [new(CustomResourceKnownProperties.Source, settings.InsightUrl!)],
-                Urls = [new UrlSnapshot("Redis Insight", settings.InsightUrl!, IsInternal: false)]
+                Urls = [new UrlSnapshot(InsightDashboardUrl, InsightDashboardUrl, IsInternal: false)]
             });
     }
 
@@ -131,11 +151,19 @@ internal static class RedisResourceExtensions
 
     private static IResourceBuilder<IResourceWithConnectionString> AddManagedRedis(
         IDistributedApplicationBuilder builder,
-        string name)
-        => builder
+        string name,
+        IResourceBuilder<ResourceGroup> redisGroup)
+    {
+        return builder
             .AddRedis(name)
+            .WithParentRelationship(redisGroup)
             .WithDataVolume($"{name}-data")
             .WithLifetime(ContainerLifetime.Persistent)
-            .WithRedisInsight();
+            .WithRedisInsight(
+                insight => insight
+                    .WithParentRelationship(redisGroup)
+                    .WithUrl(InsightDashboardUrl, InsightDashboardUrl),
+                containerName: InsightName);
+    }
 }
 

@@ -47,10 +47,14 @@ public static class AutorizationDependenceInject
         {
             var options = provider.GetRequiredService<IOptions<TokenOptions>>();
 
-            return CertificateLoader.Load(options)!;
+            return CertificateLoader.Load(options, builder.Environment)!;
         });
 
-        builder.Services.AddSingleton<SigningConfigurations>();
+        builder.Services.AddSingleton<SigningConfigurations>(provider =>
+            new SigningConfigurations(
+                provider.GetRequiredService<X509Certificate2>(),
+                provider.GetRequiredService<IOptions<TokenOptions>>(),
+                builder.Environment));
 
         builder.Services.AddSingleton<ISigningConfigurations>(
             provider => provider.GetRequiredService<SigningConfigurations>());

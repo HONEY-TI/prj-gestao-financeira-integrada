@@ -5,10 +5,8 @@ using Infrastructure.CommonDependenceInject;
 using Repository.CommonDependenceInject;
 using WebApi.CommonDependenceInject;
 using Migrations.DataSeeders.CommonDependenceInject;
-using Migrations.DataSeeders.Extensions;
 using Migrations.DataSeeders.Abstractions;
 using Microsoft.Extensions.Caching.Distributed;
-using Microsoft.EntityFrameworkCore;
 using Infrastructure.DatabaseContexts;
 
 var builder = WebApplication.CreateBuilder(args);

@@ -32,6 +32,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AppHost\AppHost.csproj" />
     <ProjectReference Include="..\AppServer\AppServer.csproj" />
     <ProjectReference Include="..\src\Application\Application.csproj" />
     <ProjectReference Include="..\migrations\DataSeeders\Migrations.DataSeeders.csproj" />

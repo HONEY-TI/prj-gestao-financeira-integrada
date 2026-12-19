@@ -7,18 +7,17 @@ namespace Application.Authentication;
 
 public static class CertificateLoader
 {
-    public static X509Certificate2? Load(IOptions<TokenOptions> options)
+    public static X509Certificate2? Load(
+        IOptions<TokenOptions> options,
+        IHostEnvironment environment)
     {
         if (options.Value.UseDevelopmentCertificate)
             return LoadDevelopmentCertificate();
 
-        var environment = Environment.GetEnvironmentVariable(
-            "ASPNETCORE_ENVIRONMENT");
-
-        if (environment == Environments.Development)
+        if (environment.IsDevelopment())
             return LoadDevelopmentCertificate();
 
-        if (environment == Environments.Production)
+        if (environment.IsProduction())
             return LoadProductionCertificate(options.Value);
 
         return null;

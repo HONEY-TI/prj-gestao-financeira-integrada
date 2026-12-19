@@ -87,15 +87,6 @@ services:
     networks:
       - dev-network
       - redis-network
-    deploy:
-      resources:
-        limits:
-          cpus: "3.0"
-          memory: 6G
-        reservations:
-          cpus: "2.0"
-          memory: 4G
-    memswap_limit: 8G
     logging:
       driver: json-file
       options:

@@ -124,7 +124,7 @@ function dotnet() {
     local profile
     case "$(uname -s)" in
         MINGW*|MSYS*|CYGWIN*|Windows_NT) profile="https" ;;
-        Linux|Darwin)                    profile="https-container" ;;
+        Linux|Darwin)                    profile="development-container" ;;
         *)
             echo "Unsupported operating system: $(uname -s)"
             return 1
