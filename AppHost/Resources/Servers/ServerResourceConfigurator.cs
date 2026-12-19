@@ -1,3 +1,4 @@
+using AppHost.Resources.Abstractions;
 using AppHost.Resources.Databases;
 using AppHost.Resources.Redis;
 
@@ -14,7 +15,7 @@ internal static class ServerResourceConfigurator
         ArgumentNullException.ThrowIfNull(databases);
         ArgumentNullException.ThrowIfNull(redis);
 
-        var launchProfile = AppServerLaunchProfileResolver.Resolve(
+        var launchProfile = ProjectLaunchProfileResolver.Resolve(
             builder.Environment,
             builder.Configuration);
 
