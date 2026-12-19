@@ -19,10 +19,11 @@ public class SigningConfigurations : ISigningConfigurations
 
     public SigningConfigurations(
         X509Certificate2? x509Certificate,
-        IOptions<TokenOptions> options) : this(options)
+        IOptions<TokenOptions> options,
+        IHostEnvironment? environment = null) : this(options)
     {
         RSA rsa = x509Certificate?.GetRSAPrivateKey()
-            ?? (Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") == Environments.Production
+            ?? (environment?.IsProduction() == true
                 ? throw new InvalidOperationException("A valid RSA certificate is required in Production.")
                 : RSA.Create(2048));
 
