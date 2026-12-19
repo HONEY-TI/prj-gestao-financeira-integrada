@@ -23,4 +23,8 @@
 		<ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
 		<ProjectReference Include="..\Repository\Repository.csproj" />
 	</ItemGroup>
+
+	<ItemGroup>
+	  <Folder Include="Clients\Weather\" />
+	</ItemGroup>
 </Project>

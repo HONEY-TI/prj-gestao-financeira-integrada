@@ -1,4 +1,6 @@
-﻿namespace Application.Authentication.Configuration;
+﻿using Domain.Core.ValueObject;
+
+namespace Application.Authentication.Configuration;
 
 public class TokenOptions
 {

@@ -1,0 +1,47 @@
+﻿@page "/"
+
+<PageTitle>Visão geral | Gestão Financeira</PageTitle>
+
+<section class="dashboard">
+    <header class="dashboard-heading">
+        <div>
+            <span class="section-eyebrow">PAINEL FINANCEIRO</span>
+            <h2>Visão geral</h2>
+            <p>Acompanhe suas receitas, despesas e movimentações em um só lugar.</p>
+        </div>
+        <span class="period-chip">Resumo financeiro</span>
+    </header>
+
+    <section class="summary-grid" aria-label="Resumo financeiro">
+        <article class="summary-card balance-card">
+            <div class="card-label"><span class="metric-icon balance-icon" aria-hidden="true">$</span><span>Saldo atual</span></div>
+            <p class="metric-value">—</p>
+            <p class="metric-hint">O saldo será exibido quando os dados estiverem disponíveis.</p>
+        </article>
+
+        <article class="summary-card">
+            <div class="card-label"><span class="metric-icon income-icon" aria-hidden="true">↗</span><span>Receitas</span></div>
+            <p class="metric-value">—</p>
+            <p class="metric-hint">Acompanhe os valores recebidos.</p>
+        </article>
+
+        <article class="summary-card">
+            <div class="card-label"><span class="metric-icon expense-icon" aria-hidden="true">↘</span><span>Despesas</span></div>
+            <p class="metric-value">—</p>
+            <p class="metric-hint">Acompanhe os valores gastos.</p>
+        </article>
+    </section>
+
+    <section class="activity-card" aria-labelledby="activity-heading">
+        <div class="activity-heading">
+            <div>
+                <span class="section-eyebrow">MOVIMENTAÇÕES</span>
+                <h3 id="activity-heading">Atividade recente</h3>
+            </div>
+        </div>
+        <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true">↔</span>
+            <p>As movimentações aparecerão aqui quando os dados estiverem disponíveis.</p>
+        </div>
+    </section>
+</section>

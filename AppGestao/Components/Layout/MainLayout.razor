@@ -1,0 +1,28 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <NavMenu />
+    </aside>
+
+    <div class="main-panel">
+        <header class="topbar">
+            <div>
+                <span class="topbar-eyebrow">GESTÃO FINANCEIRA</span>
+                <h1 class="topbar-title">Área de trabalho</h1>
+            </div>
+            <span class="topbar-context">Visão geral</span>
+        </header>
+
+        <main class="main-content">
+            @Body
+            <footer class="app-footer">Gestão financeira integrada</footer>
+        </main>
+    </div>
+</div>
+
+<div id="blazor-error-ui">
+    Ocorreu um erro inesperado.
+    <a href="" class="reload">Recarregar</a>
+    <a class="dismiss">Fechar</a>
+</div>

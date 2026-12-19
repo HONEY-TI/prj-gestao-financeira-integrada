@@ -23,43 +23,7 @@ public static class Extensions
     public static WebApplicationBuilder AddPersistenceConfiguration(
         this WebApplicationBuilder builder)
     {
-        var configuredProvider = builder.Configuration["Database:Provider"];
-
-        if (string.IsNullOrWhiteSpace(configuredProvider))
-        {
-            throw new InvalidOperationException(
-                "Configure 'DatabaseProvider' com Oracle, SqlServer, MySql ou InMemory.");
-        }
-
-        var provider = configuredProvider.Trim().ToLowerInvariant();
-
-        if (provider == "oracle")
-        {
-            builder.Services.ConfigureOracleServerContext(builder.Configuration);
-        }
-        else if (provider == "sqlite")
-        {
-            builder.Services.ConfigureSqliteContext(builder.Configuration);
-        }
-        else if (provider == "sqlserver")
-        {
-            builder.Services.ConfigureMsSqlServerContext(builder.Configuration);
-        }
-        else if (provider == "mysql")
-        {
-            builder.Services.ConfigureMySqlServerContext(builder.Configuration);
-        }
-        else if (provider == "inmemory")
-        {
-            builder.Services.ConfigureInMemoryServerContext(builder.Configuration);
-        }
-        else
-        {
-            throw new InvalidOperationException(
-                $"Provedor de banco '{configuredProvider}' inválido. " +
-                "Use Oracle, Sqlite, SqlServer, MySql ou InMemory.");
-        }
-
+        builder.Services.AddApplicationPersistence(builder.Configuration);
         return builder;
     }
 

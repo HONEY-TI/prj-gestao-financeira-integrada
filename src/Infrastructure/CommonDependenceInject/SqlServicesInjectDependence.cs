@@ -20,6 +20,7 @@ public static class SqlServicesInjectDependence
         var connectionString =
             configuration.GetConnectionString("SqlServerConnectionString")
             ?? configuration.GetConnectionString("SqlConnectionString")
+            ?? configuration.GetConnectionString("sqlserver")
             ?? throw new InvalidOperationException(
                 "Connection string 'SqlServerConnectionString' não encontrada.");
 
@@ -43,6 +44,7 @@ public static class SqlServicesInjectDependence
         var connectionString =
             configuration.GetConnectionString("SqliteConnectionString")
             ?? configuration.GetConnectionString("SqlConnectionString")
+            ?? configuration.GetConnectionString("sqlite")
             ?? throw new InvalidOperationException(
                 "Connection string 'SqliteConnectionString' não encontrada.");
 

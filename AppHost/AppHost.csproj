@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\AppGestao\AppGestao.Web.csproj" />
     <ProjectReference Include="..\AppServer\AppServer.csproj" />
   </ItemGroup>
 
