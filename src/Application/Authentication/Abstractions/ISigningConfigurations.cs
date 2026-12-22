@@ -9,5 +9,4 @@ public interface ISigningConfigurations
     public TokenOptions TokenOptions { get; }
     string CreateAccessToken(ClaimsIdentity identity);
     string GenerateRefreshToken(Guid? userId = null);
-    bool ValidateRefreshToken(string refreshToken, Guid? expectedUserId = null);
 }
