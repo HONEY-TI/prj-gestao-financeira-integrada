@@ -6,8 +6,8 @@ public class TokenOptions
 {
     public string? Audience { get; set; }
     public string? Issuer { get; set; }
-    public int Seconds { get; set; }
-    public Expiry DaysToExpiry { get; set; } = new();
+    public Expiry AccessToken { get; set; } = new();
+    public Expiry RefreshToken { get; set; } = new();
     public string? CertificatePath { get; set; }
     public string? PrivateKeyPath { get; set; }
     public bool UseDevelopmentCertificate { get; set; }
