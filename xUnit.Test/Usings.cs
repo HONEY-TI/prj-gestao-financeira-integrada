@@ -94,7 +94,8 @@ public sealed class Usings
         {
             Issuer = "testIssuer",
             Audience = "testAudience",
-            Seconds = 30,
+            AccessToken = new Expiry(0.0003472222222222222222222222m),
+            RefreshToken = new Expiry(0.0006944444444444444444444444m),
             CertificatePath = "certificate/webapi-cert.pfx",
             PrivateKeyPath = CertificatePassword
         });
@@ -115,8 +116,8 @@ public sealed class Usings
         {
             Issuer = "XUnit-Issuer",
             Audience = "XUnit-Audience",
-            Seconds = 3600,
-            DaysToExpiry = new Expiry(1m)
+            AccessToken = new Expiry(0.0416666666666666666666666667m),
+            RefreshToken = new Expiry(1m)
         });
         var signingConfigurations = new SigningConfigurations(Usings.GenerateCertificate(), options); var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingConfigurations.Key.ToString()));
 
@@ -126,7 +127,7 @@ public sealed class Usings
             issuer: signingConfigurations.TokenOptions.Issuer,
             audience: signingConfigurations.TokenOptions.Audience,
             claims: claims,
-            expires: DateTime.Now.AddHours(signingConfigurations.TokenOptions.Seconds),
+            expires: DateTime.UtcNow.AddHours(1),
             signingCredentials: credentials
         );
 
