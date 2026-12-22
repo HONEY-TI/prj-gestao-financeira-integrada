@@ -65,8 +65,10 @@ test('renova o access token expirado usando o refresh token ao abrir a aplicaÃ§Ã
     refreshToken: 'refresh-token-valid',
   });
 
-  await page.route(/\/api\/acesso\/refreshtoken\//i, (route) => {
+  await page.route(/\/api\/acesso\/refreshtoken$/i, (route) => {
     refreshRequests += 1;
+    expect(route.request().method()).toBe('POST');
+    expect(route.request().postDataJSON()).toEqual({ refreshToken: 'refresh-token-valid' });
     return route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -81,7 +83,7 @@ test('renova o access token expirado usando o refresh token ao abrir a aplicaÃ§Ã
   });
 
   await page.route('**/api/**', (route) => {
-    if (route.request().url().toLowerCase().includes('/acesso/refreshtoken/')) {
+    if (route.request().url().toLowerCase().endsWith('/acesso/refreshtoken')) {
       refreshRequests += 1;
       return route.fulfill({
         status: 200,
