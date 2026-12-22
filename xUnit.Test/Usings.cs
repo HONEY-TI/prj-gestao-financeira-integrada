@@ -1,6 +1,7 @@
 ﻿global using Moq;
 global using Xunit;
 global using Domain.Entities;
+global using Domain.Core.ValueObject;
 global using Infrastructure.DatabaseContexts;
 global using Mapster;
 global using MapsterMapper;
