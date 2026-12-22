@@ -24,8 +24,8 @@ public sealed class ReceitaControllerTest
         _receitaDtos = _mapper.Map<List<ReceitaDto>>(ReceitaFaker.Instance.Receitas());
     }
 
-    [Fact(Skip = "Disabled Controller não dispara mais exception quando resultado é Null")]
-    public async Task Get_Should_Returns_OkResults_With_Null_List_When_TryCatch_ThrowsError()
+    [Fact]
+    public async Task Get_Should_Propagate_Business_Exception()
     {
         // Arrange
         Guid idUsuario = _receitaDtos.First().UsuarioId;
@@ -33,16 +33,9 @@ public sealed class ReceitaControllerTest
         _mockReceitaBusiness.Setup(business => business.FindAll(It.IsAny<Guid>())).Throws<Exception>();
 
         // Act
-        var result = await _receitaController.Get() as ObjectResult;
+        var exception = await Assert.ThrowsAsync<Exception>(() => _receitaController.Get());
 
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<OkObjectResult>(result);
-        Assert.NotNull(result.Value);
-        Assert.IsType<List<ReceitaDto>>(result.Value);
-        var lstReceita = result.Value as List<ReceitaDto>;
-        Assert.NotNull(lstReceita);
-        Assert.Empty(lstReceita);
+        Assert.NotNull(exception);
         _mockReceitaBusiness.Verify(b => b.FindAll(It.IsAny<Guid>()), Times.Once);
     }
 
@@ -64,8 +57,8 @@ public sealed class ReceitaControllerTest
         _mockReceitaBusiness.Verify(b => b.FindAll(It.IsAny<Guid>()), Times.Once);
     }
 
-    [Fact(Skip = "Disabled Controller não dispara mais exception quando resultado é Null")]
-    public async Task GetById_Should_Returns_BadRequest_When_Receita_NULL()
+    [Fact]
+    public async Task GetById_Should_Throw_CustomException_When_Receita_Not_Found()
     {
         // Arrange
         var receitaDto = _receitaDtos.First();
@@ -74,12 +67,9 @@ public sealed class ReceitaControllerTest
         _mockReceitaBusiness.Setup(b => b.FindById(It.IsAny<Guid>(), It.IsAny<Guid>())).ReturnsAsync((ReceitaDto)null);
 
         // Act
-        var result = await _receitaController.GetById(receitaDto.Id.Value) as ObjectResult;
+        var exception = await Assert.ThrowsAsync<CustomException>(() => _receitaController.GetById(receitaDto.Id.Value));
 
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<BadRequestObjectResult>(result);
-        Assert.Equal("Nenhuma receita foi encontrada.", result!.Value);
+        Assert.Equal("Nenhuma receita foi encontrada.", exception.Message);
         _mockReceitaBusiness.Verify(b => b.FindById(It.IsAny<Guid>(), It.IsAny<Guid>()), Times.Once);
     }
 
@@ -222,23 +212,17 @@ public sealed class ReceitaControllerTest
     }
 
     [Fact]
-    public async Task Delete_With_InvalidToken_Returns_BadRequest()
+    public async Task Delete_Without_User_Identity_Throws_UnauthorizedAccessException()
     {
         // Arrange
         var receitaDto = _receitaDtos[2];
-        Guid idUsuario = receitaDto.UsuarioId;
         Usings.SetupBearerToken(Guid.Empty, _receitaController);
-        _mockReceitaBusiness.Setup(business => business.Delete(It.IsAny<ReceitaDto>())).ReturnsAsync(false);
-        _mockReceitaBusiness.Setup(business => business.FindById(It.IsAny<Guid>(), It.IsAny<Guid>())).ReturnsAsync((ReceitaDto?)null);
 
-        // Act
-        var result = await _receitaController.Delete(receitaDto.Id.Value);
-
-        // Assert
-        var badRequestResult = Assert.IsType<BadRequestObjectResult>(result);
-        Assert.Equal("Erro ao excluir Receita!", badRequestResult.Value);
+        // Act & Assert
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => _receitaController.Delete(receitaDto.Id.Value));
         _mockReceitaBusiness.Verify(business => business.FindById(It.IsAny<Guid>(), It.IsAny<Guid>()), Times.Never);
-        _mockReceitaBusiness.Verify(b => b.Delete(It.IsAny<ReceitaDto>()), Times.Once);
+        _mockReceitaBusiness.Verify(b => b.Delete(It.IsAny<ReceitaDto>()), Times.Never);
     }
 
 
