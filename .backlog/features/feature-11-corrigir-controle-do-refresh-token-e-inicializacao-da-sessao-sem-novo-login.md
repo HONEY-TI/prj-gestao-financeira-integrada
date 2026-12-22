@@ -31,6 +31,9 @@ sessão restaurável ou quando a renovação falhar.
   autenticadas.
 - O `AuthGuard` redireciona sessões não autenticadas para `/login`, evitando o
   redirecionamento circular para a rota inicial.
+- A leitura do refresh token precisa aceitar o cookie atual e os nomes usados
+  por versões anteriores; o cookie legado `refresh-token` era removido, mas
+  não era lido, impedindo a renovação em sessões já persistidas nesse formato.
 
 ## Objetivo
 
@@ -66,17 +69,19 @@ ao fluxo de login de forma determinística.
       renovação, persiste os novos tokens e abre o dashboard sem novo login.
 - [ ] Quando o refresh token estiver ausente, a sessão é limpa e o usuário é
       encaminhado para `/login`.
-- [ ] Quando a API rejeitar o refresh token ou retornar uma autenticação
-      incompleta, os tokens locais são removidos e o usuário é encaminhado para
-      `/login`.
+- [ ] Quando o backend rejeitar o refresh token (expirado, revogado, usuário
+      inativo ou incompatível), revoga a sessão correspondente; o frontend
+      remove os tokens locais e encaminha o usuário para `/login`.
 - [ ] A rota `/` usa o `AuthGuard` e abre o dashboard para uma sessão
       autenticada.
 - [ ] Uma tentativa de acessar uma rota protegida sem sessão redireciona para
       `/login`, sem loop de navegação.
-- [ ] O fluxo de logout revoga a sessão quando possível e remove o access token
-      e o refresh token armazenados.
+- [ ] O logout envia o refresh token do cookie para revogar a sessão específica
+      mesmo sem access token e remove os tokens locais após a tentativa.
 - [ ] Várias respostas 401 simultâneas geram uma única chamada de refresh.
 - [ ] Cada requisição é repetida no máximo uma vez após a renovação.
 - [ ] Refresh recusado encerra a sessão e redireciona para o login.
 - [ ] Falha de rede no refresh não apaga a sessão.
-- [ ] A expiração em desenvolvimento pode ser testada sem esperar a tolerância padrão de 5 minutos.
+- [x] A expiração em desenvolvimento pode ser testada sem esperar a tolerância padrão de 5 minutos.
+- [x] O E2E real inicia o AppHost em `Development` e usa o Aspire para controlar AppServer e frontend; o AppServer usa SQL Server (sem EF InMemory), e o frontend/navegador aguardam `/alive` depois que o banco inicializa.
+- [x] O E2E confirma a persistência da sessão de refresh no banco: após rotacionar o refresh token, uma nova renovação deve retornar sucesso mesmo depois da expiração original.
