@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed, fakeAsync, flush } from "@angular/core/testing";
 import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
-import { from, throwError } from "rxjs";
+import { of, throwError } from "rxjs";
 import { ChangePasswordComponent } from "./change-password.component";
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -61,7 +61,7 @@ describe('ChangePasswordComponent', () => {
       senha: '12345!',
       confirmaSenha: '12345!'
     }
-    const spyOnControleAcessoService = spyOn(controleAcessoService, 'changePassword').and.returnValue(from(Promise.resolve({ message:  true})));
+    const spyOnControleAcessoService = spyOn(controleAcessoService, 'changePassword').and.returnValue(of(true));
     const spyOnInitialize  = spyOn(component, 'initialize').and.callThrough();
     const alertOpenSpy = spyOn(TestBed.inject(AlertComponent), 'open');
 
