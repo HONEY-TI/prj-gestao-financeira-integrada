@@ -1,7 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { CustomInterceptor } from '..';
 import { environment } from '../../../environments/environment';
 import { ICategoria } from '../../model';
 import { CategoriaService } from './categoria.service';
@@ -12,9 +10,7 @@ describe('Unit Test CategoriaService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers:[CategoriaService,
-        { provide: HTTP_INTERCEPTORS, useClass: CustomInterceptor, multi: true, }
-      ]
+      providers: [CategoriaService]
     });
   });
 
