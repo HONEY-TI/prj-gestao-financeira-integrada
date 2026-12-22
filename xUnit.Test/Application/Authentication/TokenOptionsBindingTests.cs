@@ -13,8 +13,8 @@ public sealed class TokenOptionsBindingTests
             {
                 ["TokenConfigurations:Audience"] = "test-audience",
                 ["TokenConfigurations:Issuer"] = "test-issuer",
-                ["TokenConfigurations:Seconds"] = "30",
-                ["TokenConfigurations:DaysToExpiry:Days"] = "0.5"
+                ["TokenConfigurations:AccessToken:Days"] = "0.0006944444444444444444444444",
+                ["TokenConfigurations:RefreshToken:Days"] = "0.0013888888888888888888888889"
             })
             .Build();
         var options = new TokenOptions();
@@ -23,8 +23,13 @@ public sealed class TokenOptionsBindingTests
 
         Assert.Equal("test-audience", options.Audience);
         Assert.Equal("test-issuer", options.Issuer);
-        Assert.Equal(30, options.Seconds);
-        Assert.Equal(0.5m, options.DaysToExpiry.Days);
-        Assert.Equal(TimeSpan.FromHours(12), options.DaysToExpiry.AddTo(DateTime.UnixEpoch) - DateTime.UnixEpoch);
+        Assert.InRange(
+            (options.AccessToken.AddTo(DateTime.UnixEpoch) - DateTime.UnixEpoch).TotalSeconds,
+            59.99,
+            60.01);
+        Assert.InRange(
+            (options.RefreshToken.AddTo(DateTime.UnixEpoch) - DateTime.UnixEpoch).TotalSeconds,
+            119.99,
+            120.01);
     }
 }

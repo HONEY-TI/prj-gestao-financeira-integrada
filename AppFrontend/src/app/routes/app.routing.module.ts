@@ -14,8 +14,8 @@ import { ConfiguracoesComponent } from '../pages/configuracoes/configuracoes.com
 import { LoginComponent } from '../pages/login/login.component';
 
 const routes: Routes = [
-  { path: '', component: LoginComponent, pathMatch: 'full' },
-  { path: 'login', component: LoginComponent, pathMatch: 'full' },
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  { path: 'login', component: LoginComponent },
   { path: "register", component: AcessoComponent },
   { path: 'home', redirectTo: 'dashboard', pathMatch: 'full' },
   { path: 'dashboard', canActivate: [AuthGuard], component: DashboardComponent },

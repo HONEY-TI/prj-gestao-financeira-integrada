@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/app/services/auth/auth.abstract.service.spec.ts",
+    "src/app/shared/interceptors/http.interceptor.service.spec.ts",
+    "src/app/services/auth/token/token.storage.service.spec.ts",
+    "src/app/services/acesso/acesso.service.spec.ts",
+    "src/app/routes/app.routing.module.spec.ts",
+    "src/provider/auth.guard.spec.ts",
+    "src/**/*.d.ts"
+  ]
+}

@@ -41,7 +41,7 @@ describe('Unit Test CategoriasFormComponent', () => {
   it('should create categoria and show successfully message', () => {
     // Arrange
     const categoria: ICategoria = { id: 0, descricao: 'Teste categoria Despesa.', idTipoCategoria: 1 };
-    const categoriaServiceSpy = spyOn(categoriaService, 'postCategoria').and.returnValue(of({ message: true }));
+    const categoriaServiceSpy = spyOn(categoriaService, 'postCategoria').and.returnValue(of(categoria));
     const modalCloseSpy = spyOn(component.activeModal, 'close').and.callThrough();
     const spyRefresh = spyOn(component, "setRefresh");
     const alertOpenSpy = spyOn(alertComponent, 'open');
@@ -64,7 +64,7 @@ describe('Unit Test CategoriasFormComponent', () => {
   it('should edit categoria and show successfully message', fakeAsync(() => {
     // Arrange
     const categoria: ICategoria = { id: 1, descricao: "Teste categoria", idTipoCategoria: 2 };
-    const categoriaServiceSpy = spyOn(categoriaService, 'putCategoria').and.returnValue(from(Promise.resolve({ message: true, categoria: categoria })));
+    const categoriaServiceSpy = spyOn(categoriaService, 'putCategoria').and.returnValue(from(Promise.resolve(categoria)));
     const modalCloseSpy = spyOn(component.activeModal, 'close').and.callThrough();;
     const spyRefresh = spyOn(component, "setRefresh");
     const alertOpenSpy = spyOn(alertComponent, 'open');
@@ -89,7 +89,7 @@ describe('Unit Test CategoriasFormComponent', () => {
     // Arrange
     const categoria: ICategoria = { id: 0, descricao: "Teste categoria", idTipoCategoria: 2 };
     const errorMessage = 'Fake Error Message';
-    spyOn(categoriaService, 'postCategoria').and.returnValue(throwError(() => { throw errorMessage}));
+    spyOn(categoriaService, 'postCategoria').and.returnValue(throwError(() => new Error(errorMessage)));
     const alertOpenSpy = spyOn(alertComponent, 'open');
 
     // Act

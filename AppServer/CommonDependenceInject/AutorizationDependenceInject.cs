@@ -4,7 +4,6 @@ using Application.Authentication.Configuration;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
-using System.Security.Cryptography.X509Certificates;
 
 namespace WebApi.CommonDependenceInject;
 
@@ -43,18 +42,13 @@ public static class AutorizationDependenceInject
         builder.Services.Configure<TokenOptions>(
             builder.Configuration.GetSection("TokenConfigurations"));
 
-        builder.Services.AddSingleton<X509Certificate2>(provider =>
+        builder.Services.AddSingleton<SigningConfigurations>(provider =>
         {
             var options = provider.GetRequiredService<IOptions<TokenOptions>>();
+            var certificate = CertificateLoader.Load(options, builder.Environment);
 
-            return CertificateLoader.Load(options, builder.Environment)!;
+            return new SigningConfigurations(certificate, options, builder.Environment);
         });
-
-        builder.Services.AddSingleton<SigningConfigurations>(provider =>
-            new SigningConfigurations(
-                provider.GetRequiredService<X509Certificate2>(),
-                provider.GetRequiredService<IOptions<TokenOptions>>(),
-                builder.Environment));
 
         builder.Services.AddSingleton<ISigningConfigurations>(
             provider => provider.GetRequiredService<SigningConfigurations>());

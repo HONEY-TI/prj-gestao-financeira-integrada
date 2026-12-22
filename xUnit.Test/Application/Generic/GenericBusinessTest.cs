@@ -95,8 +95,15 @@ public sealed class GenericBusinessTests
 
         // Assert
         Assert.NotNull(result);
-        Assert.Equal(obj, result);
         Assert.IsType<ReceitaDto>(result);
+        Assert.Equal(obj.Id, result.Id);
+        Assert.Equal(obj.UsuarioId, result.UsuarioId);
+        Assert.Equal(obj.Data, result.Data);
+        Assert.Equal(obj.Descricao, result.Descricao);
+        Assert.Equal(obj.Valor, result.Valor);
+        Assert.Equal(obj.Categoria?.Id, result.Categoria?.Id);
+        Assert.Equal(obj.Categoria?.Descricao, result.Categoria?.Descricao);
+        Assert.Equal(obj.Categoria?.IdTipoCategoria, result.Categoria?.IdTipoCategoria);
         repositoryMock.Verify(repo => repo.Update(It.IsAny<Receita>()), Times.Once);
     }
 

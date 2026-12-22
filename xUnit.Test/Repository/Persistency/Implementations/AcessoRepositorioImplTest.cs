@@ -3,6 +3,7 @@ using Repository.Mapping.Abstractions;
 using Domain.Core.ValueObject;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Repository.Persistency.Abstractions;
 using System.Linq.Expressions;
 using xUnit.Test.__mock__.Entities;
@@ -12,13 +13,18 @@ using Repository.Persistency.Implementations;
 
 namespace xUnit.Test.Repository.Persistency.Implementations;
 
-public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioFixture>
+public sealed class AcessoRepositorioImplTest : IDisposable
 {
     private readonly AcessoRepositorioFixture _fixture;
 
-    public AcessoRepositorioImplTest(AcessoRepositorioFixture fixture)
+    public AcessoRepositorioImplTest()
     {
-        _fixture = fixture;
+        _fixture = new AcessoRepositorioFixture();
+    }
+
+    public void Dispose()
+    {
+        _fixture.Dispose();
     }
 
     [Fact]
@@ -38,19 +44,16 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
         Assert.Equal(mockAcesso.Login, acesso.Login);
     }    
     
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
-    public async Task Create_Should_Throws_Exception()
+    [Fact]
+    public async Task Create_Should_Propagate_SaveChanges_Failure()
     {
-        // Arrange and Setup mock repository
-        var context = _fixture.Context;
-        var mockRepository = Mock.Get<IAcessoRepositorioImpl>(_fixture.MockRepository.Object);
-        mockRepository.Setup(repo => repo.Find(It.IsAny<Expression<Func<Acesso, bool>>>())).Returns(Task.Run(() => new Acesso()));
-        mockRepository.Setup(repo => repo.Create(It.IsAny<Acesso>())).Throws(new InvalidOperationException("AcessoRepositorioImpl_Create_Exception"));
+        using var context = CreateFailingContext("Create failed.");
+        var repository = new AcessoRepositorioImpl(context);
+        var acesso = AcessoFaker.Instance.GetNewFaker();
 
-        // Act & Assert 
-        Acesso? nullControleAceesso = null;
-        Assert.Throws<Exception>(mockRepository.Object.Create(nullControleAceesso).Wait);
-        //Assert.Equal("AcessoRepositorioImpl_Create_Exception", exception.Message);
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() => repository.Create(acesso));
+
+        Assert.Equal("Create failed.", exception.Message);
     }
 
     [Fact]
@@ -99,12 +102,12 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
     }
 
     [Fact]
-    public void RecoveryPassword_Should_Run_Successfuly()
+    public async Task RecoveryPassword_Should_Update_Password()
     {
         // Arrange
         var newPassword = "!12345";
         var options = new DbContextOptionsBuilder<RegisterContext>().UseInMemoryDatabase(databaseName: "RecoveryPassword_Should_Returns_True").Options;
-        var context = new RegisterContext(options, DatabaseProvider.MySql, Usings.GetLogerFactory());
+        using var context = new RegisterContext(options, DatabaseProvider.MySql, Usings.GetLogerFactory());
         context.PerfilUsuario.Add(new PerfilUsuario(PerfilUsuario.Perfil.Admin));
         context.PerfilUsuario.Add(new PerfilUsuario(PerfilUsuario.Perfil.User));
         context.SaveChanges();
@@ -113,63 +116,42 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
         var mockAcesso = new Acesso { Login = lstAcesso.Last().Login };
         context.AddRange(lstAcesso);
         context.SaveChanges();
-        var repository = new Mock<AcessoRepositorioImpl>(context);
+        var repository = new AcessoRepositorioImpl(context);
 
-        // Act
-        var result = () => repository.Object.RecoveryPassword(mockAcesso.Login, newPassword);
+        await repository.RecoveryPassword(mockAcesso.Login, newPassword);
 
-        //Assert
-        Assert.IsNotType<Exception>(result);
+        Assert.Equal(newPassword, context.Acesso.Single(access => access.Login == mockAcesso.Login).Senha);
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
-    public void RecoveryPassword_Should_Throws_True_Exception()
+    [Fact]
+    public async Task RecoveryPassword_Should_Propagate_SaveChanges_Failure()
     {
-        // Arrange
-        var context = _fixture.Context;
-        var mockRepository = Mock.Get<IAcessoRepositorioImpl>(_fixture.MockRepository.Object);
-        var mockUsuario = new Usuario { Email = string.Empty };
-        var mockAcesso = context.Acesso.ToList().First();
-        context.Usuario = Usings.MockDbSet(new List<Usuario> { mockUsuario }).Object;
-        var newPassword = Guid.NewGuid().ToString();
-        var emailSender = new Mock<EmailSender>();
-        mockRepository.Setup(repo => repo.RecoveryPassword(mockAcesso.Login, It.IsAny<string>())).Throws(new Exception());
+        using var context = CreateFailingContext("Recovery failed.");
+        var repository = new AcessoRepositorioImpl(context);
+        var login = _fixture.Context.Acesso.First().Login;
 
-        // Act && Assert
-        var exception = Assert.Throws<Exception>(mockRepository.Object.RecoveryPassword(Guid.NewGuid().ToString(), newPassword).Wait);
-        Assert.IsType<Exception>(exception);
-        Assert.Equal("RecoveryPassword_Erro", exception.Message);
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => repository.RecoveryPassword(login, "new-password"));
+
+        Assert.Equal("Recovery failed.", exception.Message);
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
-    public void RecoveryPassword_Should_Throws_Exception()
+    [Fact]
+    public async Task RecoveryPassword_Should_Throw_When_Login_Does_Not_Exist()
     {
-        // Arrange
-        var context = _fixture.Context;
-        var mockRepository = Mock.Get<IAcessoRepositorioImpl>(_fixture.MockRepository.Object);
-        var dataset = context.Acesso.ToList();
-        context.Acesso = Usings.MockDbSet(dataset).Object;
-        context.SaveChanges();
+        var repository = new AcessoRepositorioImpl(_fixture.Context);
 
-        // Act && Assert
-        var exception = Assert.Throws<Exception>(mockRepository.Object.RecoveryPassword("email@erro.com", "newPassword").Wait);
-        Assert.IsType<Exception>(exception);
-        Assert.Equal("RecoveryPassword_Erro", exception.Message);
+        await Assert.ThrowsAsync<InvalidOperationException>(
+            () => repository.RecoveryPassword("missing@example.com", "new-password"));
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
-    public void ChangePassword_Should_Throws_Erro_When_Usuario_Null()
+    [Fact]
+    public async Task ChangePassword_Should_Throw_When_Access_Account_Is_Missing()
     {
-        // Arrange
-        var context = _fixture.Context;
-        var mockRepository = Mock.Get<IAcessoRepositorioImpl>(_fixture.MockRepository.Object);
-        var acesso = context.Acesso.ToList().First();
-        mockRepository.Setup(repo => repo.ChangePassword(It.IsAny<Guid>(), It.IsAny<string>())).Throws(new Exception());
+        var repository = new AcessoRepositorioImpl(_fixture.Context);
 
-        // Act && Assert
-        var exception = Assert.Throws<Exception>(mockRepository.Object.ChangePassword(Guid.Empty, Guid.NewGuid().ToString()).Wait);
-        Assert.IsType<Exception>(exception);
-        Assert.Equal("ChangePassword_Erro", exception.Message);
+        await Assert.ThrowsAsync<Exception>(
+            () => repository.ChangePassword(Guid.Empty, "new-password"));
     }
 
     [Fact]
@@ -208,35 +190,35 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
     }
 
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
-    public void ChangePassword_Should_Throws_Exception()
+    [Fact]
+    public async Task ChangePassword_Should_Propagate_SaveChanges_Failure()
     {
-        // Arrange
-        var context = _fixture.Context;
-        var mockRepository = Mock.Get<IAcessoRepositorioImpl>(_fixture.MockRepository.Object);
-        var acesso = context.Acesso.ToList().First();
-        var mockUsuario = acesso.Usuario;
-        mockUsuario.Email = "teste@teste.com";
-        var dbSetMock = Usings.MockDbSet(context.Acesso.ToList());
-        var _dbContextMock = new Mock<RegisterContext>(context);
-        _dbContextMock.Setup(c => c.SaveChanges()).Throws<Exception>();
+        using var context = CreateFailingContext("Change password failed.");
+        var repository = new AcessoRepositorioImpl(context);
+        var userId = _fixture.Context.Acesso.First().UsuarioId;
 
-        // Act && Assert
-        var exception = Assert.Throws<Exception>(mockRepository.Object.ChangePassword(Guid.NewGuid(), Guid.NewGuid().ToString()).Wait);
-        Assert.IsType<Exception>(exception);
-        Assert.Equal("ChangePassword_Erro", exception.Message);
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => repository.ChangePassword(userId, "new-password"));
+
+        Assert.Equal("Change password failed.", exception.Message);
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
-    public void Create_Should_Throw_Exception_When_User_Already_Exists()
+    [Fact]
+    public async Task Create_Should_Throw_When_AcessoId_IsAlreadyTracked()
     {
-        // Arrange
         var context = _fixture.Context;
-        var mockRepository = Mock.Get<IAcessoRepositorioImpl>(_fixture.MockRepository.Object);
-        var mockAcesso = context.Acesso.ToList().First();
+        var existing = context.Acesso.Include(access => access.Usuario).First();
+        var duplicate = new Acesso
+        {
+            Id = existing.Id,
+            Login = existing.Login,
+            Senha = existing.Senha,
+            UsuarioId = existing.UsuarioId,
+            Usuario = existing.Usuario,
+        };
+        var repository = new AcessoRepositorioImpl(context);
 
-        // Act & Assert
-        Assert.Throws<Exception>(mockRepository.Object.Create(mockAcesso).Wait);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repository.Create(duplicate));
     }
 
 
@@ -311,15 +293,14 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
 
 
     [Fact]
-    public async Task Create_Should_Throw_When_Login_Already_Exists()
+    public void Create_Should_Configure_Login_As_Unique_In_Persistence()
     {
-        // Arrange
-        var context = _fixture.Context;
-        var repository = new AcessoRepositorioImpl(context);
-        var mockAcesso = context.Acesso.First();
+        var loginIndex = _fixture.Context.Model
+            .FindEntityType(typeof(Acesso))!
+            .GetIndexes()
+            .Single(index => index.Properties.Any(property => property.Name == nameof(Acesso.Login)));
 
-        // Act & Assert
-        Assert.ThrowsAny<Exception>(repository.Create(mockAcesso).Wait);
+        Assert.True(loginIndex.IsUnique);
     }
 
     [Fact]
@@ -340,7 +321,7 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
     }
 
     [Fact]
-    public void ChangePassword_Should_Update_Senha()
+    public async Task ChangePassword_Should_Update_Senha()
     {
         // Arrange
         var context = _fixture.Context;
@@ -349,7 +330,7 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
         var newPassword = "!54321";
 
         // Act
-        repository.ChangePassword(mockAcesso.UsuarioId, newPassword);
+        await repository.ChangePassword(mockAcesso.UsuarioId, newPassword);
 
         // Assert
         var result = context.Acesso.First(c => c.Id == mockAcesso.Id);
@@ -421,6 +402,35 @@ public sealed class AcessoRepositorioImplTest : IClassFixture<AcessoRepositorioF
 
         // Assert
         Assert.Null(result);
+    }
+
+    private RegisterContext CreateFailingContext(string failureMessage)
+    {
+        return new FailingSaveChangesContext(
+            _fixture.Options,
+            DatabaseProvider.MySql,
+            Usings.GetLogerFactory(),
+            failureMessage);
+    }
+
+    private sealed class FailingSaveChangesContext : RegisterContext
+    {
+        private readonly string _failureMessage;
+
+        public FailingSaveChangesContext(
+            DbContextOptions<RegisterContext> options,
+            DatabaseProvider provider,
+            ILoggerFactory loggerFactory,
+            string failureMessage)
+            : base(options, provider, loggerFactory)
+        {
+            _failureMessage = failureMessage;
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+        {
+            return Task.FromException<int>(new InvalidOperationException(_failureMessage));
+        }
     }
 
 

@@ -1,4 +1,5 @@
 ﻿using Domain.Core.ValueObject;
+using Microsoft.EntityFrameworkCore;
 using Repository.Persistency.Implementations;
 using xUnit.Test.__mock__.Repository;
 using xUnit.Test.Repository.Persistency.Implementations.Fixtures;
@@ -42,11 +43,11 @@ public sealed class UsuarioRepositorioImplTest : IClassFixture<DatabaseFixture>
     }
 
 
-    [Fact(Skip = "Teste precisa ser revisado ")]
+    [Fact]
     public void Update_Should_Update_Item_And_SaveChanges()
     {
         // Arrange
-        var existingItem = _fixture.Context.Usuario.First(u => u.PerfilUsuario.Id == 2);
+        var existingItem = _fixture.Context.Usuario.AsNoTracking().First(u => u.PerfilUsuario.Id == 2);
         var updatedItem = new Usuario
         {
             Id = existingItem.Id,

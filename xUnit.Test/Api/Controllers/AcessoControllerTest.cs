@@ -224,10 +224,17 @@ public sealed class AcessoControllerTest
     [Fact]
     public async Task Refresh_With_ValidToken_Returns_Ok()
     {
-        _mockAcessoBusiness.Setup(b => b.ValidateCredentials(It.IsAny<string>()))
+        _acessoController.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity())
+            }
+        };
+        _mockAcessoBusiness.Setup(b => b.ValidateCredentials(It.IsAny<string>(), It.IsAny<Guid?>()))
             .ReturnsAsync(new AuthenticationDto());
 
-        var result = await _acessoController.Refresh("fakeToken") as OkObjectResult;
+        var result = await _acessoController.Refresh(new RefreshTokenRequestDto { RefreshToken = "fakeToken" }) as OkObjectResult;
 
         Assert.NotNull(result);
         Assert.Equal(StatusCodes.Status200OK, result.StatusCode);
@@ -236,10 +243,48 @@ public sealed class AcessoControllerTest
     [Fact]
     public async Task Refresh_With_InvalidToken_Throws_AcessoException()
     {
-        _mockAcessoBusiness.Setup(b => b.ValidateCredentials(It.IsAny<string>()))
+        _acessoController.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity())
+            }
+        };
+        _mockAcessoBusiness.Setup(b => b.ValidateCredentials(It.IsAny<string>(), It.IsAny<Guid?>()))
             .ThrowsAsync(new CustomException("Token inválido", 400));
 
-        var ex = await Assert.ThrowsAsync<CustomException>(() => _acessoController.Refresh("fakeToken"));
+        var ex = await Assert.ThrowsAsync<CustomException>(() =>
+            _acessoController.Refresh(new RefreshTokenRequestDto { RefreshToken = "fakeToken" }));
         Assert.Equal("Token inválido", ex.Message);
+    }
+
+    [Fact]
+    public async Task RevokeToken_With_RefreshToken_Returns_NoContent()
+    {
+        const string refreshToken = "refresh-token";
+        _mockAcessoBusiness
+            .Setup(b => b.RevokeToken(refreshToken))
+            .Returns(Task.CompletedTask);
+
+        var result = await _acessoController.RevokeToken(
+            new RefreshTokenRequestDto { RefreshToken = refreshToken });
+
+        Assert.IsType<NoContentResult>(result);
+        _mockAcessoBusiness.Verify(b => b.RevokeToken(refreshToken), Times.Once);
+    }
+
+    [Fact]
+    public async Task RevokeToken_Without_Body_Uses_Authenticated_User()
+    {
+        var userId = Guid.NewGuid();
+        Usings.SetupBearerToken(userId, _acessoController);
+        _mockAcessoBusiness
+            .Setup(b => b.RevokeToken(userId, It.IsAny<Guid?>()))
+            .Returns(Task.CompletedTask);
+
+        var result = await _acessoController.RevokeToken(null);
+
+        Assert.IsType<NoContentResult>(result);
+        _mockAcessoBusiness.Verify(b => b.RevokeToken(userId, It.IsAny<Guid?>()), Times.Once);
     }
 }

@@ -16,7 +16,7 @@ describe('ChangeAvatarComponent', () => {
       'updateImagemPerfilUsuario'
     ]);
     alertSpy = jasmine.createSpyObj('AlertComponent', ['open']);
-    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null as unknown));
+    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null));
 
     await TestBed.configureTestingModule({
       declarations: [ChangeAvatarComponent],
@@ -33,7 +33,7 @@ describe('ChangeAvatarComponent', () => {
 
   it('should initialize with default image when service returns null', () => {
     // Arrange
-    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null as unknown));
+    imagemPerfilServiceSpy.getImagemPerfilUsuario.and.returnValue(of(null));
 
     // Act
     component.initialize();
@@ -72,7 +72,10 @@ describe('ChangeAvatarComponent', () => {
   it('should load file in handleAvatarUpload', () => {
     // Arrange
     const file = new File(['content'], 'avatar.png', { type: 'image/png' });
-    const event = { target: { files: [file] } };
+    const input = document.createElement('input');
+    Object.defineProperty(input, 'files', { value: [file] });
+    const event = new Event('change');
+    Object.defineProperty(event, 'target', { value: input });
 
     // Act
     component.handleAvatarUpload(event);

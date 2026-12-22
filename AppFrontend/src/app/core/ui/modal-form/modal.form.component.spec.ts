@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgbModalConfig, NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ModalFormComponent } from '..';
 
+class ModalContentComponent {}
+
 describe('ModalFormComponent', () => {
   let component: ModalFormComponent;
   let fixture: ComponentFixture<ModalFormComponent>;
@@ -23,16 +25,15 @@ describe('ModalFormComponent', () => {
   });
 
   it('should open modal', () => {
-    // Arrange
-    const content = ['<div></div>'];
     spyOn(component.modalService, 'open');
 
-    // Act
-    component.open(content);
+    component.open(ModalContentComponent);
 
-    // Assert
     expect(component.modalService.open).toHaveBeenCalled();
-    expect(component.modalService.open).toHaveBeenCalledWith(content, { centered: true, keyboard: true });
+    expect(component.modalService.open).toHaveBeenCalledWith(ModalContentComponent, {
+      centered: true,
+      keyboard: true,
+    });
   });
 
   it('should close modal', () => {

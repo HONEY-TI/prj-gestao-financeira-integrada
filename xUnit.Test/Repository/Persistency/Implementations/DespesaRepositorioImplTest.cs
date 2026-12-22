@@ -19,11 +19,14 @@ public sealed class DespesaRepositorioImplTest : IClassFixture<DespesaFixture>
     public void Insert_Should_Add_Item_And_SaveChanges()
     {
         // Arrange
-        var categoria = _fixture.Context.Categoria.Last();
+        var categoria = _fixture.Context.Categoria.First(
+            category => category.TipoCategoriaId == (int)TipoCategoria.CategoriaType.Despesa);
         var usuario = _fixture.Context.Usuario.Last();
         var newDespesa = MockDespesa.Instance.GetDespesa();
-        newDespesa.CategoriaId = _fixture.Context.Categoria.First().Id;
+        newDespesa.CategoriaId = categoria.Id;
         newDespesa.Categoria = null;
+        newDespesa.Usuario = usuario;
+        newDespesa.UsuarioId = usuario.Id;
         newDespesa.Id = Guid.Empty;
 
         // Act
@@ -52,9 +55,12 @@ public sealed class DespesaRepositorioImplTest : IClassFixture<DespesaFixture>
         var updatedItem = new Despesa
         {
             Id = existingItem.Id,
+            Data = existingItem.Data,
+            DataVencimento = existingItem.DataVencimento,
             CategoriaId = existingItem.CategoriaId,
             Descricao = "Teste Update Descricao",
             Valor = existingItem.Valor,
+            UsuarioId = existingItem.UsuarioId,
             Categoria = existingItem.Categoria,
             Usuario = existingItem.Usuario
         };

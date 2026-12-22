@@ -22,7 +22,7 @@ export class UsuarioService extends BaseService {
     return this.httpClient.get<IUsuario>(`${this.backendUrl}`);
   }
 
-  postUsuario(usuario: IUsuario): unknown {
+  postUsuario(usuario: IUsuario): Observable<IUsuario> {
     return this.httpClient.post<IUsuario>(`${this.backendUrl}`, usuario);
   }
 
@@ -30,8 +30,8 @@ export class UsuarioService extends BaseService {
     return this.httpClient.put<IUsuario>(`${this.backendUrl}`, usuario);
   }
 
-  deleteUsuario(usuario: IUsuario): unknown {
-    return this.httpClient.delete<IUsuario>(`${this.backendUrl}`, { body: usuario });
+  deleteUsuario(usuario: IUsuario): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.backendUrl}`, { body: usuario });
   }
 
   getThemePreference(): Observable<{ theme: 'light' | 'dark' }> {

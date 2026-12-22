@@ -12,7 +12,7 @@ namespace xUnit.Test.CommonDependenceInject;
 public sealed class AuthorizationInjectDependenceTest
 {
     [Fact]
-    public void AddAuthConfigurations_ShouldAddAuthenticationAndAuthorizationConfigurations()
+    public async Task AddAuthConfigurations_ShouldAddAuthenticationAndAuthorizationConfigurations()
     {
         // Arrange
         var builder = WebApplication.CreateBuilder();
@@ -29,9 +29,11 @@ public sealed class AuthorizationInjectDependenceTest
         Assert.NotNull(serviceProvider.GetService<SigningConfigurations>());
 
         // Assert authentication configurations
-        var authenticationOptions = serviceProvider.GetRequiredService<IOptions<AuthenticationOptions>>().Value;
-        Assert.Equal(JwtBearerDefaults.AuthenticationScheme, authenticationOptions.DefaultAuthenticateScheme);
-        Assert.Equal(JwtBearerDefaults.AuthenticationScheme, authenticationOptions.DefaultChallengeScheme);
+        var schemeProvider = serviceProvider.GetRequiredService<IAuthenticationSchemeProvider>();
+        var authenticateScheme = await schemeProvider.GetDefaultAuthenticateSchemeAsync();
+        var challengeScheme = await schemeProvider.GetDefaultChallengeSchemeAsync();
+        Assert.Equal(JwtBearerDefaults.AuthenticationScheme, authenticateScheme?.Name);
+        Assert.Equal(JwtBearerDefaults.AuthenticationScheme, challengeScheme?.Name);
 
         // Assert JWT bearer configurations
         var jwtBearerOptions = serviceProvider.GetRequiredService<IOptionsMonitor<JwtBearerOptions>>().Get(JwtBearerDefaults.AuthenticationScheme);

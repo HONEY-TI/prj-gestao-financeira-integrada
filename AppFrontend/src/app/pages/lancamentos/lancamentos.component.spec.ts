@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed, fakeAsync, flush } from "@angular/core/testing";
-import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
-import { from, throwError } from "rxjs";
+import { NgbActiveModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import { EMPTY, from, throwError } from "rxjs";
 import { DespesasFormComponent } from "../despesas/despesas-form/despesas.form.component";
 import { ReceitasFormComponent } from "../receitas/receitas-form/receitas.form.component";
 import { LancamentosComponent } from "./lancamentos.component";
@@ -18,6 +18,7 @@ import { LancamentoDataSet } from "../../model/datatable-config/lancamentos";
 import { ILancamento } from "../../model";
 import { formatDateForInput } from "../../shared/ultils/date.utils";
 import { RouterTestingModule } from '@angular/router/testing';
+import { BarraFerramentaComponent } from '../../core/ui';
 
 describe('Unit Test LancamentosComponent', () => {
   let component: LancamentosComponent;
@@ -32,6 +33,14 @@ describe('Unit Test LancamentosComponent', () => {
     { id: 1, data: formatDateForInput(new Date()), tipoCategoria: 'Receita', categoria: 'Tipo Catgeoria 2', descricao: 'Teste Descrição categoria 2', valor: 'R$ 100.41' },
 
   ];
+
+  function createModalRef(componentInstance: object = {}) {
+    return jasmine.createSpyObj<NgbModalRef>(
+      'NgbModalRef',
+      ['close', 'dismiss'],
+      { shown: EMPTY, componentInstance },
+    );
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -53,7 +62,7 @@ describe('Unit Test LancamentosComponent', () => {
     component.barraFerramenta = {
       filterMesAnoService: TestBed.inject(FilterMesAnoService),
       setOnChangeDataMesAno: () => { }
-    } as unknown;
+    } as unknown as BarraFerramentaComponent;
     component.lancamentosData = mockLancamentosData;
     // Os testes exercitam os métodos diretamente; não iniciar o ciclo de vida
     // evita uma requisição HTTP durante a criação do fixture.
@@ -128,7 +137,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open modalform Despesa onClickEdit', () => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickEdit(1, 'Despesa');
@@ -139,7 +148,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open modalform Receita onClickEdit', () => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickEdit(1, 'Receita');
@@ -150,7 +159,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open Modal Confirm Despesa when onClickDelete', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
+    spyOn(component.modalConfirm, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickDelete(1, 'Despesa');
@@ -161,7 +170,7 @@ describe('Unit Test LancamentosComponent', () => {
 
   it('should open Modal Confirm Receita when onClickDelete', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({ shown: { subscribe: () => { } }, componentInstance: {} } as unknown);
+    spyOn(component.modalConfirm, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickDelete(1, 'Receita');

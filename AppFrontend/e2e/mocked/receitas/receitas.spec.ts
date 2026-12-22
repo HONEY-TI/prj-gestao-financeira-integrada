@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { expectGuidAction, prepareFinancialPage } from '../support/financial-page';
+import { expectGuidAction, prepareFinancialPage } from '../../support/financial-page';
 
 test('edita receita usando o Guid real, sem enviar NaN', async ({ page }) => {
   const id = '44444444-4444-4444-4444-444444444444';

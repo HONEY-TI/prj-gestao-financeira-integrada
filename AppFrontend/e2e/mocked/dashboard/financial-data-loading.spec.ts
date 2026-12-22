@@ -49,11 +49,15 @@ const entries = [
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    sessionStorage.setItem('@access-token', 'playwright-test-token');
+    localStorage.setItem('@access-token', 'playwright-test-token');
   });
 
   await page.route('**/api/usuario/GetProfileImage', (route) =>
     route.fulfill({ status: 200, contentType: 'application/octet-stream', body: '' }),
+  );
+
+  await page.route('**/api/usuario/Theme', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) }),
   );
 
   await page.route('**/api/saldo/**', (route) =>

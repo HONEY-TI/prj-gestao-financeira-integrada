@@ -7,10 +7,8 @@
   "remoteUser": "ubuntu",
   "updateRemoteUserUID": false,
   "overrideCommand": false,
-  //"postCreateCommand": "tool-install.sh",
   "postCreateCommand": "tool-install.sh",
   "waitFor": "postCreateCommand",
-  //"postStartCommand": "start.sh",
   "postStartCommand": "start.sh",
   "shutdownAction": "stopCompose",
   "containerEnv": {
@@ -24,7 +22,9 @@
     "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
     "source=${localWorkspaceFolder}/.cache/.xauth-devc,target=/tmp/.xauth-devc,type=bind",
     "type=volume,target=/home/ubuntu/.vscode-server",
-    "source=${localEnv:HOME}/.ssh,target=/home/ubuntu/.ssh,type=bind"
+    "source=${localEnv:HOME}/.ssh/config-container,target=/home/ubuntu/.ssh/config,type=bind,readonly",
+    "source=${localEnv:HOME}/.ssh/id_ed25519_github,target=/home/ubuntu/.ssh/id_ed25519_github,type=bind,readonly"
+
   ],
   "otherPortsAttributes": {
     "onAutoForward": "ignore"

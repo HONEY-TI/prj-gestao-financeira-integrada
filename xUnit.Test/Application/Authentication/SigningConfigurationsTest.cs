@@ -19,7 +19,8 @@ public sealed class SigningConfigurationsTest
         {
             Issuer = "testIssuer",
             Audience = "testAudience",
-            Seconds = 30,
+            AccessToken = new Expiry(0.0003472222222222222222222222m),
+            RefreshToken = new Expiry(0.0006944444444444444444444444m),
             CertificatePath = "certificate/webapi-cert.pfx",
             PrivateKeyPath = Usings.CertificatePassword
         });
@@ -87,7 +88,7 @@ public sealed class SigningConfigurationsTest
         {
             Issuer = "testIssuer",
             Audience = "testAudience",
-            Seconds = 3600 // 1 hour expiration for testing
+            AccessToken = new Expiry(0.0003472222222222222222222222m)
         });
 
         var signingConfigurations = new SigningConfigurations(Usings.GenerateCertificate(), options); var handler = new JwtSecurityTokenHandler();
@@ -105,9 +106,9 @@ public sealed class SigningConfigurationsTest
 
         // Assert
         Assert.NotNull(token);
-        Assert.True(handler.CanReadToken(token));
+        Assert.True(handler.CanReadToken(token.Value));
 
-        var validatedToken = handler.ValidateToken(token, new TokenValidationParameters
+        var validatedToken = handler.ValidateToken(token.Value, new TokenValidationParameters
         {
             ValidateIssuer = true,
             ValidIssuer = options.Value.Issuer,
@@ -120,6 +121,12 @@ public sealed class SigningConfigurationsTest
         }, out _);
 
         Assert.NotNull(validatedToken);
+        Assert.Equal(token.ExpiresAtUtc, new JwtSecurityToken(token.Value).ValidTo);
+        Assert.Equal(DateTimeKind.Utc, token.ExpiresAtUtc.Kind);
+        Assert.InRange(
+            (new JwtSecurityToken(token.Value).ValidTo - new JwtSecurityToken(token.Value).ValidFrom).TotalSeconds,
+            29,
+            31);
     }
 
     [Fact]
@@ -133,8 +140,14 @@ public sealed class SigningConfigurationsTest
         var refreshToken = signingConfigurations.GenerateRefreshToken();
 
         // Assert
-        Assert.False(string.IsNullOrWhiteSpace(refreshToken));
-        Assert.True(handler.CanReadToken(refreshToken));
+        Assert.False(string.IsNullOrWhiteSpace(refreshToken.Value));
+        Assert.True(handler.CanReadToken(refreshToken.Value));
+        Assert.Equal(refreshToken.ExpiresAtUtc, new JwtSecurityToken(refreshToken.Value).ValidTo);
+        Assert.Equal(DateTimeKind.Utc, refreshToken.ExpiresAtUtc.Kind);
+        Assert.InRange(
+            (new JwtSecurityToken(refreshToken.Value).ValidTo - new JwtSecurityToken(refreshToken.Value).ValidFrom).TotalSeconds,
+            59,
+            61);
     }
 
     [Fact]

@@ -3,7 +3,7 @@ import { LayoutComponent } from './layout.component';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { ImagemPerfilService } from '../../services/imagem-perfil';
 import { MenuService } from '../../shared';
@@ -19,6 +19,7 @@ describe('LayoutComponent Unit Test', () => {
 
   beforeEach(() => {
     mockAuthService = jasmine.createSpyObj('AuthService', ['logout']);
+    mockAuthService.logout.and.returnValue(of(undefined));
     mockImagemPerfilService = jasmine.createSpyObj('ImagemPerfilService', ['getImagemPerfilUsuario']);
     mockImagemPerfilService.getImagemPerfilUsuario.and.returnValue(of(new ArrayBuffer(8)));
 
@@ -56,8 +57,8 @@ describe('LayoutComponent Unit Test', () => {
     expect(component.urlPerfilImage).toContain('blob:');
   }));
 
-  it('should set default profile image on error', fakeAsync(() => {
-    mockImagemPerfilService.getImagemPerfilUsuario.and.returnValue(throwError(() => 'Erro'));
+  it('should keep the default profile image when the service has no image', fakeAsync(() => {
+    mockImagemPerfilService.getImagemPerfilUsuario.and.returnValue(of(null));
     component.initialize();
     flush();
     expect(component.urlPerfilImage).toBe('../../../../assets/perfil_static.png');

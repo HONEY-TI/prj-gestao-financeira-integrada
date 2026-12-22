@@ -15,11 +15,11 @@ public sealed class AppHostConnectionStringsIntegrationTests
 
         // Assert
         Assert.Equal(
-            "Data Source=/app/data/DespesasPessoais.db",
+            "Data Source=/workspace/data/GestaoDB.db",
             configuration.GetConnectionString("SqliteConnectionString"));
-        Assert.Equal(
-            "Server=(localdb)\\MSSQLLocalDB;Database=DespesasPessoaisDB;Trusted_Connection=True;",
-            configuration.GetConnectionString("SqlServerConnectionString"));
+        var sqlServerConnectionString = configuration.GetConnectionString("SqlServerConnectionString");
+        Assert.Contains("Server=sqlserver,1433", sqlServerConnectionString);
+        Assert.Contains("Database=GestaoDB", sqlServerConnectionString);
     }
 
     private static string FindAppHostDirectory()
