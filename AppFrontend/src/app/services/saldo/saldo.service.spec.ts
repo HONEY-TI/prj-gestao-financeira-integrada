@@ -1,7 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { CustomInterceptor } from '../../shared/interceptors';
 import { SaldoService } from './saldo.service';
 import { environment } from '../../../environments/environment';
 
@@ -10,9 +8,7 @@ describe('SaldoService Unit Test', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [SaldoService,
-        { provide: HTTP_INTERCEPTORS, useClass: CustomInterceptor, multi: true }
-      ]
+      providers: [SaldoService]
     });
   });
 
