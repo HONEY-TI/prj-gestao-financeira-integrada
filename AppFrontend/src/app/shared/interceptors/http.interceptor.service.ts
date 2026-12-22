@@ -5,6 +5,7 @@ import {
   HttpHandler,
   HttpEvent,
   HttpErrorResponse,
+  HttpContextToken,
 } from '@angular/common/http';
 import { Injector } from '@angular/core';
 import { Observable, catchError, finalize, shareReplay, switchMap, throwError } from 'rxjs';
@@ -12,6 +13,8 @@ import { IAuth } from '../../model';
 import { AcessoService } from '../../services/acesso';
 import { TokenStorageService } from '../../services/auth';
 import { LoadingService } from '../../core/ui/loading/loading.service';
+
+const RETRIED_REQUEST = new HttpContextToken<boolean>(() => false);
 
 @Injectable({
   providedIn: 'root',
@@ -33,8 +36,11 @@ export class CustomInterceptor implements HttpInterceptor {
     return next.handle(modifiedRequest).pipe(
       catchError((error: HttpErrorResponse) => {
         // 🔹 Tenta refresh apenas se for 401 e não for o próprio endpoint de refresh
-        if (error.status === 401 && !isRefreshRequest) {
+        if (error.status === 401 && !isRefreshRequest && !request.context.get(RETRIED_REQUEST)) {
           return this.handleRefreshToken(request, next);
+        }
+        if (isRefreshRequest) {
+          return this.handleRefreshEndpointError(error);
         }
         return this.handleStandardError(error);
       }),
@@ -80,8 +86,6 @@ export class CustomInterceptor implements HttpInterceptor {
       return throwError(() => 'Sessão expirada, faça login novamente.');
     }
 
-    const isRefreshRequest = request.url.includes('/refreshtoken/');
-
     if (!this.refreshInProgress) {
       this.refreshInProgress = true;
       this.refreshCall$ = acessoService.refreshToken(refreshToken).pipe(
@@ -95,22 +99,36 @@ export class CustomInterceptor implements HttpInterceptor {
 
     return this.refreshCall$!.pipe(
       switchMap((auth: IAuth) => {
-        if (!auth?.accessToken) {
+        if (!auth?.authenticated || !auth.accessToken || !auth.refreshToken) {
           throw new Error('Refresh token não renovou a sessão.');
         }
 
         this.tokenService.saveAccessToken(auth.accessToken);
-        if (auth.refreshToken) {
-          this.tokenService.saveRefreshToken(auth.refreshToken);
-        }
-        const req = isRefreshRequest ? request : this.setModifiedRequest(request);
+        this.tokenService.saveRefreshToken(auth.refreshToken);
+        const req = this.setModifiedRequest(
+          request.clone({ context: request.context.set(RETRIED_REQUEST, true) }),
+        );
         return next.handle(req);
       }),
-      catchError(() => {
+      catchError((error: unknown) => {
+        // Keep the refresh token available when the API is unreachable. A
+        // rejected refresh response, or an incomplete response, is terminal.
+        if (error instanceof HttpErrorResponse && error.status === 0) {
+          return throwError(() => error);
+        }
         this.tokenService.signOut();
         return throwError(() => 'Sessão expirada, faça login novamente.');
       }),
     );
+  }
+
+  private handleRefreshEndpointError(error: HttpErrorResponse): Observable<never> {
+    if (error.status === 0) {
+      return throwError(() => error);
+    }
+
+    this.tokenService.signOut();
+    return throwError(() => 'Sessão expirada, faça login novamente.');
   }
 
   /**
