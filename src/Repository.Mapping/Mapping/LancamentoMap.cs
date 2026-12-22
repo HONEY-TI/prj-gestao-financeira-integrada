@@ -12,6 +12,9 @@ public class LancamentoMap : BaseMap<Lancamento, Guid>
     protected override void ConfigureEntity(EntityTypeBuilder<Lancamento> builder)
     {
         builder.ToTable(nameof(Lancamento));
+        builder.Property(l => l.DataCriacao)
+            .HasConversion(new UtcDateTimeConverter())
+            .IsRequired();
         builder.Property(l => l.Valor).HasColumnType("decimal(10, 2)");
         builder.Property(l => l.Descricao).HasMaxLength(100);
         builder.HasOne(l => l.Usuario)
