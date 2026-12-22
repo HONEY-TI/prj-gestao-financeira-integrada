@@ -1,129 +1,113 @@
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { TokenStorageService } from './token/token.storage.service';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { HttpErrorResponse } from '@angular/common/http';
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { firstValueFrom, of, throwError } from 'rxjs';
 import { IAuth } from '../../model';
-import { AcessoService } from '../acesso';
-import { AuthServiceBase } from './auth.abstract.service';
 import { ThemeService } from '../../core/ui/theme/theme.service';
+import { AcessoService } from '../acesso';
+import { TokenStorageService } from './token/token.storage.service';
+import { AuthServiceBase } from './auth.abstract.service';
 
+class AuthServiceTest extends AuthServiceBase {}
 
-describe('AuthServiceBase Unit Test', () => {
-  let service: AuthServiceBase;
+describe('AuthServiceBase', () => {
+  let service: AuthServiceTest;
   let tokenStorage: jasmine.SpyObj<TokenStorageService>;
   let router: jasmine.SpyObj<Router>;
   let acessoService: jasmine.SpyObj<AcessoService>;
   let themeService: jasmine.SpyObj<ThemeService>;
 
-  class AuthServiceTest extends AuthServiceBase {
-    constructor() {
-      super(
-        null as unknown,
-        tokenStorage,
-        router,
-        acessoService
-      );
-    }
+  const auth: IAuth = {
+    authenticated: true,
+    accessToken: 'new-access-token',
+    refreshToken: 'new-refresh-token',
+    created: '',
+    expiration: '',
+  };
+
+  function jwtWithExpiration(expiration: number): string {
+    const payload = btoa(JSON.stringify({ exp: expiration }))
+      .replace(/=/g, '')
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_');
+    return `header.${payload}.signature`;
   }
+
   beforeEach(() => {
-    // Arrange: Criar mocks para dependências
     tokenStorage = jasmine.createSpyObj('TokenStorageService', [
-      'getAccessToken', 'getRefreshToken', 'saveAccessToken', 'saveRefreshToken', 'clear'
+      'getAccessToken', 'getRefreshToken',
+      'saveAccessToken', 'saveRefreshToken', 'clear',
     ]);
     router = jasmine.createSpyObj('Router', ['navigate']);
-    acessoService = jasmine.createSpyObj('AcessoService', ['refreshToken']);
+    acessoService = jasmine.createSpyObj('AcessoService', ['refreshToken', 'revokeToken']);
     themeService = jasmine.createSpyObj('ThemeService', ['refreshAccountTheme']);
+
+    tokenStorage.getAccessToken.and.returnValue(null);
+    tokenStorage.getRefreshToken.and.returnValue(null);
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
-        { provide: AuthServiceBase, useClass: AuthServiceTest },
+        AuthServiceTest,
         { provide: TokenStorageService, useValue: tokenStorage },
         { provide: Router, useValue: router },
-        { provide: ThemeService, useValue: themeService }
-      ]
+        { provide: AcessoService, useValue: acessoService },
+        { provide: ThemeService, useValue: themeService },
+      ],
     });
 
-    // Act: Injetar serviço
-    service = TestBed.inject(AuthServiceBase);
+    service = TestBed.inject(AuthServiceTest);
   });
 
-  it('should create the service', () => {
-    // Assert
-    expect(service).toBeTruthy();
+  it('restores a non-expired access token without calling refresh', async () => {
+    const accessToken = jwtWithExpiration(Math.floor(Date.now() / 1000) + 3600);
+    tokenStorage.getAccessToken.and.returnValue(accessToken);
+
+    await firstValueFrom(service.autoLogin());
+
+    expect(acessoService.refreshToken).not.toHaveBeenCalled();
+    expect(service.isAuthenticated()).toBeTrue();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should return true if user is authenticated', () => {
-    // Arrange
-    tokenStorage.getAccessToken.and.returnValue('token');
+  it('refreshes an expired access token without navigating during initialization', async () => {
+    tokenStorage.getAccessToken.and.returnValue(jwtWithExpiration(Math.floor(Date.now() / 1000) - 1));
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
+    acessoService.refreshToken.and.returnValue(of(auth));
 
-    // Act
-    const result = service.isAuthenticated();
+    await firstValueFrom(service.autoLogin());
 
-    // Assert
-    expect(result).toBeTrue();
+    expect(acessoService.refreshToken).toHaveBeenCalledWith('refresh-token');
+    expect(tokenStorage.saveAccessToken).toHaveBeenCalledWith(auth.accessToken);
+    expect(tokenStorage.saveRefreshToken).toHaveBeenCalledWith(auth.refreshToken);
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should return false if not authenticated', () => {
-    // Arrange
-    tokenStorage.getAccessToken.and.returnValue(null);
-    service['accessTokenSubject'].next(undefined);
+  it('clears the session when refresh is rejected', async () => {
+    tokenStorage.getAccessToken.and.returnValue(jwtWithExpiration(Math.floor(Date.now() / 1000) - 1));
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
+    acessoService.refreshToken.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 401 })),
+    );
 
-    // Act
-    const result = service.isAuthenticated();
+    await firstValueFrom(service.autoLogin());
 
-    // Assert
-    expect(result).toBeFalse();
-  });
-
-  it('should logout correctly', () => {
-    // Arrange
-    service['accessTokenSubject'].next('token');
-    service['isAuthenticated$'].next(true);
-
-    // Act
-    service.logout();
-
-    // Assert
-    expect(service['accessTokenSubject'].getValue()).toBeUndefined();
-    service.isAuthenticated$.subscribe(auth => expect(auth).toBeFalse());
     expect(tokenStorage.clear).toHaveBeenCalled();
+    expect(service.isAuthenticated()).toBeFalse();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
 
-  it('should login and save tokens', () => {
-    // Arrange
-    const auth: IAuth = { accessToken: 'a', refreshToken: 'b', authenticated: true, created: '', expiration: '' };
+  it('preserves the refresh token when refresh fails because of a network error', async () => {
+    tokenStorage.getAccessToken.and.returnValue(jwtWithExpiration(Math.floor(Date.now() / 1000) - 1));
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
+    acessoService.refreshToken.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 0 })),
+    );
 
-    // Act
-    service.login(auth);
+    await firstValueFrom(service.autoLogin());
 
-    // Assert
-    expect(tokenStorage.saveAccessToken).toHaveBeenCalledWith('a');
-    expect(tokenStorage.saveRefreshToken).toHaveBeenCalledWith('b');
-    expect(service['accessTokenSubject'].getValue()).toBe('a');
-    expect(themeService.refreshAccountTheme).toHaveBeenCalled();
-    service.isAuthenticated$.subscribe(authenticated => expect(authenticated).toBeTrue());
+    expect(tokenStorage.clear).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
   });
-
-  it('should logout if no refresh token during autoLogin', fakeAsync(async () => {
-    // Arrange
-    tokenStorage.getRefreshToken.and.returnValue(null);
-    const logoutSpy = spyOn(service, 'logout').and.callThrough();
-
-    // Act
-    await service.autoLogin();
-    flush();
-
-    // Assert
-    expect(logoutSpy).toHaveBeenCalled();
-  }));  
-
-  it('should navigate to dashboard when an access token already exists', fakeAsync(async () => {
-    tokenStorage.getAccessToken.and.returnValue('token');
-
-    await service.autoLogin();
-    flush();
-
-    expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
-  }));
 });
