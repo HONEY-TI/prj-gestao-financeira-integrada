@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { BehaviorSubject, catchError, defer, finalize, Observable, of, shareReplay, switchMap } from 'rxjs';
+import { catchError, defer, finalize, Observable, of, shareReplay, switchMap } from 'rxjs';
 import { TokenStorageService } from './token/token.storage.service';
 import { IAuth } from '../../model';
 import { HttpClient } from '@angular/common/http';
@@ -10,29 +10,12 @@ import { ThemeService } from '../../core/ui/theme/theme.service';
 @Injectable({ providedIn: 'root' })
 
 export abstract class AuthServiceBase {
-  public accessTokenSubject = new BehaviorSubject<string | undefined>(undefined);
-  isAuthenticated$ = new BehaviorSubject<boolean>(false);
   protected route: string = 'api/Acesso'
   protected httpClient: HttpClient = inject(HttpClient);
   protected tokenStorage: TokenStorageService = inject(TokenStorageService);
   public acessoService: AcessoService = inject(AcessoService);
   private themeService: ThemeService = inject(ThemeService);
   private autoLogin$?: Observable<void>;
-
-  constructor() {
-    const token = this.tokenStorage.getAccessToken();
-    if (token && !this.isTokenExpired(token)) {
-      this.accessTokenSubject.next(token);
-      this.isAuthenticated$.next(true);
-    } else {
-      this.accessTokenSubject.next(undefined);
-      this.isAuthenticated$.next(false);
-    }
-  }
-
-  get accessToken$(): Observable<string | undefined> {
-    return this.accessTokenSubject.asObservable();
-  }
 
   login(auth: IAuth): void {
     if (!auth.authenticated || !auth.accessToken || !auth.refreshToken) {
@@ -45,8 +28,6 @@ export abstract class AuthServiceBase {
     this.tokenStorage.clear();
     this.tokenStorage.saveAccessToken(auth.accessToken);
     this.tokenStorage.saveRefreshToken(auth.refreshToken);
-    this.accessTokenSubject.next(auth.accessToken);
-    this.isAuthenticated$.next(true);
     this.themeService.refreshAccountTheme();
   }
 
@@ -64,15 +45,12 @@ export abstract class AuthServiceBase {
   private restoreSession(): Observable<void> {
     const accessToken = this.tokenStorage.getAccessToken();
     if (accessToken && !this.isTokenExpired(accessToken)) {
-      this.accessTokenSubject.next(accessToken);
-      this.isAuthenticated$.next(true);
+      this.themeService.refreshAccountTheme();
       return of(undefined);
     }
 
     // O access token expirado não deve ser reutilizado, mas o refresh token
     // permanece disponível para obter uma nova sessão.
-    if (accessToken) this.accessTokenSubject.next(undefined);
-
     const refreshToken = this.tokenStorage.getRefreshToken();
     if (!refreshToken) {
       this.clearSession();
@@ -85,11 +63,7 @@ export abstract class AuthServiceBase {
           throw new Error('Refresh token não renovou a sessão.');
         }
 
-        this.tokenStorage.saveAccessToken(result.accessToken);
-        this.tokenStorage.saveRefreshToken(result.refreshToken);
-        this.accessTokenSubject.next(result.accessToken);
-        this.isAuthenticated$.next(true);
-        this.themeService.refreshAccountTheme();
+        this.login(result);
         return of(undefined);
       }),
       catchError((error: unknown) => {
@@ -97,7 +71,6 @@ export abstract class AuthServiceBase {
         // restored when the API becomes available again. The interceptor keeps
         // this error as an HttpErrorResponse with status 0.
         if (error instanceof HttpErrorResponse && error.status === 0) {
-          this.isAuthenticated$.next(false);
           return of(undefined);
         }
 
@@ -127,10 +100,11 @@ export abstract class AuthServiceBase {
 
   logout(): Observable<void> {
     const accessToken = this.tokenStorage.getAccessToken();
+    const refreshToken = this.tokenStorage.getRefreshToken();
 
-    if (accessToken && this.acessoService?.revokeToken) {
+    if ((accessToken || refreshToken) && this.acessoService?.revokeToken) {
       return this.acessoService
-        .revokeToken()
+        .revokeToken(refreshToken ?? undefined)
         .pipe(
           catchError(() => of(undefined)),
           finalize(() => this.clearSession()),
@@ -142,13 +116,11 @@ export abstract class AuthServiceBase {
   }
 
   private clearSession(): void {
-    this.accessTokenSubject.next(undefined);
-    this.isAuthenticated$.next(false);
     this.tokenStorage.clear();
   }
 
   isAuthenticated(): boolean {
-    const token = this.accessTokenSubject.getValue() ?? this.tokenStorage.getAccessToken();
+    const token = this.tokenStorage.getAccessToken();
     return !!token && !this.isTokenExpired(token);
   }
 }
