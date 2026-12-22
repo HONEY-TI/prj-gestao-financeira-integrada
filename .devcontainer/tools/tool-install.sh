@@ -32,10 +32,10 @@ main() {
 
     if [[ ${#tools[@]} -eq 0 ]]; then
         tools=(
-            tool-playwright
             tool-codex
             tool-antigravity            
             tool-copilot            
+            
         )
     fi
 
