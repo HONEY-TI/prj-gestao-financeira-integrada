@@ -40,6 +40,12 @@ describe('TokenStorageService', () => {
     expect(document.cookie).toContain('_gi_refresh_token=refresh123');
   });
 
+  it('should read refresh tokens persisted under the previous cookie name', () => {
+    document.cookie = 'refresh-token=legacy-refresh123; path=/';
+
+    expect(service.getRefreshToken()).toBe('legacy-refresh123');
+  });
+
   it('should clear session and remove refresh token', () => {
     service.saveAccessToken('access123');
     service.saveRefreshToken('refresh123');
@@ -48,6 +54,18 @@ describe('TokenStorageService', () => {
     expect(service.getRefreshToken()).toBeNull();
     expect(localStorage.getItem('@access-token')).toBeNull();
     expect(service.getRefreshToken()).toBeNull();
+  });
+
+  it('should leave the independent theme cookie untouched when clearing tokens', () => {
+    document.cookie = '_gi_theme=dark; path=/';
+    service.saveAccessToken('access123');
+    service.saveRefreshToken('refresh123');
+
+    service.clear();
+
+    expect(service.getAccessToken()).toBeNull();
+    expect(service.getRefreshToken()).toBeNull();
+    expect(document.cookie).toContain('_gi_theme=dark');
   });
 
   it('should sign out and clear stored tokens', () => {
