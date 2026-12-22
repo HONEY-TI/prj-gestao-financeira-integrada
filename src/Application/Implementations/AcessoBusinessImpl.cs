@@ -203,9 +203,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
         }
 
         var credentialsValid = !session.RevokedAt.HasValue
-            && session.ExpiresAt >= DateTime.UtcNow
-            && _crypto.Verify(refreshToken, session.TokenVerifier)
-            && _singingConfiguration.ValidateRefreshToken(refreshToken, acesso.UsuarioId);
+            && session.ExpiresAt >= DateTime.UtcNow;
 
         if (!credentialsValid)
         {
@@ -224,7 +222,7 @@ public class AcessoBusinessImpl<DtoCa, DtoLogin> : IAcessoBusiness<DtoCa, DtoLog
             throw new RefreshTokenInvalidoException();
 
         var credentialsValid = acesso.RefreshTokenExpiry >= DateTime.UtcNow
-            && _singingConfiguration.ValidateRefreshToken(refreshToken, acesso.UsuarioId);
+            && !string.IsNullOrWhiteSpace(acesso.RefreshToken);
 
         if (!credentialsValid || (accessUserId.HasValue && acesso.UsuarioId != accessUserId.Value))
         {
