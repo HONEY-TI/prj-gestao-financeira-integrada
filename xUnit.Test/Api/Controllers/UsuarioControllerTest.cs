@@ -69,8 +69,8 @@ public sealed class UsuarioControllerTest
         _mockUsuarioBusiness.Verify(b => b.Update(It.IsAny<UsuarioDto>()), Times.Once);
     }
 
-    [Fact(Skip = "Disabled Implemntação  removida do código")]
-    public async Task Put_Should_Returns_BadRequest_When_Telefone_IsNull()
+    [Fact]
+    public async Task Put_Should_Propagate_Business_Exception_When_Telefone_IsNull()
     {
         var usaurios = UsuarioFaker.Instance.GetNewFakersUsuarios(10);
         
@@ -79,79 +79,55 @@ public sealed class UsuarioControllerTest
         var usauriosDtos = _mapper.Map<List<UsuarioDto>>(usaurios);
         Guid idUsuario = usuarioDto.Id.Value;
         Usings.SetupBearerToken(idUsuario, _usuarioController);
-        _mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).Throws(new ArgumentException("Erro ao atualizar Usuário!"));
+        _mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).ThrowsAsync(new ArgumentException("Erro ao atualizar Usuário!"));
 
-        // Act
-        var result = await _usuarioController.Put(usuarioDto) as ObjectResult;
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<BadRequestObjectResult>(result);
-        var message = result.Value;
-        Assert.Equal("Erro ao atualizar Usuário!", message);
-        _mockUsuarioBusiness.Verify(b => b.Update(It.IsAny<UsuarioDto>()), Times.AtLeastOnce);
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => _usuarioController.Put(usuarioDto));
+        Assert.Equal("Erro ao atualizar Usuário!", exception.Message);
+        _mockUsuarioBusiness.Verify(b => b.Update(It.IsAny<UsuarioDto>()), Times.Once);
     }
 
-    [Fact(Skip = "Disabled Implemntação  removida do código")]
-    public async Task Put_Should_Returns_BadRequest_When_Email_IsNull()
+    [Fact]
+    public async Task Put_Should_Propagate_Business_Exception_When_Email_IsNull()
     {
         // Arrange
         var usuarioDto = _usuarioDtos.First();
         usuarioDto.Email = string.Empty;
         Guid idUsuario = usuarioDto.Id.Value;
         Usings.SetupBearerToken(idUsuario, _usuarioController);
-        _mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).Throws(new ArgumentException("Campo Login não pode ser em branco"));
+        _mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).ThrowsAsync(new ArgumentException("Campo Login não pode ser em branco"));
 
-        // Act
-        var result = await _usuarioController.Put(usuarioDto) as ObjectResult;
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<BadRequestObjectResult>(result);
-        var message = result.Value;
-        Assert.Equal("Campo Login não pode ser em branco", message);
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => _usuarioController.Put(usuarioDto));
+        Assert.Equal("Campo Login não pode ser em branco", exception.Message);
         _mockUsuarioBusiness.Verify(b => b.Update(It.IsAny<UsuarioDto>()), Times.Once);
     }
 
-    [Fact(Skip = "Disabled Implemntação  removida do código")]
-    public async Task Put_Should_Returns_BadRequest_When_Email_IsNullOrWhiteSpace()
+    [Fact]
+    public async Task Put_Should_Propagate_Business_Exception_When_Email_IsWhitespace()
     {
         // Arrange
         var usuarioDto = _usuarioDtos.First();
         usuarioDto.Email = " ";
         Guid idUsuario = usuarioDto.Id.Value;
         Usings.SetupBearerToken(idUsuario, _usuarioController);
-        _mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).Throws(new ArgumentException("Campo Login não pode ser em branco"));
+        _mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).ThrowsAsync(new ArgumentException("Campo Login não pode ser em branco"));
 
-        // Act
-        var result = await _usuarioController.Put(usuarioDto) as ObjectResult;
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<BadRequestObjectResult>(result);
-        var message = result.Value;
-        Assert.Equal("Campo Login não pode ser em branco", message);
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => _usuarioController.Put(usuarioDto));
+        Assert.Equal("Campo Login não pode ser em branco", exception.Message);
         _mockUsuarioBusiness.Verify(b => b.Update(It.IsAny<UsuarioDto>()), Times.Once);
     }
 
-    [Fact(Skip = "Disabled Implemntação  removida do código")]
-    public async Task Put_Should_Returns_BadRequest_When_Email_IsInvalid()
+    [Fact]
+    public async Task Put_Should_Propagate_Business_Exception_When_Email_IsInvalid()
     {
         // Arrange
         var usuarioDto = _usuarioDtos.First();
         usuarioDto.Email = "invalidEmail.com";
         Guid idUsuario = usuarioDto.Id.Value;
         Usings.SetupBearerToken(idUsuario, _usuarioController);
-        //_mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).Throws(new ArgumentException("Email inválido!"));
+        _mockUsuarioBusiness.Setup(business => business.Update(It.IsAny<UsuarioDto>())).ThrowsAsync(new ArgumentException("Email inválido!"));
 
-        // Act
-        var result = await _usuarioController.Put(usuarioDto) as ObjectResult;
-
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<BadRequestObjectResult>(result);
-        var message = result.Value;
-        Assert.Equal("Email inválido!", message);
+        var exception = await Assert.ThrowsAsync<ArgumentException>(() => _usuarioController.Put(usuarioDto));
+        Assert.Equal("Email inválido!", exception.Message);
         _mockUsuarioBusiness.Verify(b => b.Update(It.IsAny<UsuarioDto>()), Times.Once);
     }
 
