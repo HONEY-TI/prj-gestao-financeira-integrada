@@ -41,6 +41,8 @@ public sealed class LancamentoParserTest
             Assert.NotNull(receitaIdProperty);
             Assert.NotNull(dataProperty);
             Assert.NotNull(dataCriacaoProperty);
+            Assert.IsType<UtcDateTimeConverter>(dataCriacaoProperty.GetValueConverter());
+            Assert.Null(dataProperty.GetValueConverter());
             Assert.NotNull(valorProperty);
             Assert.NotNull(descricaoProperty);
 
