@@ -7,10 +7,8 @@
   "remoteUser": "ubuntu",
   "updateRemoteUserUID": false,
   "overrideCommand": false,
-  //"postCreateCommand": "tool-install.sh",
   "postCreateCommand": "tool-install.sh",
   "waitFor": "postCreateCommand",
-  //"postStartCommand": "start.sh",
   "postStartCommand": "start.sh",
   "shutdownAction": "stopCompose",
   "containerEnv": {
