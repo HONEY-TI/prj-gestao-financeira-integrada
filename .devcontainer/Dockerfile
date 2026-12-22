@@ -9,12 +9,16 @@ ENV WORKSPACE=${WORKSPACE}
 # STEP 1 - Ambiente
 # =============================================================================
 ENV DEBIAN_FRONTEND=noninteractive
+ENV CHROME_BIN=/usr/bin/chromium
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+
 
 # =============================================================================
 # STEP 2 - Dependências mínimas do Chromium Headless Shell (sem UI)
 # =============================================================================
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
+        chromium \
         nano \
         xterm \
         xauth \
