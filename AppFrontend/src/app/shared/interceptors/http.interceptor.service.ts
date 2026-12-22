@@ -30,7 +30,7 @@ export class CustomInterceptor implements HttpInterceptor {
     this.showLoader();
 
     // 🔹 Identifica se a requisição é para refresh token
-    const isRefreshRequest = request.url.includes('/refreshtoken/');
+    const isRefreshRequest = request.url.toLowerCase().includes('/refreshtoken');
     const modifiedRequest = isRefreshRequest ? request : this.setModifiedRequest(request);
 
     return next.handle(modifiedRequest).pipe(
