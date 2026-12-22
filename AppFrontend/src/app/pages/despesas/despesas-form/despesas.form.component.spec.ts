@@ -91,7 +91,7 @@ describe('Unit Test DespesasFormComponent', () => {
       dataVencimento: null,
       categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 1 }
     };
-    const despesaPostServiceSpy = spyOn(despesaService, 'postDespesa').and.returnValue(of({ message: true }));
+    const despesaPostServiceSpy = spyOn(despesaService, 'postDespesa').and.returnValue(of(despesa));
     const modalCloseSpy = spyOn(component.activeModal, 'close').and.callThrough();
     const alertOpenSpy = spyOn(TestBed.inject(AlertComponent), 'open');
     spyOn(component, 'onSaveClick').and.callThrough();
@@ -147,7 +147,7 @@ describe('Unit Test DespesasFormComponent', () => {
       dataVencimento: null,
       categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 1 }
     };
-    const despesaPutServiceSpy = spyOn(despesaService, 'putDespesa').and.returnValue(of({ message: true, despesa: mockDespesa }));
+    const despesaPutServiceSpy = spyOn(despesaService, 'putDespesa').and.returnValue(of(mockDespesa));
     const modalCloseSpy = spyOn(component.activeModal, 'close').and.callThrough();
     const alertOpenSpy = spyOn(TestBed.inject(AlertComponent), 'open');
     spyOn(component, 'onSaveClick').and.callThrough();
@@ -211,7 +211,7 @@ describe('Unit Test DespesasFormComponent', () => {
   it('should execute editDespesa and setFormDespesas', fakeAsync(() => {
     // Arrange
     const mockDespesa: IDespesa = mockDespesas[0];
-    const mockResponse: unknown =  mockDespesa;
+    const mockResponse: IDespesa = mockDespesa;
     const getDespesasById = spyOn(despesaService, 'getDespesaById').and.returnValue(from(Promise.resolve(mockResponse)));
     const editDespesa = spyOn(component, 'editDespesa').and.callThrough();
 
