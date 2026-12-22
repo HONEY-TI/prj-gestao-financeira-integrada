@@ -9,14 +9,17 @@ namespace xUnit.Test.Repository.Persistency.Implementations.Fixtures;
 
 public sealed class AcessoRepositorioFixture : IDisposable
 {
+    public DbContextOptions<RegisterContext> Options { get; }
     public RegisterContext Context { get; private set; }
     public Mock<AcessoRepositorioImpl> Repository { get; private set; }
     public Mock<IAcessoRepositorioImpl> MockRepository { get; private set; }
 
     public AcessoRepositorioFixture()
     {
-        var options = new DbContextOptionsBuilder<RegisterContext>().UseInMemoryDatabase(databaseName: "AcessoRepositorioImpl_Test").Options;
-        Context = new RegisterContext(options, DatabaseProvider.MySql,  Usings.GetLogerFactory());
+        Options = new DbContextOptionsBuilder<RegisterContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+        Context = new RegisterContext(Options, DatabaseProvider.MySql, Usings.GetLogerFactory());
         Context.PerfilUsuario.Add(new PerfilUsuario(PerfilUsuario.Perfil.Admin));
         Context.PerfilUsuario.Add(new PerfilUsuario(PerfilUsuario.Perfil.User));
         Context.TipoCategoria.Add(new TipoCategoria(1));
