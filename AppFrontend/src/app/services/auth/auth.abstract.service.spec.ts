@@ -1,3 +1,4 @@
+import { Injectable } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -9,6 +10,7 @@ import { AcessoService } from '../acesso';
 import { TokenStorageService } from './token/token.storage.service';
 import { AuthServiceBase } from './auth.abstract.service';
 
+@Injectable()
 class AuthServiceTest extends AuthServiceBase {}
 
 describe('AuthServiceBase', () => {
@@ -45,6 +47,8 @@ describe('AuthServiceBase', () => {
 
     tokenStorage.getAccessToken.and.returnValue(null);
     tokenStorage.getRefreshToken.and.returnValue(null);
+    tokenStorage.clear.and.callFake(() => tokenStorage.getAccessToken.and.returnValue(null));
+    tokenStorage.saveAccessToken.and.callFake((token) => tokenStorage.getAccessToken.and.returnValue(token));
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
@@ -68,6 +72,7 @@ describe('AuthServiceBase', () => {
 
     expect(acessoService.refreshToken).not.toHaveBeenCalled();
     expect(service.isAuthenticated()).toBeTrue();
+    expect(themeService.refreshAccountTheme).toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -84,6 +89,37 @@ describe('AuthServiceBase', () => {
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
+  it('clears the session without refreshing when the refresh token is missing', async () => {
+    tokenStorage.getAccessToken.and.returnValue(jwtWithExpiration(Math.floor(Date.now() / 1000) - 1));
+
+    await firstValueFrom(service.autoLogin());
+
+    expect(acessoService.refreshToken.calls.count()).toBe(0);
+    expect(tokenStorage.clear.calls.count()).toBe(1);
+    expect(service.isAuthenticated()).toBeFalse();
+  });
+
+  it('clears the session when refresh returns an incomplete authentication', async () => {
+    tokenStorage.getAccessToken.and.returnValue(jwtWithExpiration(Math.floor(Date.now() / 1000) - 1));
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
+    acessoService.refreshToken.and.returnValue(of({ ...auth, refreshToken: '' }));
+
+    await firstValueFrom(service.autoLogin());
+
+    expect(tokenStorage.clear.calls.count()).toBe(1);
+    expect(tokenStorage.saveAccessToken.calls.count()).toBe(0);
+    expect(tokenStorage.saveRefreshToken.calls.count()).toBe(0);
+    expect(service.isAuthenticated()).toBeFalse();
+  });
+
+  it('persists tokens when logging in', () => {
+    service.login(auth);
+
+    expect(service.isAuthenticated()).toBeTrue();
+    expect(tokenStorage.saveAccessToken).toHaveBeenCalledWith(auth.accessToken);
+    expect(tokenStorage.saveRefreshToken).toHaveBeenCalledWith(auth.refreshToken);
+  });
+
   it('clears the session when refresh is rejected', async () => {
     tokenStorage.getAccessToken.and.returnValue(jwtWithExpiration(Math.floor(Date.now() / 1000) - 1));
     tokenStorage.getRefreshToken.and.returnValue('refresh-token');
@@ -96,6 +132,27 @@ describe('AuthServiceBase', () => {
     expect(tokenStorage.clear).toHaveBeenCalled();
     expect(service.isAuthenticated()).toBeFalse();
     expect(router.navigate).not.toHaveBeenCalled();
+  });
+
+  it('revokes the refresh session and clears local tokens on logout', async () => {
+    tokenStorage.getAccessToken.and.returnValue('access-token');
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
+    acessoService.revokeToken.and.returnValue(of(undefined));
+
+    await firstValueFrom(service.logout());
+
+    expect(acessoService.revokeToken).toHaveBeenCalledWith('refresh-token');
+    expect(tokenStorage.clear.calls.count()).toBe(1);
+  });
+
+  it('revokes the refresh session on logout when the access token is missing', async () => {
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
+    acessoService.revokeToken.and.returnValue(of(undefined));
+
+    await firstValueFrom(service.logout());
+
+    expect(acessoService.revokeToken).toHaveBeenCalledWith('refresh-token');
+    expect(tokenStorage.clear.calls.count()).toBe(1);
   });
 
   it('preserves the refresh token when refresh fails because of a network error', async () => {
