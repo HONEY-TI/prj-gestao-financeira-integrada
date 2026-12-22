@@ -225,12 +225,13 @@ public sealed class AcessoBusinessImplTest
         Assert.NotEqual(firstLogin.RefreshToken, secondLogin.RefreshToken);
         Assert.Equal(2, sessions.Count);
         Assert.NotEqual(sessions[0].Id, sessions[1].Id);
-        Assert.True(_crypto.Verify(firstLogin.RefreshToken, sessions[0].TokenVerifier));
-        Assert.True(_crypto.Verify(secondLogin.RefreshToken, sessions[1].TokenVerifier));
-        Assert.NotEqual(firstLogin.RefreshToken, sessions[0].TokenVerifier);
-        Assert.NotEqual(secondLogin.RefreshToken, sessions[1].TokenVerifier);
-        Assert.True(_singingConfiguration.ValidateRefreshToken(firstLogin.RefreshToken, acesso.UsuarioId));
-        Assert.True(_singingConfiguration.ValidateRefreshToken(secondLogin.RefreshToken, acesso.UsuarioId));
+        Assert.Equal(
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(firstLogin.RefreshToken))),
+            sessions[0].TokenHash);
+        Assert.Equal(
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(secondLogin.RefreshToken))),
+            sessions[1].TokenHash);
+        Assert.All(sessions, session => Assert.True(session.ExpiresAt > DateTime.UtcNow));
     }
 
     [Fact]
@@ -259,9 +260,37 @@ public sealed class AcessoBusinessImplTest
         Assert.True(result.Authenticated);
         Assert.NotEqual(refreshToken, result.RefreshToken);
         Assert.Equal(sessionId, session.Id);
-        Assert.True(_crypto.Verify(result.RefreshToken, session.TokenVerifier));
+        Assert.Equal(
+            Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(result.RefreshToken))),
+            session.TokenHash);
+        Assert.True(session.ExpiresAt > DateTime.UtcNow);
         _repositorioMock.Verify(repo => repo.UpdateRefreshTokenSession(session), Times.Once);
         _repositorioMock.Verify(repo => repo.FindByRefreshToken(It.IsAny<string>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ValidateCredentials_Should_Reject_Expired_Refresh_Session_From_Database()
+    {
+        var acesso = AcessoFaker.Instance.GetNewFaker();
+        var refreshToken = _singingConfiguration.GenerateRefreshToken(acesso.UsuarioId);
+        var session = new RefreshTokenSession
+        {
+            AcessoId = acesso.Id,
+            Acesso = acesso,
+            TokenHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken))),
+            TokenVerifier = _crypto.Encrypt(refreshToken),
+            ExpiresAt = DateTime.UtcNow.AddSeconds(-1),
+        };
+
+        _repositorioMock
+            .Setup(repo => repo.FindRefreshTokenSession(session.TokenHash))
+            .ReturnsAsync(session);
+
+        await Assert.ThrowsAsync<RefreshTokenInvalidoException>(
+            () => _acessoBusiness.ValidateCredentials(refreshToken, acesso.UsuarioId));
+
+        _repositorioMock.Verify(repo => repo.RevokeRefreshTokenSession(session.Id), Times.Once);
+        _repositorioMock.Verify(repo => repo.UpdateRefreshTokenSession(It.IsAny<RefreshTokenSession>()), Times.Never);
     }
 
     [Fact]
