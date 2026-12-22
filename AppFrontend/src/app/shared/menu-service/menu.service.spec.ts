@@ -33,7 +33,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('Home');
     expect(router.navigate).toHaveBeenCalledWith(['/home']);
   });
 
@@ -46,7 +46,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('dashboard');
     expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
   });
 
@@ -59,7 +59,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('categoria');
     expect(router.navigate).toHaveBeenCalledWith(['/categoria']);
   });
 
@@ -72,7 +72,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('despesa');
     expect(router.navigate).toHaveBeenCalledWith(['/despesa']);
   });
 
@@ -85,7 +85,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('receita');
     expect(router.navigate).toHaveBeenCalledWith(['/receita']);
   });
 
@@ -98,7 +98,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('lançamento');
     expect(router.navigate).toHaveBeenCalledWith(['/lancamento']);
   });
 
@@ -111,7 +111,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('perfil');
     expect(router.navigate).toHaveBeenCalledWith(['/perfil']);
   });
 
@@ -124,7 +124,7 @@ describe('MenuService', () => {
 
     // Assert
     expect(menuService.menuSelecionado).toBe(menu);
-    expect(menuService.menu).toBe('');
+    expect(menuService.menu).toBe('configuracoes');
     expect(router.navigate).toHaveBeenCalledWith(['/configuracoes']);
   });
 
@@ -136,7 +136,8 @@ describe('MenuService', () => {
     menuService.setMenuSelecionado(menu);
 
     // Assert
-    expect(menuService.menuSelecionado).toBe(0);
-    expect(router.navigate).toHaveBeenCalled();
+    expect(menuService.menuSelecionado).toBe(menu);
+    expect(menuService.menu).toBe('**');
+    expect(router.navigate).toHaveBeenCalledWith(['/dashboard']);
   });
 });
