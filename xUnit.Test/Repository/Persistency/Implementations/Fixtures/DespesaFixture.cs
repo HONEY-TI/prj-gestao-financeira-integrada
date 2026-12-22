@@ -30,7 +30,7 @@ public sealed class DespesaFixture : IDisposable
             despesa.Usuario = usuario;
             despesa.UsuarioId = usuario.Id;
             despesa.Categoria = Context.Categoria.FirstOrDefault(c => c.Usuario.Id == usuario.Id && c.TipoCategoria == (int)TipoCategoria.CategoriaType.Despesa);
-            despesa.CategoriaId = despesa.Categoria.Id;
+            despesa.CategoriaId = despesa.Categoria!.Id;
         }
         Context.AddRange(despesas);
         Context.SaveChanges();
