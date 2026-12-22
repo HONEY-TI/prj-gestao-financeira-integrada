@@ -7,6 +7,6 @@ public interface ISigningConfigurations
 {
     public SecurityKey? Key { get; }
     public TokenOptions TokenOptions { get; }
-    string CreateAccessToken(ClaimsIdentity identity);
-    string GenerateRefreshToken(Guid? userId = null);
+    SignedToken CreateAccessToken(ClaimsIdentity identity);
+    SignedToken GenerateRefreshToken(Guid? userId = null);
 }
