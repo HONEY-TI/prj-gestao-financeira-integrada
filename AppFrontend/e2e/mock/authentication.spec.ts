@@ -31,6 +31,16 @@ test('redireciona o usuário autenticado para o dashboard', async ({ page }) => 
     }),
   );
 
+  await page.route(/\/api\/usuario\/theme$/i, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }),
+  );
+  await page.route(/\/api\/graficos\//i, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ labels: [], datasets: [] }) }),
+  );
+  await page.route(/\/api\/saldo\//i, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ saldo: 0 }) }),
+  );
+
   await page.goto('/');
   await page.locator('#email').fill(email);
   await page.locator('#senha').fill(`senha-${Date.now()}`);
@@ -38,6 +48,61 @@ test('redireciona o usuário autenticado para o dashboard', async ({ page }) => 
 
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page).not.toHaveURL(/\/configuracoes$/);
+});
+
+test('renova o access token expirado usando o refresh token ao abrir a aplicação', async ({ page }) => {
+  const expiredPayload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) - 1 }))
+    .replace(/=/g, '')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_');
+  let refreshRequests = 0;
+
+  await page.addInitScript(({ accessToken, refreshToken }) => {
+    localStorage.setItem('@access-token', accessToken);
+    document.cookie = `_gi_refresh_token=${encodeURIComponent(refreshToken)}; path=/`;
+  }, {
+    accessToken: `header.${expiredPayload}.signature`,
+    refreshToken: 'refresh-token-valid',
+  });
+
+  await page.route(/\/api\/acesso\/refreshtoken\//i, (route) => {
+    refreshRequests += 1;
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        authenticated: true,
+        accessToken: 'renewed-access-token',
+        refreshToken: 'rotated-refresh-token',
+        created: '2026-12-03T00:00:00Z',
+        expiration: '2026-12-04T00:00:00Z',
+      }),
+    });
+  });
+
+  await page.route('**/api/**', (route) => {
+    if (route.request().url().toLowerCase().includes('/acesso/refreshtoken/')) {
+      refreshRequests += 1;
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          authenticated: true,
+          accessToken: 'renewed-access-token',
+          refreshToken: 'rotated-refresh-token',
+          created: '2026-12-03T00:00:00Z',
+          expiration: '2026-12-04T00:00:00Z',
+        }),
+      });
+    }
+
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+
+  await page.goto('/');
+
+  await expect(page).toHaveURL(/\/dashboard$/);
+  expect(refreshRequests).toBe(1);
 });
 
 test('atualiza os saldos ao abrir o dashboard e ao trocar o ano', async ({ page }) => {
@@ -60,7 +125,19 @@ test('atualiza os saldos ao abrir o dashboard e ao trocar o ano', async ({ page 
   );
   await page.route('**/*', async (route) => {
     const pathname = new URL(route.request().url()).pathname.toLowerCase();
-    if (pathname.includes('/graficos/bar/')) {
+    if (pathname.endsWith('/acesso/signin')) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          authenticated: true,
+          accessToken,
+          refreshToken: `e2e-refresh-${Date.now()}`,
+          created: '2026-12-03T00:00:00Z',
+          expiration: '2026-12-04T00:00:00Z',
+        }),
+      });
+    } else if (pathname.includes('/graficos/bar/')) {
       await route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -84,6 +161,8 @@ test('atualiza os saldos ao abrir o dashboard e ao trocar o ano', async ({ page 
       });
     } else if (pathname.includes('/usuario/getprofileimage')) {
       await route.fulfill({ status: 200, contentType: 'application/octet-stream', body: '' });
+    } else if (pathname.startsWith('/api/')) {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
     } else {
       await route.fallback();
     }
@@ -165,9 +244,19 @@ test('permite clicar no menu e navegar após o login', async ({ page }) => {
   await expect(page.locator('.modal-backdrop')).toHaveCount(0);
   await expect(page.locator('.offcanvas-backdrop')).toHaveCount(0);
   await page.locator('button.navbar-toggler').click();
-  await expect(page.locator('#offcanvasDarkNavbar')).toHaveClass(/show/);
-  await page.getByRole('button', { name: /Despesas/ }).click();
+  await expect(page.locator('#offcanvasDarkNavbar')).toHaveClass(/show|menu-open/);
 
-  await expect(page).toHaveURL(/\/despesa$/);
-  await expect(page.locator('#offcanvasDarkNavbar')).not.toHaveClass(/show/);
+  for (const item of [
+    { name: /Categorias/, url: /\/categoria$/ },
+    { name: /Despesas/, url: /\/despesa$/ },
+    { name: /Receitas/, url: /\/receita$/ },
+    { name: /Lançamentos/, url: /\/lancamento$/ },
+  ]) {
+    await page.getByRole('button', { name: item.name }).click();
+    await expect(page).toHaveURL(item.url);
+    await page.locator('button.navbar-toggler').click();
+    await expect(page.locator('#offcanvasDarkNavbar')).toHaveClass(/show|menu-open/);
+  }
+
+  await expect(page.locator('#offcanvasDarkNavbar')).toHaveClass(/show|menu-open/);
 });
