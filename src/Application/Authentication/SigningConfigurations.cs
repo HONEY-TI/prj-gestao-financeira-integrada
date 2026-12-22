@@ -43,9 +43,11 @@ public class SigningConfigurations : ISigningConfigurations
         TokenOptions = options.Value;
     }
 
-    public string CreateAccessToken(ClaimsIdentity identity)
+    public SignedToken CreateAccessToken(ClaimsIdentity identity)
     {
         var handler = new JwtSecurityTokenHandler();
+        var createdAtUtc = GetUtcNowAtSecondPrecision();
+        var expiresAtUtc = TruncateToSecondPrecision(TokenOptions.AccessToken.AddTo(createdAtUtc));
 
         var securityToken = handler.CreateToken(new SecurityTokenDescriptor
         {
@@ -53,17 +55,19 @@ public class SigningConfigurations : ISigningConfigurations
             Audience = TokenOptions.Audience,
             SigningCredentials = SigningCredentials,
             Subject = identity,
-            NotBefore = DateTime.UtcNow,
-            IssuedAt = DateTime.UtcNow,
-            Expires = DateTime.UtcNow.AddSeconds(TokenOptions.Seconds)
+            NotBefore = createdAtUtc,
+            IssuedAt = createdAtUtc,
+            Expires = expiresAtUtc
         });
 
-        return handler.WriteToken(securityToken);
+        return new SignedToken(handler.WriteToken(securityToken), createdAtUtc, expiresAtUtc);
     }
 
-    public string GenerateRefreshToken(Guid? userId = null)
+    public SignedToken GenerateRefreshToken(Guid? userId = null)
     {
         var handler = new JwtSecurityTokenHandler();
+        var createdAtUtc = GetUtcNowAtSecondPrecision();
+        var expiresAtUtc = TruncateToSecondPrecision(TokenOptions.RefreshToken.AddTo(createdAtUtc));
         var claims = new Dictionary<string, object>
         {
             ["KEY"] = Guid.NewGuid()
@@ -78,11 +82,28 @@ public class SigningConfigurations : ISigningConfigurations
             Issuer = TokenOptions.Issuer,
             Claims = claims,
             SigningCredentials = SigningCredentials,
-            NotBefore = DateTime.UtcNow,
-            Expires = TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow)
+            NotBefore = createdAtUtc,
+            IssuedAt = createdAtUtc,
+            Expires = expiresAtUtc
         });
 
-        return handler.WriteToken(securityToken);
+        return new SignedToken(handler.WriteToken(securityToken), createdAtUtc, expiresAtUtc);
+    }
+
+    private static DateTime GetUtcNowAtSecondPrecision() =>
+        TruncateToSecondPrecision(DateTime.UtcNow);
+
+    private static DateTime TruncateToSecondPrecision(DateTime value)
+    {
+        var utcValue = value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+        return new DateTime(
+            utcValue.Ticks - utcValue.Ticks % TimeSpan.TicksPerSecond,
+            DateTimeKind.Utc);
     }
 
 }
