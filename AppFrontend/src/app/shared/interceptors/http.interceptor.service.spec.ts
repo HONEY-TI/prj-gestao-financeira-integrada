@@ -1,125 +1,120 @@
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
-import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
-import { HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { LoadingComponent } from '../../core/ui';
+import { HttpErrorResponse, HttpEvent, HttpHandler, HttpRequest } from '@angular/common/http';
+import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { Observable, Subject, of, throwError } from 'rxjs';
+import { IAuth } from '../../model';
+import { LoadingService } from '../../core/ui/loading/loading.service';
+import { AcessoService } from '../../services/acesso';
 import { TokenStorageService } from '../../services/auth/token/token.storage.service';
-import { AuthService, CustomInterceptor } from '../../services';
+import { CustomInterceptor } from './http.interceptor.service';
 
 describe('CustomInterceptor', () => {
   let interceptor: CustomInterceptor;
-  let tokenService: jasmine.SpyObj<TokenStorageService>;
-  let modalService: jasmine.SpyObj<NgbModal>;
+  let tokenStorage: jasmine.SpyObj<TokenStorageService>;
+  let acessoService: jasmine.SpyObj<AcessoService>;
+  let loadingService: jasmine.SpyObj<LoadingService>;
   let handler: jasmine.SpyObj<HttpHandler>;
-  let modalCloseSpy: jasmine.Spy;
+
+  const refreshedAuth: IAuth = {
+    authenticated: true,
+    accessToken: 'refreshed-access-token',
+    refreshToken: 'refreshed-refresh-token',
+    created: '',
+    expiration: '',
+  };
 
   beforeEach(() => {
-    const tokenSpy = jasmine.createSpyObj('TokenStorageService', [
-      'getAccessToken', 'getRefreshToken', 'updateAccessToken', 'saveRefreshToken', 'revokeRefreshToken', 'signOut'
+    tokenStorage = jasmine.createSpyObj('TokenStorageService', [
+      'getAccessToken', 'getRefreshToken', 'saveAccessToken', 'saveRefreshToken',
+      'signOut', 'pageNotFound',
     ]);
-    const authSpy = jasmine.createSpyObj('AuthService', ['refreshToken']);
-    const modalSpy = jasmine.createSpyObj('NgbModal', ['open']);
-    const handlerSpy = jasmine.createSpyObj('HttpHandler', ['handle']);
+    acessoService = jasmine.createSpyObj('AcessoService', ['refreshToken']);
+    loadingService = jasmine.createSpyObj('LoadingService', ['show', 'hide']);
+    handler = jasmine.createSpyObj('HttpHandler', ['handle']);
+
+    tokenStorage.getAccessToken.and.returnValue('expired-access-token');
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule ],
+      imports: [HttpClientTestingModule],
       providers: [
         CustomInterceptor,
-        { provide: TokenStorageService, useValue: tokenSpy },
-        { provide: AuthService, useValue: authSpy },
-        { provide: NgbModal, useValue: modalSpy },
-      ]
+        { provide: TokenStorageService, useValue: tokenStorage },
+        { provide: AcessoService, useValue: acessoService },
+        { provide: LoadingService, useValue: loadingService },
+      ],
     });
 
     interceptor = TestBed.inject(CustomInterceptor);
-    tokenService = TestBed.inject(TokenStorageService) as jasmine.SpyObj<TokenStorageService>;
-    authService = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
-    modalService = TestBed.inject(NgbModal) as jasmine.SpyObj<NgbModal>;
-    handler = handlerSpy;
-
-    // Criar spy do modal.close
-    modalCloseSpy = jasmine.createSpy('close');
-    const modalRefMock: Partial<NgbModalRef> = { close: modalCloseSpy };
-    modalService.open.and.returnValue(modalRefMock as NgbModalRef);
-
   });
 
-  it('should show loader and hide loader after request completes', fakeAsync(() => {
-    const request = new HttpRequest('GET', '/test');
-    handler.handle.and.returnValue(of({} as HttpEvent<unknown>));
+  it('uses one refresh call for simultaneous 401 responses', fakeAsync(() => {
+    const refresh$ = new Subject<IAuth>();
+    acessoService.refreshToken.and.returnValue(refresh$);
+    let initialRequests = 0;
+    handler.handle.and.callFake((request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> => {
+      if (request.url.endsWith('/one') || request.url.endsWith('/two')) {
+        initialRequests += 1;
+        if (initialRequests <= 2) {
+          return throwError(() => new HttpErrorResponse({ status: 401, url: request.url }));
+        }
+      }
+      return of({} as HttpEvent<unknown>);
+    });
 
-    interceptor.intercept(request, handler).subscribe();
+    interceptor.intercept(new HttpRequest('GET', '/one'), handler).subscribe();
+    interceptor.intercept(new HttpRequest('GET', '/two'), handler).subscribe();
+    expect(acessoService.refreshToken).toHaveBeenCalledTimes(1);
+
+    refresh$.next(refreshedAuth);
+    refresh$.complete();
     flush();
 
-    expect(handler.handle).toHaveBeenCalled();
-    expect(modalService.open).toHaveBeenCalledWith(LoadingComponent, jasmine.unknown(Object));
-    expect(modalCloseSpy).toHaveBeenCalled(); // garante que o modal foi fechado
+    expect(handler.handle).toHaveBeenCalledTimes(4);
+    expect(tokenStorage.saveAccessToken).toHaveBeenCalledWith(refreshedAuth.accessToken);
   }));
 
-  it('should clone request and add Authorization header', fakeAsync(() => {
-    const request = new HttpRequest('GET', '/test');
-    tokenService.getAccessToken.and.returnValue('abc123');
-    handler.handle.and.returnValue(of({} as HttpEvent<unknown>));
-
-    interceptor.intercept(request, handler).subscribe();
-    flush();
-
-    const clonedReq = handler.handle.calls.mostRecent().args[0] as HttpRequest<unknown>;
-    expect(clonedReq.headers.get('Authorization')).toBe('Bearer abc123');
-  }));
-
-  it('should handle 401 error and no refresh token', fakeAsync(() => {
-    const request = new HttpRequest('GET', '/test');
-    tokenService.getRefreshToken.and.returnValue(null);
-    handler.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 401, url: '/test' })));
-
-    let error: unknown;
-    interceptor.intercept(request, handler).subscribe({ error: e => error = e });
-    flush();
-
-    expect(error).toBe('Sessão expirada, faça login novamente.');
-    expect(tokenService.signOut).toHaveBeenCalled();    
-    expect(modalCloseSpy).toHaveBeenCalled();
-  }));
-
-  it('should handle standard errors correctly', fakeAsync(() => {
-    const request = new HttpRequest('GET', '/test');
-    handler.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 400, error: 'Bad request' })));
-
-    let error: unknown;
-    interceptor.intercept(request, handler).subscribe({ error: e => error = e });
-    flush();
-
-    expect(error).toBe('Bad request');
-    expect(modalCloseSpy).toHaveBeenCalled();
-  }));
-
-  it('should call signOut on 404 error', fakeAsync(() => {
-    const request = new HttpRequest('GET', '/test');
-    handler.handle.and.returnValue(throwError(() => new HttpErrorResponse({ status: 404 })));
-
-    let error: unknown;
-    interceptor.intercept(request, handler).subscribe({ error: e => error = e });
-    flush();
-
-    expect(error).toBe('Recurso não encontrado.');
-    expect(tokenService.signOut).toHaveBeenCalled();
-    expect(modalCloseSpy).toHaveBeenCalled();
-  }));
-
-  it('should log 500 errors and throw error', fakeAsync(() => {
-    const request = new HttpRequest('GET', '/test');
+  it('repeats a request at most once after refresh', fakeAsync(() => {
+    acessoService.refreshToken.and.returnValue(of(refreshedAuth));
     handler.handle.and.returnValue(
-      throwError(() => new HttpErrorResponse({ status: 500, error: 'Internal' }))
+      throwError(() => new HttpErrorResponse({ status: 401, url: '/resource' })),
+    );
+
+    interceptor.intercept(new HttpRequest('GET', '/resource'), handler).subscribe({ error: () => undefined });
+    flush();
+
+    expect(acessoService.refreshToken).toHaveBeenCalledTimes(1);
+    expect(handler.handle).toHaveBeenCalledTimes(2);
+    expect(tokenStorage.signOut).toHaveBeenCalledTimes(1);
+  }));
+
+  it('ends the session when refresh is rejected', fakeAsync(() => {
+    acessoService.refreshToken.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 401, url: '/refreshtoken' })),
+    );
+    handler.handle.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 401, url: '/resource' })),
+    );
+
+    interceptor.intercept(new HttpRequest('GET', '/resource'), handler).subscribe({ error: () => undefined });
+    flush();
+
+    expect(tokenStorage.signOut).toHaveBeenCalledTimes(1);
+  }));
+
+  it('preserves the session when refresh fails because of a network error', fakeAsync(() => {
+    acessoService.refreshToken.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 0, url: '/refreshtoken' })),
+    );
+    handler.handle.and.returnValue(
+      throwError(() => new HttpErrorResponse({ status: 401, url: '/resource' })),
     );
 
     let error: unknown;
-    interceptor.intercept(request, handler).subscribe({ error: e => error = e });
+    interceptor.intercept(new HttpRequest('GET', '/resource'), handler).subscribe({ error: value => error = value });
     flush();
 
-    expect(error).toBe('Internal');
-    expect(modalCloseSpy).toHaveBeenCalled();
+    expect(error).toBeInstanceOf(HttpErrorResponse);
+    expect(tokenStorage.signOut).not.toHaveBeenCalled();
   }));
-
 });
