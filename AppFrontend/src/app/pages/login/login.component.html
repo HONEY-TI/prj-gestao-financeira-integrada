@@ -38,12 +38,19 @@
                 loginForm.get('senha')?.errors?.['required'] &&
                 loginForm.get('senha')?.touched
             }" />
-          <button type="button" aria-label="Mostrar ou ocultar senha" class="btn position-absolute my-2 top-0 end-0" (click)="onTooglePassword()" [ngClass]="eyeIconClass"
+               <mat-icon matSuffix>
+          <button
+            type="button"
+            class="position-fixed border-0 bg-transparent"
+            (click)="onTooglePassword()"
+            [ngClass]="eyeIconClassSenha"
             [class.text-danger]="
               loginForm.get('senha')?.hasError('required') &&
-              loginForm.get('senha')?.touched
-            "></button>
-        </mat-form-field>
+              loginForm.get('senha')?.touched"
+            [attr.aria-label]="showSenha ? 'Ocultar senha' : 'Mostrar senha'"
+          ></button>
+        </mat-icon>
+        </mat-form-field>        
         <div class="input-group d-flex flex-column align-items-center justify-content-center">
           <button type="submit" class="btn btn-primary w-100" [ngClass]="{ disabled: !loginForm.valid }"
             [disabled]="!loginForm.valid">

@@ -6,6 +6,7 @@ import { IAuth } from '../../model';
 import { HttpClient } from '@angular/common/http';
 import { AcessoService } from '../acesso/acesso.service';
 import { ThemeService } from '../../core/ui/theme/theme.service';
+import { ImagemPerfilService } from '../imagem-perfil/imagem.perfil.service';
 
 @Injectable({ providedIn: 'root' })
 
@@ -15,7 +16,9 @@ export abstract class AuthServiceBase {
   protected tokenStorage: TokenStorageService = inject(TokenStorageService);
   public acessoService: AcessoService = inject(AcessoService);
   private themeService: ThemeService = inject(ThemeService);
+  private imagemPerfilService: ImagemPerfilService = inject(ImagemPerfilService);
   private autoLogin$?: Observable<void>;
+  private profileImageAccessToken: string | null = null;
 
   login(auth: IAuth): void {
     if (!auth.authenticated || !auth.accessToken || !auth.refreshToken) {
@@ -25,10 +28,13 @@ export abstract class AuthServiceBase {
 
     // Remove qualquer par anterior antes de armazenar a sessão recém-emitida.
     // A revogação efetiva do refresh token anterior ocorre no backend.
+    this.imagemPerfilService.clearImagemPerfilUsuario();
+    this.profileImageAccessToken = null;
     this.tokenStorage.clear();
     this.tokenStorage.saveAccessToken(auth.accessToken);
     this.tokenStorage.saveRefreshToken(auth.refreshToken);
     this.themeService.refreshAccountTheme();
+    this.loadProfileImageForSession(auth.accessToken);
   }
 
   autoLogin(): Observable<void> {
@@ -46,6 +52,7 @@ export abstract class AuthServiceBase {
     const accessToken = this.tokenStorage.getAccessToken();
     if (accessToken && !this.isTokenExpired(accessToken)) {
       this.themeService.refreshAccountTheme();
+      this.loadProfileImageForSession(accessToken);
       return of(undefined);
     }
 
@@ -101,22 +108,36 @@ export abstract class AuthServiceBase {
   logout(): Observable<void> {
     const accessToken = this.tokenStorage.getAccessToken();
     const refreshToken = this.tokenStorage.getRefreshToken();
+    this.clearSession();
 
     if ((accessToken || refreshToken) && this.acessoService?.revokeToken) {
       return this.acessoService
         .revokeToken(refreshToken ?? undefined)
-        .pipe(
-          catchError(() => of(undefined)),
-          finalize(() => this.clearSession()),
-        );
+        .pipe(catchError(() => of(undefined)));
     }
 
-    this.clearSession();
     return of(undefined);
   }
 
   private clearSession(): void {
     this.tokenStorage.clear();
+    this.clearProfileImage();
+  }
+
+  private loadProfileImageForSession(accessToken: string): void {
+    if (this.profileImageAccessToken === accessToken) {
+      return;
+    }
+
+    this.profileImageAccessToken = accessToken;
+    this.imagemPerfilService.refreshImagemPerfilUsuario().subscribe({
+      error: () => undefined,
+    });
+  }
+
+  private clearProfileImage(): void {
+    this.profileImageAccessToken = null;
+    this.imagemPerfilService.clearImagemPerfilUsuario();
   }
 
   isAuthenticated(): boolean {

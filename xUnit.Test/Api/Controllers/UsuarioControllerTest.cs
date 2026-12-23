@@ -241,6 +241,7 @@ public sealed class UsuarioControllerTest
         var fileResult = Assert.IsType<FileContentResult>(result);
         Assert.Equal("image/png", fileResult.ContentType);
         Assert.Equal(imageBytes, fileResult.FileContents);
+        Assert.Equal("no-store", _usuarioController.Response.Headers.CacheControl.ToString());
     }
 
     [Fact]
@@ -253,6 +254,7 @@ public sealed class UsuarioControllerTest
         var result = await _usuarioController.GetProfileImage();
 
         Assert.IsType<NoContentResult>(result);
+        Assert.Equal("no-store", _usuarioController.Response.Headers.CacheControl.ToString());
     }
 
     [Fact]

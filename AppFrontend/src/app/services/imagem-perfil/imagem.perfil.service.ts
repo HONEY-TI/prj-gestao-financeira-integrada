@@ -1,6 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, tap, catchError, shareReplay } from 'rxjs';
+import {
+  BehaviorSubject,
+  catchError,
+  defaultIfEmpty,
+  map,
+  Observable,
+  of,
+  shareReplay,
+  Subject,
+  takeUntil,
+  tap,
+} from 'rxjs';
 import { BaseService } from '../abstract/base.service';
 
 @Injectable({
@@ -12,6 +23,10 @@ export class ImagemPerfilService extends BaseService {
   private cachedImage: ArrayBuffer | null = null;
   private cachedAccessToken: string | null = null;
   private imageRequest$: Observable<ArrayBuffer | null> | null = null;
+  private imageRequestCancel$?: Subject<void>;
+  private readonly profileImageChangedSubject = new BehaviorSubject<ArrayBuffer | null>(null);
+  private cacheVersion = 0;
+  public readonly profileImageChanged$ = this.profileImageChangedSubject.asObservable();
 
   constructor() {
     const httpClient = inject(HttpClient);
@@ -25,8 +40,7 @@ export class ImagemPerfilService extends BaseService {
     // A imagem pertence à identidade do token. Nunca reutilizar o cache
     // depois que outro usuário autenticou na mesma sessão da SPA.
     if (this.cachedAccessToken !== accessToken) {
-      this.cachedImage = null;
-      this.imageRequest$ = null;
+      this.clearImagemPerfilUsuario();
       this.cachedAccessToken = accessToken;
     }
 
@@ -38,18 +52,43 @@ export class ImagemPerfilService extends BaseService {
       return this.imageRequest$;
     }
 
+    const requestVersion = this.cacheVersion;
+    const requestCancel$ = new Subject<void>();
+    this.imageRequestCancel$ = requestCancel$;
     this.imageRequest$ = this.httpClient
       .get(`${this.backendUrl}/GetProfileImage`, { responseType: 'arraybuffer' })
       .pipe(
-        tap((response: ArrayBuffer) => {
-          this.cachedImage = response;
-          this.cachedAccessToken = accessToken;
-        }),
+        map((response: ArrayBuffer | null) => response && response.byteLength > 0 ? response : null),
         catchError(() => of(null)),
+        tap((response: ArrayBuffer | null) => {
+          if (requestVersion === this.cacheVersion && this.cachedAccessToken === accessToken) {
+            this.cachedImage = response;
+            this.profileImageChangedSubject.next(response);
+          }
+        }),
+        takeUntil(requestCancel$),
+        defaultIfEmpty(null),
         shareReplay(1),
       );
 
     return this.imageRequest$;
+  }
+
+  public refreshImagemPerfilUsuario(): Observable<ArrayBuffer | null> {
+    this.clearImagemPerfilUsuario();
+    return this.getImagemPerfilUsuario();
+  }
+
+  public clearImagemPerfilUsuario(): void {
+    const requestCancel$ = this.imageRequestCancel$;
+    this.imageRequestCancel$ = undefined;
+    this.cacheVersion++;
+    this.cachedImage = null;
+    this.cachedAccessToken = null;
+    this.imageRequest$ = null;
+    this.profileImageChangedSubject.next(null);
+    requestCancel$?.next();
+    requestCancel$?.complete();
   }
 
   updateImagemPerfilUsuario(file: File): Observable<ArrayBuffer> {
@@ -64,6 +103,7 @@ export class ImagemPerfilService extends BaseService {
             this.cachedImage = response;
             this.cachedAccessToken = localStorage.getItem('@access-token');
             this.imageRequest$ = of(response);
+            this.profileImageChangedSubject.next(response);
           }
         }),
       );

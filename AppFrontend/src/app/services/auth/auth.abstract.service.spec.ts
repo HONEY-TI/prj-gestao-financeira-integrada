@@ -3,10 +3,11 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { firstValueFrom, of, throwError } from 'rxjs';
+import { firstValueFrom, NEVER, of, throwError } from 'rxjs';
 import { IAuth } from '../../model';
 import { ThemeService } from '../../core/ui/theme/theme.service';
 import { AcessoService } from '../acesso';
+import { ImagemPerfilService } from '../imagem-perfil/imagem.perfil.service';
 import { TokenStorageService } from './token/token.storage.service';
 import { AuthServiceBase } from './auth.abstract.service';
 
@@ -19,6 +20,7 @@ describe('AuthServiceBase', () => {
   let router: jasmine.SpyObj<Router>;
   let acessoService: jasmine.SpyObj<AcessoService>;
   let themeService: jasmine.SpyObj<ThemeService>;
+  let imagemPerfilService: jasmine.SpyObj<ImagemPerfilService>;
 
   const auth: IAuth = {
     authenticated: true,
@@ -44,6 +46,10 @@ describe('AuthServiceBase', () => {
     router = jasmine.createSpyObj('Router', ['navigate']);
     acessoService = jasmine.createSpyObj('AcessoService', ['refreshToken', 'revokeToken']);
     themeService = jasmine.createSpyObj('ThemeService', ['refreshAccountTheme']);
+    imagemPerfilService = jasmine.createSpyObj<ImagemPerfilService>('ImagemPerfilService', [
+      'refreshImagemPerfilUsuario', 'clearImagemPerfilUsuario',
+    ]);
+    imagemPerfilService.refreshImagemPerfilUsuario.and.returnValue(of(null));
 
     tokenStorage.getAccessToken.and.returnValue(null);
     tokenStorage.getRefreshToken.and.returnValue(null);
@@ -58,6 +64,7 @@ describe('AuthServiceBase', () => {
         { provide: Router, useValue: router },
         { provide: AcessoService, useValue: acessoService },
         { provide: ThemeService, useValue: themeService },
+        { provide: ImagemPerfilService, useValue: imagemPerfilService },
       ],
     });
 
@@ -73,6 +80,9 @@ describe('AuthServiceBase', () => {
     expect(acessoService.refreshToken).not.toHaveBeenCalled();
     expect(service.isAuthenticated()).toBeTrue();
     expect(themeService.refreshAccountTheme).toHaveBeenCalled();
+    expect(imagemPerfilService.refreshImagemPerfilUsuario.calls.count()).toBe(1);
+    await firstValueFrom(service.autoLogin());
+    expect(imagemPerfilService.refreshImagemPerfilUsuario.calls.count()).toBe(1);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -86,6 +96,7 @@ describe('AuthServiceBase', () => {
     expect(acessoService.refreshToken).toHaveBeenCalledWith('refresh-token');
     expect(tokenStorage.saveAccessToken).toHaveBeenCalledWith(auth.accessToken);
     expect(tokenStorage.saveRefreshToken).toHaveBeenCalledWith(auth.refreshToken);
+    expect(imagemPerfilService.refreshImagemPerfilUsuario.calls.count()).toBe(1);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
@@ -118,6 +129,7 @@ describe('AuthServiceBase', () => {
     expect(service.isAuthenticated()).toBeTrue();
     expect(tokenStorage.saveAccessToken).toHaveBeenCalledWith(auth.accessToken);
     expect(tokenStorage.saveRefreshToken).toHaveBeenCalledWith(auth.refreshToken);
+    expect(imagemPerfilService.refreshImagemPerfilUsuario.calls.count()).toBe(1);
   });
 
   it('clears the session when refresh is rejected', async () => {
@@ -142,6 +154,17 @@ describe('AuthServiceBase', () => {
     await firstValueFrom(service.logout());
 
     expect(acessoService.revokeToken).toHaveBeenCalledWith('refresh-token');
+    expect(tokenStorage.clear.calls.count()).toBe(1);
+    expect(imagemPerfilService.clearImagemPerfilUsuario.calls.count()).toBeGreaterThan(0);
+  });
+
+  it('clears the local session before the server revocation completes', () => {
+    tokenStorage.getAccessToken.and.returnValue('access-token');
+    tokenStorage.getRefreshToken.and.returnValue('refresh-token');
+    acessoService.revokeToken.and.returnValue(NEVER);
+
+    service.logout();
+
     expect(tokenStorage.clear.calls.count()).toBe(1);
   });
 
