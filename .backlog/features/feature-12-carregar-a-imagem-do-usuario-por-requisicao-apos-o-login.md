@@ -10,12 +10,10 @@ Exibir sempre a imagem atual do usuário autenticado.
 Angular (carregamento e estado da imagem) e AppServer (cabeçalhos do endpoint).
 
 ## Critérios de aceite
-- [ ] Cada login dispara uma requisição ao endpoint da imagem.
-- [ ] A imagem não é lida nem gravada em `localStorage`, `sessionStorage` ou IndexedDB.
-- [ ] A resposta do endpoint envia `Cache-Control: no-store`.
-- [ ] O logout descarta a imagem da memória.
-- [ ] Ao trocar de usuário, a imagem anterior não aparece.
-- [ ] Falha ou ausência de imagem exibe o avatar padrão, sem impedir o login.
-
-## Questões em aberto
-- [ ] A imagem também deve ser recarregada ao restaurar a sessão (F5 ou refresh token)?
+- [x] Cada login dispara uma requisição ao endpoint da imagem.
+- [x] A restauração bem-sucedida da sessão após F5 ou refresh token dispara uma nova requisição à imagem.
+- [x] A imagem não é lida nem gravada em `localStorage`, `sessionStorage` ou IndexedDB.
+- [x] A resposta do endpoint envia `Cache-Control: no-store`.
+- [x] O logout descarta a imagem da memória.
+- [x] Ao trocar de usuário, a imagem anterior não aparece.
+- [x] Falha ou ausência de imagem exibe o avatar padrão, sem impedir o login.
