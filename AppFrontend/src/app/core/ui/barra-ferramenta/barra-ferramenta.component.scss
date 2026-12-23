@@ -1,16 +1,42 @@
 :host {
+  --btn-sec-bg: transparent;
+  --btn-sec-bg-hover: #eff6ff;
+  --btn-sec-border: #bfdbfe;
+  --btn-focus: #1d4ed8;
+  display: block;
+  width: 100%;
+  min-width: 0;
   color: var(--color-ink);
+  container-type: inline-size;
 }
 
-:host > div[barraFerramenta] {
+:host-context([data-bs-theme='dark']) {
+  --btn-sec-bg: transparent;
+  --btn-sec-bg-hover: rgba(96, 165, 250, 0.14);
+  --btn-focus: #bfdbfe;
+}
+
+:host>div[barraFerramenta] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'filters balance actions';
+  align-items: center;
+  gap: 0.5rem;
   padding: 0.5rem;
   border: 1px solid var(--table-border);
   border-radius: 0.5rem;
   background-color: var(--toolbar-surface);
 }
 
-.btn-barra-ferramenta {
-  margin-right: 4px;
+.toolbar-filters {
+  grid-area: filters;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.toolbar-filters .md-form {
+  margin: 0;
 }
 
 .md-form .form-control {
@@ -24,58 +50,112 @@
 }
 
 .filterDataAno {
-  max-width: 5.0rem;
+  width: 5.5rem;
   padding-top: 0.8rem;
   padding-bottom: 0.1rem;
 }
 
+#filterDataMesAno {
+  width: 11.25rem;
+}
+
 .md-outline.always-active-label .form-label {
-  transform: translateY(-0.4rem) translateY(0.2rem) scale(.8);
-  font-weight: bold;
   position: absolute;
+  transform: translateY(-0.2rem) scale(0.8);
+  font-weight: bold;
 }
 
 .md-outline.always-active-label .form-notch-middle {
-    border-right: none;
-    border-left: none;
-    border-top: 1px solid transparent !important;
+  border-inline: none;
+  border-top: 1px solid transparent !important;
 }
 
-@media (min-width: 768px) {
-  .btn-barra-ferramenta {
-    width: auto;
-  }
-
-  .btn-barra-ferramenta button {
-    width: auto;
-    margin-right: 4px;
-    padding: 8px;
-  }
-
+.toolbar-balance {
+  grid-area: balance;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  text-align: center;
 }
 
-@media screen and (max-width: 667px) {
-  .btn-barra-ferramenta {
-    width: auto;
-    font-size: 0.4rem;
-    margin: 0;
+.toolbar-balance>app-saldo {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.actions {
+  grid-area: actions;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.btn.btn-rounded {
+  width: auto;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.75rem;
+  white-space: nowrap;
+}
+
+/* Cores dos botões Voltar e Novo */
+.actions .btn.btn-primary.btn-rounded {
+  border: 1px solid var(--btn-sec-border);
+  border-radius: 6px;
+  background-color: var(--btn-sec-bg);
+  color: var(--btn-sec-text);
+  box-shadow: none;
+}
+
+.actions .btn.btn-primary.btn-rounded:hover,
+.actions .btn.btn-primary.btn-rounded:active {
+  border-color: var(--btn-sec-text);
+  background-color: var(--btn-sec-bg-hover);
+  color: var(--btn-sec-text);
+}
+
+.actions .btn.btn-primary.btn-rounded:focus-visible {
+  outline: 3px solid var(--btn-focus);
+  outline-offset: 2px;
+}
+
+/* Barra estreita (celular): botões só com ícone */
+@container (max-width: 36rem) {
+  .actions .btn.btn-rounded {
+    width: 2.5rem;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+    /* oculta o texto, mas mantém o nome para leitores de tela */
   }
 
-  .btn-barra-ferramenta button {
-    width: auto;
-    height: auto;
-    margin-right: 0.4rem;
-    padding: 4px;
+  .actions .btn.btn-rounded i {
+    font-size: 1.25rem;
   }
 
-  #filterDataAno {
-    width: auto;
-    font-size: 0.8rem;
+  .actions {
+    gap: 0.25rem;
   }
+}
 
-  #filterDataMesAno {
-    width: auto;
-    font-size: 0.6rem;
+/* Barra muito estreita, ou filtro Mês/Ano no celular: saldo desce */
+@container (max-width: 19rem) {
+  :host>div[barraFerramenta] {
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'filters actions'
+      'balance balance';
+    justify-content: space-between;
   }
+}
 
+@container (max-width: 26rem) {
+  :host>div[barraFerramenta]:has(.datepicker:not(.d-none) #filterDataMesAno) {
+    grid-template-columns: auto auto;
+    grid-template-areas:
+      'filters actions'
+      'balance balance';
+    justify-content: space-between;
+  }
 }
