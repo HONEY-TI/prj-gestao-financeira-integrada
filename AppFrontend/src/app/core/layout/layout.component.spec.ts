@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { NgZone } from '@angular/core';
 import { LayoutComponent } from './layout.component';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { of } from 'rxjs';
+import { BehaviorSubject, NEVER, of, throwError } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { ImagemPerfilService } from '../../services/imagem-perfil';
 import { MenuService } from '../../shared';
@@ -14,6 +15,7 @@ describe('LayoutComponent Unit Test', () => {
   let fixture: ComponentFixture<LayoutComponent>;
   let mockAuthService: jasmine.SpyObj<AuthService>;
   let mockImagemPerfilService: jasmine.SpyObj<ImagemPerfilService>;
+  let profileImageChanges: BehaviorSubject<ArrayBuffer | null>;
   let menuService: MenuService;
   let router: Router;
 
@@ -22,6 +24,10 @@ describe('LayoutComponent Unit Test', () => {
     mockAuthService.logout.and.returnValue(of(undefined));
     mockImagemPerfilService = jasmine.createSpyObj('ImagemPerfilService', ['getImagemPerfilUsuario']);
     mockImagemPerfilService.getImagemPerfilUsuario.and.returnValue(of(new ArrayBuffer(8)));
+    profileImageChanges = new BehaviorSubject<ArrayBuffer | null>(null);
+    Object.defineProperty(mockImagemPerfilService, 'profileImageChanged$', {
+      value: profileImageChanges.asObservable(),
+    });
 
     TestBed.configureTestingModule({
       declarations: [],
@@ -57,8 +63,33 @@ describe('LayoutComponent Unit Test', () => {
     expect(component.urlPerfilImage).toContain('blob:');
   }));
 
+  it('should update the profile image when authentication loads it after layout initialization', () => {
+    profileImageChanges.next(new ArrayBuffer(8));
+
+    expect(component.urlPerfilImage).toContain('blob:');
+  });
+
+  it('should render profile image changes emitted outside Angular', fakeAsync(() => {
+    TestBed.inject(NgZone).runOutsideAngular(() => {
+      profileImageChanges.next(new ArrayBuffer(8));
+    });
+    flush();
+
+    const avatar = (fixture.nativeElement as HTMLElement).querySelector<HTMLImageElement>(
+      '#profileDropdown img[alt="Perfil"]',
+    );
+    expect(avatar?.getAttribute('src')).toContain('blob:');
+  }));
+
   it('should keep the default profile image when the service has no image', fakeAsync(() => {
     mockImagemPerfilService.getImagemPerfilUsuario.and.returnValue(of(null));
+    component.initialize();
+    flush();
+    expect(component.urlPerfilImage).toBe('../../../../assets/perfil_static.png');
+  }));
+
+  it('should keep the default profile image when loading fails', fakeAsync(() => {
+    mockImagemPerfilService.getImagemPerfilUsuario.and.returnValue(throwError(() => new Error('failed')));
     component.initialize();
     flush();
     expect(component.urlPerfilImage).toBe('../../../../assets/perfil_static.png');
@@ -73,10 +104,20 @@ describe('LayoutComponent Unit Test', () => {
     }
   });
 
-  it('should call authService.logout and navigate to / on logout', () => {
+  it('should call authService.logout and navigate to login on logout', () => {
     spyOn(router, 'navigate');
     component.onLogoutClick();
     expect(mockAuthService.logout).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/']);
+    expect(component.urlPerfilImage).toBe('../../../../assets/perfil_static.png');
+    expect(router.navigate).toHaveBeenCalledWith(['/login']);
+  });
+
+  it('should navigate to login without waiting for server revocation', () => {
+    mockAuthService.logout.and.returnValue(NEVER);
+    spyOn(router, 'navigate');
+
+    component.onLogoutClick();
+
+    expect(router.navigate).toHaveBeenCalledWith(['/login']);
   });
 });
