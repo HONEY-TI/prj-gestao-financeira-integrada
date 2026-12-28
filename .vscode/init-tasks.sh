@@ -8,8 +8,17 @@ set -Eeuo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-# Comandos são declarados como array (um item por argumento)
-INITIALIZATION=(git -C "$ROOT_DIR" submodule update --init --recursive -- .ai)
+# Quando o repositório principal ignora diferenças de permissão
+# (core.fileMode=false), os submódulos precisam usar o mesmo modo;
+# caso contrário, alterações apenas de permissão (comuns em containers
+# e volumes) aparecem como modificações locais e bloqueiam o checkout.
+GIT_INIT_OPTS=(-C "$ROOT_DIR")
+if [[ "$(git -C "$ROOT_DIR" config --get core.fileMode 2>/dev/null || true)" == "false" ]]; then
+    GIT_INIT_OPTS+=(-c core.fileMode=false)
+fi
+
+# Atualiza todos os submódulos existentes (sem restringir a um caminho)
+INITIALIZATION=(git "${GIT_INIT_OPTS[@]}" submodule update --init --recursive)
 BOOTSTRAP="${ROOT_DIR}/.ai/tools/bootstrap.sh"
 
 # Tempo máximo (segundos) aguardando outra inicialização terminar
@@ -83,18 +92,22 @@ fi
 # Lock: aguarda outra inicialização terminar
 # ------------------------------------------------------------
 
-exec 9>>"$LOCK_FILE"
+if command -v flock >/dev/null 2>&1; then
+    exec 9>>"$LOCK_FILE"
 
-if ! flock -n 9; then
-    log "AGUARDANDO: outra inicialização em execução (limite: ${LOCK_TIMEOUT}s)"
-    log "Lock: $LOCK_FILE"
+    if ! flock -n 9; then
+        log "AGUARDANDO: outra inicialização em execução (limite: ${LOCK_TIMEOUT}s)"
+        log "Lock: $LOCK_FILE"
 
-    if ! flock -w "$LOCK_TIMEOUT" 9; then
-        log "ERRO: tempo esgotado (${LOCK_TIMEOUT}s) aguardando a outra inicialização."
-        exit 1
+        if ! flock -w "$LOCK_TIMEOUT" 9; then
+            log "ERRO: tempo esgotado (${LOCK_TIMEOUT}s) aguardando a outra inicialização."
+            exit 1
+        fi
+
+        log "Outra inicialização terminou. Prosseguindo."
     fi
-
-    log "Outra inicialização terminou. Prosseguindo."
+else
+    log "AVISO: flock não encontrado; seguindo sem lock"
 fi
 
 # O lock é liberado automaticamente quando o script termina.
@@ -167,14 +180,40 @@ add_safe_directory() {
     fi
 }
 
+add_submodules_safe_directory() {
+    local path
+
+    while IFS= read -r path; do
+        [[ -n "$path" ]] || continue
+        add_safe_directory "${ROOT_DIR}/${path}"
+    done < <(git -C "$ROOT_DIR" config -f .gitmodules --get-regexp '^submodule\..*\.path$' 2>/dev/null | sed 's/^[^ ]* //')
+}
+
+sync_submodules_filemode() {
+    local filemode
+
+    filemode="$(git -C "$ROOT_DIR" config --get core.fileMode 2>/dev/null || true)"
+    [[ -n "$filemode" ]] || return 0
+
+    # Aplica a todos os submódulos inicializados, inclusive aninhados.
+    INIT_FILEMODE="$filemode" git -C "$ROOT_DIR" submodule foreach --recursive --quiet \
+        'git config core.fileMode "$INIT_FILEMODE" 2>/dev/null || true' >/dev/null 2>&1 || true
+}
+
 initialize_submodule() {
+    sync_submodules_filemode
+
     if ! "${INITIALIZATION[@]}"; then
         log "FALHOU: liberando safe.directory e executando novamente"
 
         add_safe_directory "$ROOT_DIR"
+        add_submodules_safe_directory
 
         "${INITIALIZATION[@]}"
     fi
+
+    # Recém-inicializados podem ter detectado core.fileMode=true.
+    sync_submodules_filemode
 }
 
 # ------------------------------------------------------------
@@ -190,7 +229,7 @@ log "STATE: $STATE_DIR"
 log ""
 
 # 1. Submódulo .ai (comando)
-run_step "Submódulo .ai" initialize_submodule
+run_step "Submódulos" initialize_submodule
 
 # 2. Bootstrap (script que vem de dentro do submódulo)
 run_step "Repository Bootstrap" "$BOOTSTRAP"
