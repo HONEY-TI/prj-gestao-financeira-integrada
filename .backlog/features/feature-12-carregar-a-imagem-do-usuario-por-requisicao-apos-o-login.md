@@ -5,6 +5,7 @@ type: feature
 description: >
   Carregar a imagem do usuário por requisição após o login, sem cache local
   e com atualização após restauração de sessão.
+pr: 12
 ---
 
 # Carregar a imagem do usuário por requisição após o login
