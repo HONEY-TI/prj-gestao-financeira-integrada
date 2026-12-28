@@ -5,6 +5,7 @@ type: feature
 description: >
   Reorganização da estrutura da aplicação e do ambiente de desenvolvimento,
   incluindo a consolidação dos projetos atuais e a atualização dos testes.
+pr: 1
 ---
 
 ## Contexto / Problema
