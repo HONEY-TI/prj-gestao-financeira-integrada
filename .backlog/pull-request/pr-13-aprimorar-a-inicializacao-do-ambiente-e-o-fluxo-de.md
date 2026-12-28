@@ -1,8 +1,8 @@
 ---
 name: aprimorar-a-inicializacao-do-ambiente-e-o-fluxo-de
 type: feature
-pr: 28
-title: "PR(#28)-Aprimorar a inicialização do ambiente e o fluxo de login"
+pr: 13
+title: "PR(#13)-Aprimorar a inicialização do ambiente e o fluxo de login"
 branch: feature/aprimorar-a-inicializacao-do-ambiente-e-o-fluxo-de
 base: develop
 extends: feature-13-aprimorar-a-inicializacao-do-ambiente-e-o-fluxo-de-login
