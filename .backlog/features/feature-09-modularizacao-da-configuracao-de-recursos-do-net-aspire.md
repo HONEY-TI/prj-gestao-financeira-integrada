@@ -6,6 +6,7 @@ description: >
   Modularizar a configuração dos recursos do .NET Aspire, organizando bancos,
   Redis, servidor e frontend em configuradores independentes e adequando o
   ambiente de execução.
+pr: 8
 ---
 
 ## Contexto / Problema
