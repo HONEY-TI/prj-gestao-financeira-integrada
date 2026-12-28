@@ -240,5 +240,6 @@ docker-compose.local.yml
 **/data-bak
 **/data
 **/pull-request/**
+!.backlog/pull-request/**
 **/.init-sequence*
 !.vscode/init-tasks.sh
