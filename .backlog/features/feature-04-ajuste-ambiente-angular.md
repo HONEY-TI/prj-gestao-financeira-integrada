@@ -5,6 +5,7 @@ type: feature
 description: >
   Ajustes no ambiente de desenvolvimento Angular e na inicialização dos serviços
   frontend e backend, incluindo certificados, autenticação e interface.
+pr: 4
 ---
 
 ## Contexto / Problema
