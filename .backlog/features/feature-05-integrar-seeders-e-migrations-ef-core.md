@@ -5,6 +5,7 @@ type: feature
 description: >
   Integra a execução dos data seeders à configuração do AppServer e organiza a criação
   de DbContext em design time para os projetos de migrations.
+pr: 5
 ---
 
 ## Contexto / Problema
