@@ -6,6 +6,7 @@ description: >
   Corrigir o controle do refresh token e a inicialização da sessão Angular para
   restaurar sessões válidas sem exigir novo login e encaminhar sessões inválidas
   ao fluxo de autenticação.
+pr: 11
 ---
 
 ## Contexto / Problema
