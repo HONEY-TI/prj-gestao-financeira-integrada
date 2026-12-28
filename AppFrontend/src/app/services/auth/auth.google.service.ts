@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { IAuth, IGoogleAuth } from '../../model';
@@ -19,6 +19,7 @@ declare const google: GoogleIdentity;
 export class AuthGoogleService extends AuthServiceBase {
   private clientId: string = environment.client_id;
   private initialized = false;
+  private authService = inject(AuthService);
 
   constructor() {
     super();
@@ -39,7 +40,7 @@ export class AuthGoogleService extends AuthServiceBase {
           if (response.credential) {
             this.handleCredentialResponse(response).subscribe({
               next: (auth) => {
-                this.login(auth);
+                this.authService.login(auth);
               },
               error: (err) => console.error('Erro ao processar credencial:', err),
             });
@@ -123,7 +124,7 @@ export class AuthGoogleService extends AuthServiceBase {
 
         this.handleCredentialResponse(response).subscribe({
           next: (auth) => {
-            this.login(auth);
+            this.authService.login(auth);
             observer.next(auth);
             observer.complete();
           },

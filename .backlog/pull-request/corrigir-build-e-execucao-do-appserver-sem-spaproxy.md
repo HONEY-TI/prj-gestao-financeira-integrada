@@ -1,12 +1,11 @@
 ---
 name: corrigir-build-e-execucao-do-appserver-sem-spaproxy
-type: feature
 pr: 3
 title: "PR(#3)-Corrigir Build e Execução do AppServer sem SpaProxy"
 branch: feature/corrigir-build-e-execucao-do-appserver-sem-spaproxy
 base: develop
 extends: feature-03-corrigir-build-e-execucao-do-appserver-sem-spaproxy
-status: merged
+status: open
 ---
 
 ## 📋 Descrição

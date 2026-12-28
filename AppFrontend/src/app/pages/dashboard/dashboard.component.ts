@@ -28,9 +28,6 @@ export class DashboardComponent implements OnInit {
 
   ngOnInit() {
     this.menuService.setMenuSelecionado(1);
-  }
-
-  constructor() {
     this.initializeChart();
   }
 

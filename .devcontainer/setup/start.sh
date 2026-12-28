@@ -14,7 +14,6 @@ DEFAULT_TASKS=(
     setup-codex
     setup-copilot
     setup-dev-certs    
-    setup-deepseek
 )
 
 log() {

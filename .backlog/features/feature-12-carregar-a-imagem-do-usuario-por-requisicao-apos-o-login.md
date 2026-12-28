@@ -1,12 +1,3 @@
----
-name: feature-12-carregar-a-imagem-do-usuario-por-requisicao-apos-o-login
-file: feature-12-carregar-a-imagem-do-usuario-por-requisicao-apos-o-login.md
-type: feature
-description: >
-  Carregar a imagem do usuário por requisição após o login, sem cache local
-  e com atualização após restauração de sessão.
----
-
 # Carregar a imagem do usuário por requisição após o login
 
 ## Contexto / Problema

@@ -1,7 +1,6 @@
 ---
 name: feature-01-reorganizar-estrutura-da-aplicacao-e-ambiente-de-desenvolvimento
 file: feature-01-reorganizar-estrutura-da-aplicacao-e-ambiente-de-desenvolvimento.md
-type: feature
 description: >
   Reorganização da estrutura da aplicação e do ambiente de desenvolvimento,
   incluindo a consolidação dos projetos atuais e a atualização dos testes.

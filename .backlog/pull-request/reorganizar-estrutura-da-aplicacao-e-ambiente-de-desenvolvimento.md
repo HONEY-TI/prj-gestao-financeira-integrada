@@ -1,12 +1,11 @@
 ---
 name: reorganizar-estrutura-da-aplicacao-e-ambiente-de-desenvolvimento
-type: feature
 pr: 1
 title: "PR(#1)-Reorganizar estrutura da aplicação e ambiente de desenvolvimento"
 branch: feature/reorganizar-estrutura-da-aplicacao-e-ambiente-de-desenvolvimento
 base: develop
 extends: feature-01-reorganizar-estrutura-da-aplicacao-e-ambiente-de-desenvolvimento
-status: merged
+status: open
 ---
 
 ## 📋 Descrição

@@ -1,27 +1,7 @@
+
 {
     "version": "2.0.0",
     "tasks": [
-        {
-            "label": "Initialize Submodules",
-            "type": "process",
-            "command": "${workspaceFolder}/.vscode/init-tasks.sh",
-            "options": {
-                "cwd": "${workspaceFolder}"
-            },
-            "problemMatcher": [],
-            "runOptions": {
-                "runOn": "folderOpen",
-                "instanceLimit": 1
-            },
-            "presentation": {
-                "reveal": "silent",
-                "panel": "dedicated",
-                "focus": false,
-                "close": true,
-                "showReuseMessage": false,
-                "echo": false
-            }
-        },
         {
             "label": "npm: start",
             "type": "shell",

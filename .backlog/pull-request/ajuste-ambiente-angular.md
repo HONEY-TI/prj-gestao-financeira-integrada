@@ -1,6 +1,5 @@
 ---
 name: ajuste-ambiente-angular
-type: feature
 pr: 4
 title: "PR(#4)-Ajuste Ambiente Angular"
 branch: feature/ajuste-ambiente-angular

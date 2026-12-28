@@ -1,6 +1,5 @@
 ---
 name: solucionar-e-remover-dependencia-automapper
-type: feature
 pr: 6
 title: "PR(#6)-Solucionar e remover dependência AutoMapper"
 branch: feature/solucionar-e-remover-dependencia-automapper

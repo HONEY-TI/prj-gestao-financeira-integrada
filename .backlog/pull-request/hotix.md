@@ -1,12 +1,11 @@
 ---
-name: hotfix
-type: hotfix
+name: hotix
 pr: 2
 title: "PR(#2)-hotfix - corrigir ambiente e integração com Redis"
 branch: feature/hotix
 base: develop
-extends: feature-02-hotfix
-status: merged
+extends: feature-02-hotix
+status: open
 ---
 
 ## 📋 Descrição

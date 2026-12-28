@@ -1,6 +1,5 @@
 ---
 name: organizar-migrations-ef-core-por-provider
-type: feature
 pr: 5
 title: "PR(#5)-Organizar Migrations EF Core por Provider"
 branch: feature/organizar-migrations-ef-core-por-provider

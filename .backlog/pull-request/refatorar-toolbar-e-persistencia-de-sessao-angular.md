@@ -1,6 +1,5 @@
 ---
 name: refatorar-toolbar-e-persistencia-de-sessao-angular
-type: feature
 pr: 7
 title: "PR(#7)-Refatorar Toolbar e Persistência de Sessão Angular"
 branch: feature/refatorar-toolbar-e-persistencia-de-sessao-angular
