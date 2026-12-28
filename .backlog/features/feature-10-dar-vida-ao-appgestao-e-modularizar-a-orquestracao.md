@@ -1,6 +1,7 @@
 ---
 name: feature-10-dar-vida-ao-appgestao-e-modularizar-a-orquestracao
 file: feature-10-dar-vida-ao-appgestao-e-modularizar-a-orquestracao.md
+type: feature
 description: >
   Introduzir o frontend AppGestao e modularizar a integração entre a aplicação,
   o AppHost, os recursos do .NET Aspire e os serviços de infraestrutura.
