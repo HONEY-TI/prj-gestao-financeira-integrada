@@ -10,6 +10,7 @@ target: 2027-01-08
 description: >
   Aprimorar a inicialização do ambiente de desenvolvimento e tornar consistentes
   os fluxos de autenticação por credenciais e Google no frontend Angular.
+pr: 29
 ---
 
 # Aprimorar a inicialização do ambiente e o fluxo de login
