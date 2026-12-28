@@ -5,6 +5,7 @@ type: feature
 description: >
   Introduzir o frontend AppGestao e modularizar a integração entre a aplicação,
   o AppHost, os recursos do .NET Aspire e os serviços de infraestrutura.
+pr: 9
 ---
 
 # Dar Vida ao AppGestao e Modularizar a Orquestração do Aspire
