@@ -1,6 +1,12 @@
 ---
 name: feature-13-aprimorar-a-inicializacao-do-ambiente-e-o-fluxo-de-login
 file: feature-13-aprimorar-a-inicializacao-do-ambiente-e-o-fluxo-de-login.md
+type: feature
+priority: High
+size: M
+estimate: 3
+start: 2026-12-28
+target: 2027-01-08
 description: >
   Aprimorar a inicialização do ambiente de desenvolvimento e tornar consistentes
   os fluxos de autenticação por credenciais e Google no frontend Angular.
