@@ -1,10 +1,12 @@
 ---
 name: feature-09-modularizacao-da-configuracao-de-recursos-do-net-aspire
 file: feature-09-modularizacao-da-configuracao-de-recursos-do-net-aspire.md
+type: feature
 description: >
   Modularizar a configuração dos recursos do .NET Aspire, organizando bancos,
   Redis, servidor e frontend em configuradores independentes e adequando o
   ambiente de execução.
+pr: 8
 ---
 
 ## Contexto / Problema

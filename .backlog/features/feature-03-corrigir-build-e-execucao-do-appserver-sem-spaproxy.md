@@ -1,9 +1,11 @@
 ---
 name: feature-03-corrigir-build-e-execucao-do-appserver-sem-spaproxy
 file: feature-03-corrigir-build-e-execucao-do-appserver-sem-spaproxy.md
+type: feature
 description: >
   Corrigir a instalação das dependências do frontend e impedir que o AppServer
   carregue o SpaProxy em produção.
+pr: 3
 ---
 
 ## Contexto / Problema

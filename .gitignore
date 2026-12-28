@@ -228,6 +228,7 @@ docker-compose.local.yml
 # 📦 TEMPORÁRIOS Ai
 # =========================================================
 **/.ai/
+!.ai/
 **/.codex/
 **/.github/copilot
 **/.github/skills
@@ -239,3 +240,6 @@ docker-compose.local.yml
 **/data-bak
 **/data
 **/pull-request/**
+!.backlog/pull-request/**
+**/.init-sequence*
+!.vscode/init-tasks.sh

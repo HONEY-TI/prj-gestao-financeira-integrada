@@ -70,6 +70,45 @@ done
 chmod 700 "$HOME_DIR/.ssh" 2>/dev/null || true
 
 # ==========================================
+# ESTADO DO VS CODE NO VOLUME COMPARTILHADO
+# ==========================================
+# O VS Code cria um volume vscode-state-<projeto>-<hash> por projeto e o monta
+# em /.vscode-volume, escondendo o volume compartilhado. Declarando o mount em
+# /.vscode-volume no devcontainer.json, ele deixa de criar esse volume; então
+# ligamos os diretórios de estado ao volume compartilhado aqui.
+VSCODE_STATE_DIR="/.vscode-volume/.vscode-state/$(id -u "$APP_USER")"
+
+if [ -d "/.vscode-volume" ]; then
+    mkdir -p "$VSCODE_STATE_DIR"
+
+    link_user_state() {
+        local src="$HOME_DIR/$1"
+        local dst="$VSCODE_STATE_DIR/$2"
+
+        mkdir -p "$dst" "$(dirname "$src")"
+
+        if [ -d "$src" ] && [ ! -L "$src" ]; then
+            cp -an "$src/." "$dst/" 2>/dev/null || true
+            rm -rf "$src"
+        fi
+
+        ln -sfn "$dst" "$src"
+    }
+
+    for folder in \
+        data/User/globalStorage \
+        data/User/workspaceStorage \
+        data/User/History \
+        data/agentSessionData; do
+        link_user_state ".vscode-server/$folder" "vscode-server/$folder"
+    done
+
+    link_user_state ".copilot" "copilot"
+
+    chown -R "$APP_USER:$APP_GROUP" "$VSCODE_STATE_DIR"
+fi
+
+# ==========================================
 # DOCKER SOCKET (daemon do host)
 # ==========================================
 DOCKER_SOCK="/var/run/docker.sock"

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { map, catchError, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AlertComponent, AlertType } from '../../core/ui';
 import { ILogin, IAuth } from '../../model';
 import { AcessoService } from '../../services/acesso';
@@ -13,6 +13,7 @@ import { AuthService, AuthGoogleService } from '../../services/auth';
   styleUrls: ['./login.component.scss'],
   standalone: false,
 })
+
 export class LoginComponent implements OnInit {
   private formbuilder = inject(FormBuilder);
   private eyeIconClassSenha: string = 'bi-eye';
@@ -37,51 +38,37 @@ export class LoginComponent implements OnInit {
 
   public onLoginClick(): void {
     const login: ILogin = this.loginForm.getRawValue();
-
-    this.prepareForNewLogin(() => this.authenticateWithCredentials(login));
-  }
-
-  private authenticateWithCredentials(login: ILogin): void {
-
-    this.acessoService
-      .signIn(login)
-      .pipe(
-        map((response: IAuth) => {
-          if (response.authenticated) {
-            return { success: true, response: response };
-          } else {
-            return { success: false, error: response };
-          }
-        }),
-        catchError((error) => {
-          const errorMsg =
-            error && typeof error.error === 'string'
-              ? error.error
-              : 'Erro inesperado, tente novamente';
-          return of({ success: false, error: errorMsg });
-        }),
-      )
-      .subscribe((result: { success: boolean; response?: IAuth; error?: unknown }) => {
-        if (result.success) {
-          this.authProviderService.login(result.response!);
-          this.navigateAfterSuccessfulLogin();
-        } else {
-            this.modalALert.open(AlertComponent, String(result.error), AlertType.Warning);
-        }
-      });
+    this.prepareForNewLogin(() => this.authenticate(this.acessoService.signIn(login)));
   }
 
   public onGoogleLoginClick(): void {
-    this.prepareForNewLogin(() => {
-      this.authProviderGoogleService.handleGoogleLogin().subscribe({
-        next: (auth: IAuth) => {
-          if (auth.authenticated) this.navigateAfterSuccessfulLogin();
-        },
-        error: (errorMessage: string) => {
-          this.modalALert.open(AlertComponent, errorMessage, AlertType.Warning);
-        },
-      });
+    this.prepareForNewLogin(() =>
+      this.authenticate(this.authProviderGoogleService.handleGoogleLogin()),
+    );
+  }
+
+  private authenticate(request$: Observable<IAuth>): void {
+    request$.subscribe({
+      next: (auth: IAuth) => {
+        if (!auth.authenticated) {
+          this.showWarning('Não foi possível autenticar');
+          return;
+        }
+        this.authProviderService.login(auth);
+        this.navigateAfterSuccessfulLogin();
+      },
+      error: (error) => this.showWarning(this.getErrorMessage(error)),
     });
+  }
+
+  private getErrorMessage(error: any): string {
+    if (typeof error === 'string') return error;
+    if (typeof error?.error === 'string') return error.error;
+    return 'Erro inesperado, tente novamente';
+  }
+
+  private showWarning(message: string): void {
+    this.modalALert.open(AlertComponent, message, AlertType.Warning);
   }
 
   private prepareForNewLogin(action: () => void): void {

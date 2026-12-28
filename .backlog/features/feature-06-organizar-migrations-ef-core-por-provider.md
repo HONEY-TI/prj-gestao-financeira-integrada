@@ -1,8 +1,10 @@
 ---
 name: feature-06-organizar-migrations-ef-core-por-provider
 file: feature-06-organizar-migrations-ef-core-por-provider.md
+type: feature
 description: >
   Organizar e separar as migrations do EF Core por provider de banco de dados.
+pr: 5
 ---
 
 ## Contexto / Problema

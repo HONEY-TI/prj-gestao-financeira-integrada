@@ -1,10 +1,12 @@
 ---
 name: feature-11-corrigir-controle-do-refresh-token-e-inicializacao-da-sessao-sem-novo-login
 file: feature-11-corrigir-controle-do-refresh-token-e-inicializacao-da-sessao-sem-novo-login.md
+type: feature
 description: >
   Corrigir o controle do refresh token e a inicialização da sessão Angular para
   restaurar sessões válidas sem exigir novo login e encaminhar sessões inválidas
   ao fluxo de autenticação.
+pr: 11
 ---
 
 ## Contexto / Problema
