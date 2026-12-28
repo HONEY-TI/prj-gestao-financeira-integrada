@@ -2,6 +2,7 @@
 name: feature-02-hotfix
 file: feature-02-hotfix.md
 type: hotfix
+issue: https://github.com/HONEY-TI/prj-gestao-financeira-integrada/issues/15
 description: >
   Correções de configuração e inicialização do ambiente de desenvolvimento e dos serviços
   AppHost/AppServer relacionadas à PR hotfix.
