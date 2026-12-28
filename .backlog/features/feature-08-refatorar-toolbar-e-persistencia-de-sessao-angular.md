@@ -5,6 +5,7 @@ type: feature
 description: >
   Refatorar a barra de ferramentas e a navegação Angular, incluindo as alterações
   de persistência de tema e token de atualização registradas no diff.
+pr: 7
 ---
 
 ## Contexto / Problema
