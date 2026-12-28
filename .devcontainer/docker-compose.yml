@@ -31,7 +31,6 @@ services:
     volumes:
       - ../:/workspace:cached
       - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached
-      - vscode-volume:/.vscode-volume
       - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached
       - sqlite-data:/workspace/data:cached
       - vsc-nuget-packages:/home/ubuntu/.nuget/packages:cached
