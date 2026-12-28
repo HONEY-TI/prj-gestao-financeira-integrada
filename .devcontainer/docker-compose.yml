@@ -11,8 +11,8 @@ services:
         USERNAME: "ubuntu"
         WORKSPACE: "/workspace"
         ENABLE_SWITCH_USER: "true"
-    secrets:
-      - env
+    env_file:
+      - .env
     environment:
       NODE_OPTIONS: "--max-old-space-size=4096"
       GITHUB_TOKEN: ${GITHUB_TOKEN:?GITHUB_TOKEN não definido no .env}
@@ -99,10 +99,6 @@ services:
       options:
         max-size: "10m"
         max-file: "1"
-
-secrets:
-  env:
-    file: .env
 
 volumes:
   sqlite-data:
