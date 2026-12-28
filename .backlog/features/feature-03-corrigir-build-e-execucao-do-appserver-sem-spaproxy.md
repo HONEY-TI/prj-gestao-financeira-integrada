@@ -5,6 +5,7 @@ type: feature
 description: >
   Corrigir a instalação das dependências do frontend e impedir que o AppServer
   carregue o SpaProxy em produção.
+pr: 3
 ---
 
 ## Contexto / Problema
