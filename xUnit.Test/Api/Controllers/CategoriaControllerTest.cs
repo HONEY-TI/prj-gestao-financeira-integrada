@@ -302,7 +302,7 @@ public sealed class CategoriaControllerTest
         _mockCategoriaBusiness = new Mock<ICategoriaBusiness<CategoriaDto, Categoria>>();
         _categoriaController = new CategoriaController(_mockCategoriaBusiness.Object);
         var categoriaDto = CategoriaFaker.Instance.CategoriasVMs().First();
-        Usings.SetupBearerToken(Guid.Empty, _categoriaController);
+        Usings.SetupBearerToken(categoriaDto.UsuarioId, _categoriaController);
         _mockCategoriaBusiness.Setup(b => b.Delete(It.IsAny<CategoriaDto>())).ReturnsAsync(false);
         _mockCategoriaBusiness.Setup(b => b.FindById(It.IsAny<Guid>(), It.IsAny<Guid>())).ReturnsAsync(categoriaDto);
 

@@ -11,6 +11,7 @@ public sealed class PersistenceConfigurationTests
 {
     [Theory]
     [InlineData("inmemory", DatabaseProvider.InMemory)]
+    [InlineData("sqlite", DatabaseProvider.Sqlite)]
     [InlineData("sqlserver", DatabaseProvider.SqlServer)]
     [InlineData("mysql", DatabaseProvider.MySql)]
     [InlineData("oracle", DatabaseProvider.Oracle)]
@@ -24,6 +25,7 @@ public sealed class PersistenceConfigurationTests
         {
             ["Database:Provider"] = configuredProvider,
             ["ConnectionStrings:SqlServerConnectionString"] = "Server=localhost;Database=test;",
+            ["ConnectionStrings:SqliteConnectionString"] = "Data Source=:memory:",
             ["ConnectionStrings:MySqlConnectionString"] = "Server=localhost;Database=test;",
             ["ConnectionStrings:OracleConnectionString"] = "User Id=test;Password=test;Data Source=localhost;"
         });
@@ -37,17 +39,17 @@ public sealed class PersistenceConfigurationTests
     }
 
     [Fact]
-    public void AddPersistenceConfiguration_WhenSqliteIsConfigured_ReportsUnsupportedProvider()
+    public void AddPersistenceConfiguration_WhenUnsupportedProviderIsConfigured_ReportsInvalidProvider()
     {
         // Arrange
         var builder = WebApplication.CreateBuilder();
-        builder.Configuration["Database:Provider"] = "sqlite";
+        builder.Configuration["Database:Provider"] = "unsupported";
 
         // Act
         var exception = Assert.Throws<InvalidOperationException>(
             () => builder.AddPersistenceConfiguration());
 
         // Assert
-        Assert.Contains("sqlite", exception.Message, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("unsupported", exception.Message, StringComparison.OrdinalIgnoreCase);
     }
 }

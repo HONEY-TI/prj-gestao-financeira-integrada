@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, fakeAsync, tick, flush } from "@angular/core/testing";
-import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
-import { from, throwError, of } from "rxjs";
+import { NgbActiveModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import { EMPTY, from, throwError, of } from "rxjs";
 import { CategoriasFormComponent } from "./categorias-form/categorias.form.component";
 import { CategoriasComponent } from "./categorias.component";
 import { AlertComponent, AlertType, DataTableComponent, ModalConfirmComponent, ModalFormComponent } from "../../core/ui";
@@ -28,6 +28,14 @@ describe('Unit Test CategoriasComponent', () => {
     { id: 1, descricao: 'Teste Categoria Despesas', idTipoCategoria: 1 },
     { id: 2, descricao: 'Teste Categoria Receitas', idTipoCategoria: 2 }
   ];
+
+  function createModalRef(componentInstance: object = {}) {
+    return jasmine.createSpyObj<NgbModalRef>(
+      'NgbModalRef',
+      ['close', 'dismiss'],
+      { shown: EMPTY, componentInstance },
+    );
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -75,9 +83,10 @@ describe('Unit Test CategoriasComponent', () => {
     // Arrange
     const initializeDataTableSpy = spyOn(component, 'initializeDataTable').and.callThrough();
     const getCategoriasSpy = spyOn(categoriaService, 'getCategorias').and.returnValue(from(Promise.resolve(mockCategorias)));
+    const componentState = component as unknown as { dataTableInitialized: boolean };
 
     // Act
-    (component as unknown).dataTableInitialized = false;
+    componentState.dataTableInitialized = false;
     component.ngAfterViewInit();
 
     // Assert
@@ -164,10 +173,7 @@ describe('Unit Test CategoriasComponent', () => {
 
   it('should open modalForm on onClickNovo', () => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({
-      shown: { subscribe: () => { } },
-      componentInstance: { setConfirmButton: () => { } }
-    } as unknown);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickNovo();
@@ -193,7 +199,8 @@ describe('Unit Test CategoriasComponent', () => {
 
   it('should do nothing when onClickEdit return null Categoria', fakeAsync(() => {
     // Arrange
-    const getReceitasById = spyOn(categoriaService, 'getCategoriaById').and.returnValue(of(null));
+    const getReceitasById = spyOn(categoriaService, 'getCategoriaById')
+      .and.returnValue(of<ICategoria>(null as never));
     const editCategoriaSpy = spyOn(component, 'editCategoria').and.callThrough();
 
     // Act
@@ -224,10 +231,9 @@ describe('Unit Test CategoriasComponent', () => {
 
   it('should open modalConfirm when onDeleteClick', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({
-      shown: { subscribe: () => { } },
-      componentInstance: { setConfirmButton: () => { } }
-    } as unknown);
+    spyOn(component.modalConfirm, 'open').and.returnValue(
+      createModalRef({ setConfirmButton: () => {} }),
+    );
 
     // Act
     component.onClickDelete(mockCategoria.id);

@@ -164,9 +164,7 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Data")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
-                        .HasDefaultValueSql("GetDate()");
+                        .HasColumnType("datetime");
 
                     b.Property<DateTime?>("DataVencimento")
                         .HasColumnType("datetime");
@@ -239,14 +237,10 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Data")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
-                        .HasDefaultValueSql("GetDate()");
+                        .HasColumnType("datetime");
 
                     b.Property<DateTime>("DataCriacao")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
-                        .HasDefaultValueSql("GetDate()");
+                        .HasColumnType("datetime");
 
                     b.Property<string>("Descricao")
                         .HasMaxLength(100)
@@ -287,9 +281,7 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("Data")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
-                        .HasDefaultValueSql("GetDate()");
+                        .HasColumnType("datetime");
 
                     b.Property<string>("Descricao")
                         .HasMaxLength(100)
@@ -322,9 +314,7 @@ namespace Migrations.MsSqlServer.Migrations.Aplication
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTime>("ExpiresAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetime")
-                        .HasDefaultValueSql("GetDate()");
+                        .HasColumnType("datetime");
 
                     b.Property<DateTime?>("RevokedAt")
                         .HasColumnType("datetime");

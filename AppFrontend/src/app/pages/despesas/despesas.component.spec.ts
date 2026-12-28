@@ -2,8 +2,8 @@ import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed, fakeAsync, flush } from "@angular/core/testing";
 import { MatNativeDateModule } from "@angular/material/core";
 import { MatDatepickerModule } from "@angular/material/datepicker";
-import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
-import { from, throwError } from "rxjs";
+import { NgbActiveModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
+import { EMPTY, from, throwError } from "rxjs";
 import { DespesasFormComponent } from "./despesas-form/despesas.form.component";
 import { DespesasComponent } from "./despesas.component";
 import { CommonModule } from '@angular/common';
@@ -38,6 +38,14 @@ describe('Unit Test DespesasComponent', () => {
     { id: 2, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Despesas 2', valor: 'R$ 2.05', dataVencimento: formatDateForDisplay(new Date()) ?? '', categoria: 'Categoria 2' },
     { id: 3, data: formatDateForDisplay(new Date()) ?? '', descricao: 'Teste Despesas 3', valor: 'R$ 3.05', dataVencimento: '', categoria: 'Categroia 3' }
   ];
+
+  function createModalRef(componentInstance: object = {}) {
+    return jasmine.createSpyObj<NgbModalRef>(
+      'NgbModalRef',
+      ['close', 'dismiss'],
+      { shown: EMPTY, componentInstance },
+    );
+  }
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -142,10 +150,7 @@ describe('Unit Test DespesasComponent', () => {
 
   it('should open modalForm on onClickNovo', fakeAsync(() => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({
-      shown: { subscribe: () => { } },
-      componentInstance: {}
-    } as unknown);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickNovo();
@@ -157,10 +162,7 @@ describe('Unit Test DespesasComponent', () => {
 
   it('should open ModalForm onClickEdit', fakeAsync(() => {
     // Arrange
-    spyOn(component.modalForm.modalService, 'open').and.returnValue({
-      shown: { subscribe: () => { } },
-      componentInstance: {}
-    } as unknown);
+    spyOn(component.modalForm.modalService, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickEdit(mockDespesas[1].id!);
@@ -172,10 +174,7 @@ describe('Unit Test DespesasComponent', () => {
 
   it('should open Modal Confirm when onClickDelete', () => {
     // Arrange
-    spyOn(component.modalConfirm, 'open').and.returnValue({
-      shown: { subscribe: () => { } },
-      componentInstance: {}
-    } as unknown);
+    spyOn(component.modalConfirm, 'open').and.returnValue(createModalRef());
 
     // Act
     component.onClickDelete(mockDespesas[0].id!);

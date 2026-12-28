@@ -28,6 +28,7 @@ public class AcessoMap : BaseMap<Acesso, Guid>
                .IsRequired(false);
 
         builder.Property(ca => ca.RefreshTokenExpiry)
+               .HasConversion(new NullableUtcDateTimeConverter())
                .HasDefaultValue(null)
                .IsRequired(false);
 

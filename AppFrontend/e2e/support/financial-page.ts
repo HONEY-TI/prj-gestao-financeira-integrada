@@ -1,7 +1,7 @@
 import { expect, Page } from '@playwright/test';
 
 export async function prepareFinancialPage(page: Page): Promise<void> {
-  await page.addInitScript(() => sessionStorage.setItem('@access-token', 'e2e-guid-token'));
+  await page.addInitScript(() => localStorage.setItem('@access-token', 'e2e-guid-token'));
   await page.route('**/api/**', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
   );

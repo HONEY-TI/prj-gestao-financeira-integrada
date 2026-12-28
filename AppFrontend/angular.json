@@ -159,6 +159,21 @@
               }
             ],
             "karmaConfig": "karma.conf.cjs"
+          },
+          "configurations": {
+            "authCoverage": {
+              "codeCoverage": true,
+              "tsConfig": "tsconfig.auth.spec.json",
+              "karmaConfig": "karma.auth.conf.cjs",
+              "include": [
+                "app/services/auth/auth.abstract.service.spec.ts",
+                "app/shared/interceptors/http.interceptor.service.spec.ts",
+                "app/services/auth/token/token.storage.service.spec.ts",
+                "app/services/acesso/acesso.service.spec.ts",
+                "app/routes/app.routing.module.spec.ts",
+                "provider/auth.guard.spec.ts"
+              ]
+            }
           }
         },
         "lint": {

@@ -43,9 +43,11 @@ public class SigningConfigurations : ISigningConfigurations
         TokenOptions = options.Value;
     }
 
-    public string CreateAccessToken(ClaimsIdentity identity)
+    public SignedToken CreateAccessToken(ClaimsIdentity identity)
     {
         var handler = new JwtSecurityTokenHandler();
+        var createdAtUtc = GetUtcNowAtSecondPrecision();
+        var expiresAtUtc = TruncateToSecondPrecision(TokenOptions.AccessToken.AddTo(createdAtUtc));
 
         var securityToken = handler.CreateToken(new SecurityTokenDescriptor
         {
@@ -53,17 +55,19 @@ public class SigningConfigurations : ISigningConfigurations
             Audience = TokenOptions.Audience,
             SigningCredentials = SigningCredentials,
             Subject = identity,
-            NotBefore = DateTime.UtcNow,
-            IssuedAt = DateTime.UtcNow,
-            Expires = DateTime.UtcNow.AddSeconds(TokenOptions.Seconds)
+            NotBefore = createdAtUtc,
+            IssuedAt = createdAtUtc,
+            Expires = expiresAtUtc
         });
 
-        return handler.WriteToken(securityToken);
+        return new SignedToken(handler.WriteToken(securityToken), createdAtUtc, expiresAtUtc);
     }
 
-    public string GenerateRefreshToken(Guid? userId = null)
+    public SignedToken GenerateRefreshToken(Guid? userId = null)
     {
         var handler = new JwtSecurityTokenHandler();
+        var createdAtUtc = GetUtcNowAtSecondPrecision();
+        var expiresAtUtc = TruncateToSecondPrecision(TokenOptions.RefreshToken.AddTo(createdAtUtc));
         var claims = new Dictionary<string, object>
         {
             ["KEY"] = Guid.NewGuid()
@@ -78,59 +82,28 @@ public class SigningConfigurations : ISigningConfigurations
             Issuer = TokenOptions.Issuer,
             Claims = claims,
             SigningCredentials = SigningCredentials,
-            NotBefore = DateTime.UtcNow,
-            Expires = TokenOptions.DaysToExpiry.AddTo(DateTime.UtcNow)
+            NotBefore = createdAtUtc,
+            IssuedAt = createdAtUtc,
+            Expires = expiresAtUtc
         });
 
-        return handler.WriteToken(securityToken);
+        return new SignedToken(handler.WriteToken(securityToken), createdAtUtc, expiresAtUtc);
     }
 
-    public bool ValidateRefreshToken(string refreshToken, Guid? expectedUserId = null)
+    private static DateTime GetUtcNowAtSecondPrecision() =>
+        TruncateToSecondPrecision(DateTime.UtcNow);
+
+    private static DateTime TruncateToSecondPrecision(DateTime value)
     {
-        var handler = new JwtSecurityTokenHandler();
-
-        if (string.IsNullOrWhiteSpace(refreshToken))
-            return false;
-
-        try
+        var utcValue = value.Kind switch
         {
-            var principal = handler.ValidateToken(
-                refreshToken.Replace("Bearer ", "", StringComparison.OrdinalIgnoreCase),
-                new TokenValidationParameters
-                {
-                    ValidateIssuer = true,
-                    ValidIssuer = TokenOptions.Issuer,
-                    ValidateAudience = true,
-                    ValidAudience = TokenOptions.Audience,
-                    ValidateIssuerSigningKey = true,
-                    IssuerSigningKey = Key,
-                    ValidateLifetime = true,
-                    ClockSkew = TimeSpan.Zero
-                },
-                out _);
-
-            if (!expectedUserId.HasValue)
-                return true;
-
-            var subject = principal.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
-                ?? principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-            // Refresh tokens antigos não possuíam o claim `sub`. Nesses casos,
-            // a associação exata do token ao Acesso já foi validada no banco;
-            // a renovação abaixo emite um token novo com o usuário identificado.
-            if (string.IsNullOrWhiteSpace(subject))
-                return true;
-
-            return Guid.TryParse(subject, out var tokenUserId)
-                && tokenUserId == expectedUserId.Value;
-        }
-        catch (SecurityTokenException)
-        {
-            return false;
-        }
-        catch (ArgumentException)
-        {
-            return false;
-        }
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+        return new DateTime(
+            utcValue.Ticks - utcValue.Ticks % TimeSpan.TicksPerSecond,
+            DateTimeKind.Utc);
     }
+
 }

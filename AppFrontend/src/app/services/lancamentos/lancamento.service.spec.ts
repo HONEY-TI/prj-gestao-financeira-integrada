@@ -1,7 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { CustomInterceptor } from '..';
 import { environment } from '../../../environments/environment';
 import { ILancamento } from '../../model';
 import { LancamentoService } from './lancamento.service';
@@ -10,9 +8,7 @@ describe('Unit Test LancamentoService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers:[LancamentoService,
-        { provide: HTTP_INTERCEPTORS, useClass: CustomInterceptor, multi: true, }
-      ]
+      providers: [LancamentoService]
     });
   });
 

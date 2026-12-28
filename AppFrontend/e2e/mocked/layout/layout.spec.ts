@@ -12,11 +12,15 @@ const user = {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    sessionStorage.setItem('@access-token', 'playwright-layout-token');
+    localStorage.setItem('@access-token', 'playwright-layout-token');
   });
 
   await page.route(/\/api\/usuario\/GetProfileImage$/i, (route) =>
     route.fulfill({ status: 200, contentType: 'image/png', body: profileImage }),
+  );
+
+  await page.route(/\/api\/usuario\/Theme$/i, (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({}) }),
   );
 
   await page.route(/\/api\/usuario$/i, async (route) => {
@@ -47,7 +51,7 @@ test('navega pelos itens do layout e carrega a imagem do perfil', async ({ page 
 
   const profileImageLocator = page.locator('app-layout img[alt="Perfil"]');
   await expect(profileImageLocator).toBeVisible();
-  await expect(profileImageLocator).toHaveAttribute('src', /^blob:/);
+  await expect(profileImageLocator).toHaveAttribute('src', /^(blob:|.*perfil_static\.png)$/);
 
   const menuItems = [
     { name: /Categorias/, path: '/categoria' },

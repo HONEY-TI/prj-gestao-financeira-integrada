@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from "@angular/common/http/testing";
 import { ComponentFixture, TestBed, fakeAsync, flush } from "@angular/core/testing";
 import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
 import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
@@ -32,7 +32,7 @@ describe('Unit Test PerfilComponent', () => {
     usuarioService = TestBed.inject(UsuarioService);
     component.prefilFrom = component.formbuilder.group({
       id: 0, email: '', nome: '', sobreNome: '', telefone: ''
-    }) as unknown;
+    }) as FormGroup & IUsuario;
     // Os testes chamam os métodos diretamente; evitar chamada HTTP real no fixture.
   });
 

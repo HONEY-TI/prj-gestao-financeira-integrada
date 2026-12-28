@@ -81,21 +81,19 @@ public sealed class UsuarioBusinessImplTest
         _unitOfWork.Verify(uow => uow.Repository.GetAll(), Times.Once);
     }
 
-    [Fact(Skip = "Disabled após implemntação DRY")]
-    public void FindAll_Should_Returns_Thwors_Exception()
+    [Fact]
+    public async Task FindAll_Should_Throw_When_Requester_Is_Not_Administrator()
     {
         // Arrange         
-        var usuarios = _usuarios.Where(u => u.PerfilUsuario == PerfilUsuario.Perfil.User);
-        var usuario = usuarios.First();
+        var usuario = _usuarios.First(u => u.PerfilUsuario == PerfilUsuario.Perfil.User);
+        usuario.PerfilUsuario = new PerfilUsuario(PerfilUsuario.Perfil.User);
         var idUsuario = usuario.Id;
-        _repositorioMock.Setup(repo => repo.GetAll()).Returns(_usuarios);
-        _repositorioMock.Setup(repo => repo.Find(It.IsAny<Expression<Func<Usuario, bool>>>())).Returns(usuarios.AsEnumerable());
-        _repositorioMock.Setup(repo => repo.Get(It.IsAny<Guid>())).Returns(usuario);
+        _unitOfWork.Setup(uow => uow.Repository.Find(It.IsAny<Expression<Func<Usuario, bool>>>()))
+            .ReturnsAsync(new List<Usuario> { usuario });
+        _unitOfWork.Setup(uow => uow.Repository.Get(idUsuario)).ReturnsAsync(usuario);
 
-        // Act & Assert 
-        Assert.Throws<ArgumentException>(() => _usuarioBusiness.FindAll(idUsuario).Result);
-        _repositorioMock.Verify(repo => repo.GetAll(), Times.Never);
-        _repositorioMock.Verify(repo => repo.Find(It.IsAny<Expression<Func<Usuario, bool>>>()), Times.Once);
+        await Assert.ThrowsAsync<UsuarioNaoAutorizadoException>(() => _usuarioBusiness.FindAll(idUsuario));
+        _unitOfWork.Verify(uow => uow.Repository.GetAll(), Times.Never);
     }
 
     [Fact]

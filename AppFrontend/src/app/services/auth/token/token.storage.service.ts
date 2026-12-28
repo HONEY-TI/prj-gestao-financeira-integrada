@@ -37,12 +37,10 @@ export class TokenStorageService {
       return null;
     }
 
-    const cookie = document.cookie
-      .split('; ')
-      .find((entry) => entry.startsWith(`${this.REFRESH_TOKEN_COOKIE_NAME}=`))
-      ?? document.cookie
-        .split('; ')
-        .find((entry) => entry.startsWith(`${encodeURIComponent(this.LEGACY_REFRESH_TOKEN_COOKIE_NAME)}=`));
+    const cookies = document.cookie.split('; ');
+    const cookie = cookies.find((entry) => entry.startsWith(`${this.REFRESH_TOKEN_COOKIE_NAME}=`))
+      ?? cookies.find((entry) => entry.startsWith(`${this.PREVIOUS_REFRESH_TOKEN_COOKIE_NAME}=`))
+      ?? cookies.find((entry) => entry.startsWith(`${encodeURIComponent(this.LEGACY_REFRESH_TOKEN_COOKIE_NAME)}=`));
 
     if (!cookie) {
       return null;

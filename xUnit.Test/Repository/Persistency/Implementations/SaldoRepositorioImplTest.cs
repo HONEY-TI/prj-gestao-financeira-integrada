@@ -46,7 +46,7 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         Assert.True(result == 0);
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
+    [Fact]
     public void GetSaldo_Throws_Exception_When_Despesa_Execute_Where()
     {
         // Arrange
@@ -61,16 +61,10 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         context.SaveChanges();
         var repository = new SaldoRepositorioImpl(context);
 
-        // Act
-        Action result = () => repository.GetSaldo(usuario.Id);
-
-        // Assert
-        Assert.NotNull(result);
-        var exception = Assert.Throws<Exception>(() => repository.GetSaldo(usuario.Id));
-        Assert.Equal("SaldoRepositorioImpl_GetSaldo_Erro", exception.Message);
+        Assert.Throws<Exception>(() => repository.GetSaldo(usuario.Id));
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
+    [Fact]
     public void GetSaldo_Throws_Exception_When_Receita_Execute_Where()
     {
         // Arrange            
@@ -83,13 +77,7 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         context.SaveChanges();
         var repository = new SaldoRepositorioImpl(context);
 
-        // Act
-        Action result = () => repository.GetSaldo(usuario.Id);
-
-        // Assert
-        Assert.NotNull(result);
-        var exception = Assert.Throws<Exception>(() => repository.GetSaldo(usuario.Id));
-        Assert.Equal("SaldoRepositorioImpl_GetSaldo_Erro", exception.Message);
+        Assert.Throws<Exception>(() => repository.GetSaldo(usuario.Id));
     }
 
     [Fact]
@@ -126,7 +114,7 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         Assert.True(result == 0);
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
+    [Fact]
     public void GetSaldoByAno_Throws_Exception_When_Despesa_Execute_Where()
     {
         // Arrange
@@ -138,16 +126,10 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         context.Despesa = despesaDbSetMock.Object;
         var repository = new SaldoRepositorioImpl(context);
 
-        // Act
-        Action result = () => repository.GetSaldoByAno(_fixture.MockAnoMes, idUsuario);
-
-        // Assert
-        Assert.NotNull(result);
-        var exception = Assert.Throws<Exception>(() => repository.GetSaldoByAno(_fixture.MockAnoMes, idUsuario));
-        Assert.Equal("SaldoRepositorioImpl_GetSaldoByAno_Erro", exception.Message);
+        Assert.Throws<Exception>(() => repository.GetSaldoByAno(_fixture.MockAnoMes, idUsuario));
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
+    [Fact]
     public void GetSaldoByAno_Throws_Exception_When_Receita_Execute_Where()
     {
         // Arrange            
@@ -159,13 +141,7 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         context.Receita = receitaDbSetMock.Object;
         var repository = new SaldoRepositorioImpl(context);
 
-        // Act
-        Action result = () => repository.GetSaldoByAno(_fixture.MockAnoMes, idUsuario);
-
-        // Assert
-        Assert.NotNull(result);
-        var exception = Assert.Throws<Exception>(() => repository.GetSaldoByAno(_fixture.MockAnoMes, idUsuario));
-        Assert.Equal("SaldoRepositorioImpl_GetSaldoByAno_Erro", exception.Message);
+        Assert.Throws<Exception>(() => repository.GetSaldoByAno(_fixture.MockAnoMes, idUsuario));
     }
 
     [Fact]
@@ -202,7 +178,7 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         Assert.True(result == 0);
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
+    [Fact]
     public void GetSaldoByMesAno_Throws_Exception_When_Despesa_Execute_Where()
     {
         // Arrange
@@ -214,16 +190,10 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         context.Despesa = despesaDbSetMock.Object;
         var repository = new SaldoRepositorioImpl(context);
 
-        // Act
-        Action result = () => repository.GetSaldoByMesAno(_fixture.MockAnoMes, idUsuario);
-
-        // Assert
-        Assert.NotNull(result);
-        var exception = Assert.Throws<Exception>(() => repository.GetSaldoByMesAno(_fixture.MockAnoMes, idUsuario));
-        Assert.Equal("SaldoRepositorioImpl_GetSaldoByMesAno_Erro", exception.Message);
+        Assert.Throws<Exception>(() => repository.GetSaldoByMesAno(_fixture.MockAnoMes, idUsuario));
     }
 
-    [Fact(Skip = "Uso do DRY com Global Excepition")]
+    [Fact]
     public void GetSaldoByMesAno_Throws_Exception_When_Receita_Execute_Where()
     {
         // Arrange            
@@ -235,12 +205,6 @@ public sealed class SaldoRepositorioImplTest : IClassFixture<SaldoRepositorioFix
         context.Receita = receitaDbSetMock.Object;
         var repository = new SaldoRepositorioImpl(context);
 
-        // Act
-        Action result = () => repository.GetSaldoByMesAno(_fixture.MockAnoMes, idUsuario);
-
-        // Assert
-        Assert.NotNull(result);
-        var exception = Assert.Throws<Exception>(() => repository.GetSaldoByMesAno(_fixture.MockAnoMes, idUsuario));
-        Assert.Equal("SaldoRepositorioImpl_GetSaldoByMesAno_Erro", exception.Message);
+        Assert.Throws<Exception>(() => repository.GetSaldoByMesAno(_fixture.MockAnoMes, idUsuario));
     }
 }

@@ -90,7 +90,7 @@ public sealed class CategoriaRepositorioImplTest : IClassFixture<DatabaseFixture
         Assert.True(result.Count() > 0);
     }
 
-    [Fact(Skip = "Disabled teste unitário com erro ")]
+    [Fact]
     public void Get_Should_Return_Categoria_By_Id()
     {
         // Arrange

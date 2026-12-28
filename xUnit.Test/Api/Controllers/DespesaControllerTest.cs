@@ -64,8 +64,8 @@ public sealed class DespesaControllerTest
     }
 
 
-    [Fact(Skip = "Disable ")]
-    public async Task GetById_Should_Returns_BadRequest_When_Despesa_NULL()
+    [Fact]
+    public async Task GetById_Should_Throw_CustomException_ForRequestedIdAndUser()
     {
         // Arrange
         var despesaDto = DespesaFaker.Instance.DespesasVMs().First();
@@ -73,16 +73,13 @@ public sealed class DespesaControllerTest
         despesaDto.Categoria = null;
         despesaDto.CategoriaId = null;
         Usings.SetupBearerToken(idUsuario, _despesaController);
-        //_mockDespesaBusiness.Setup(business => business.FindById(It.IsAny<Guid>(), It.IsAny<Guid>())).ReturnsAsync((DespesaDto)null);
+        _mockDespesaBusiness.Setup(business => business.FindById(It.IsAny<Guid>(), It.IsAny<Guid>()))
+            .ReturnsAsync((DespesaDto)null);
 
         // Act
-        var result = await _despesaController.Get(despesaDto.Id.Value) as ObjectResult;
+        var exception = await Assert.ThrowsAsync<CustomException>(() => _despesaController.Get(despesaDto.Id.Value));
 
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<BadRequestObjectResult>(result);
-        var message = result.Value;
-        Assert.Equal("Nenhuma despesa foi encontrada.", message);
+        Assert.Equal("Nenhuma despesa foi encontrada.", exception.Message);
         _mockDespesaBusiness.Verify(b => b.FindById(despesaDto.Id.Value, idUsuario), Times.Once);
     }
 
@@ -233,24 +230,17 @@ public sealed class DespesaControllerTest
     }
 
     [Fact]
-    public async Task Delete__With_InvalidToken_Returns_BadRequest()
+    public async Task Delete_Without_User_Identity_Throws_UnauthorizedAccessException()
     {
         // Arrange
         var _despesaDtos = DespesaFaker.Instance.DespesasVMs();
         var despesaDto = _despesaDtos[2];
-        Guid idUsuario = despesaDto.UsuarioId;
         Usings.SetupBearerToken(Guid.Empty, _despesaController);
-        _mockDespesaBusiness.Setup(business => business.Delete(It.IsAny<DespesaDto>())).ReturnsAsync(false);
-        _mockDespesaBusiness.Setup(business => business.FindById(It.IsAny<Guid>(), It.IsAny<Guid>())).ReturnsAsync(despesaDto);
-        // Act
-        var result = await _despesaController.Delete(despesaDto.Id.Value) as ObjectResult;
 
-        // Assert
-        Assert.NotNull(result);
-        Assert.IsType<BadRequestObjectResult>(result);
-        var message = result.Value;
-        Assert.Equal("Erro ao excluir Despesa!", message);
-        _mockDespesaBusiness.Verify(business => business.FindById(despesaDto.Id.Value, idUsuario), Times.Never);
+        // Act & Assert
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(
+            () => _despesaController.Delete(despesaDto.Id.Value));
+        _mockDespesaBusiness.Verify(business => business.FindById(It.IsAny<Guid>(), It.IsAny<Guid>()), Times.Never);
         _mockDespesaBusiness.Verify(b => b.Delete(despesaDto), Times.Never);
     }
 

@@ -50,7 +50,7 @@ export class DespesaService extends BaseService {
     };
   }
 
-  deleteDespesa(idDespesa: string | number): Observable<void> {
-    return this.httpClient.delete<void>(`${this.backendUrl}/${idDespesa}`);
+  deleteDespesa(idDespesa: string | number): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.backendUrl}/${idDespesa}`);
   }
 }

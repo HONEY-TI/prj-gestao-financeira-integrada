@@ -5,6 +5,7 @@ using WebApi.Controllers.Abstractions;
 using GlobalException.CustomExceptions.Acesso;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace WebApi.Controllers;
 
@@ -64,16 +65,24 @@ public class AcessoController : UnitControllerBase
 
     [ApiExplorerSettings(IgnoreApi = true)]
     [HttpPost("RevokeToken")]
-    [Authorize("Bearer", Roles = "User, Admin")]
+    [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> RevokeToken()
+    public async Task<IActionResult> RevokeToken(
+        [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Allow)] RefreshTokenRequestDto? request)
     {
-        var sessionId = Guid.TryParse(User.FindFirst("sid")?.Value, out var parsedSessionId)
-            ? parsedSessionId
-            : (Guid?)null;
+        if (!string.IsNullOrWhiteSpace(request?.RefreshToken))
+        {
+            await _acessoBusiness.RevokeToken(request.RefreshToken);
+        }
+        else if (User.Identity?.IsAuthenticated == true)
+        {
+            var sessionId = Guid.TryParse(User.FindFirst("sid")?.Value, out var parsedSessionId)
+                ? parsedSessionId
+                : (Guid?)null;
 
-        await _acessoBusiness.RevokeToken(UserIdentity, sessionId);
+            await _acessoBusiness.RevokeToken(UserIdentity, sessionId);
+        }
+
         return NoContent();
     }
 
@@ -89,7 +98,20 @@ public class AcessoController : UnitControllerBase
     [ApiExplorerSettings(IgnoreApi = true)]
     [HttpPost("refreshToken/{refreshToken}")]
     [AllowAnonymous]
-    public async Task<IActionResult> Refresh([FromRoute] string refreshToken)
+    public Task<IActionResult> RefreshLegacy([FromRoute] string refreshToken)
+    {
+        return RefreshToken(refreshToken);
+    }
+
+    [ApiExplorerSettings(IgnoreApi = true)]
+    [HttpPost("refreshToken")]
+    [AllowAnonymous]
+    public Task<IActionResult> Refresh([FromBody] RefreshTokenRequestDto request)
+    {
+        return RefreshToken(request.RefreshToken);
+    }
+
+    private async Task<IActionResult> RefreshToken(string refreshToken)
     {
         Guid? accessUserId = User.Identity?.IsAuthenticated == true
             ? UserIdentity

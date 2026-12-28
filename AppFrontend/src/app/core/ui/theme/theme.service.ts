@@ -19,7 +19,6 @@ export class ThemeService {
 
   constructor() {
     this.loadTheme();
-    this.refreshAccountTheme();
   }
 
   toggle(): void {

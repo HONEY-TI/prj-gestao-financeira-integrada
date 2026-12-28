@@ -10,6 +10,7 @@ PREREQS=()
 # Tarefas padrão (sem duplicar o que está em PREREQS)
 #setup-codex     
 DEFAULT_TASKS=(
+    setup-playwright
     setup-codex
     setup-copilot
     setup-dev-certs    

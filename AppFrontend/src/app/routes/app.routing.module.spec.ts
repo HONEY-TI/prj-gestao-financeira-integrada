@@ -42,5 +42,8 @@ describe('AppRoutingModule', () => {
 
     const homeRoute = router.config.find(route => route.path === 'home');
     expect(homeRoute?.redirectTo).toBe('dashboard');
+
+    const rootRoute = router.config.find(route => route.path === '');
+    expect(rootRoute?.redirectTo).toBe('dashboard');
   });
 });

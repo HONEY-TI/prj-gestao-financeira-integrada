@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataTableModule } from './data-table.component.module';
-import { DataTableComponent } from '..';
+import { DataTableComponent, DataTableRow } from '..';
 
 describe('Unit Test DataTableComponent', () => {
   let component: DataTableComponent;
   let fixture: ComponentFixture<DataTableComponent>;
-  const mockData = [
-    { id: 1, name: 'Teste 1' },
-    { id: 2, name: 'Teste 2' },
+  const mockData: DataTableRow[] = [
+    { id: 1, descricao: 'Teste 1' },
+    { id: 2, descricao: 'Teste 2' },
   ];
 
   beforeEach(() => {
@@ -34,33 +34,25 @@ describe('Unit Test DataTableComponent', () => {
   it('should call editAction when handleAction is called with "edit"', () => {
     // Arrangte
     const fakeId: number = 1;
-    const spyHandle = spyOn(component, 'handleAction').and.callThrough();
-    spyOn(component.editAction, 'call');
+    component.editAction = jasmine.createSpy('editAction');
 
     // Act
-    component.handleAction('edit', fakeId, mockData, 'Despesa');
-    const editActionAccessed = component.editAction !== undefined;
+    component.handleAction('edit', fakeId, mockData[0], 'Despesa');
 
     // Assert
-    expect(editActionAccessed).toBe(true);
-    expect(spyHandle).toHaveBeenCalled();
-    expect(spyHandle).toHaveBeenCalledWith('edit', fakeId, mockData, 'Despesa');
+    expect(component.editAction).toHaveBeenCalledWith(fakeId, 'Despesa');
   });
 
   it('should call deleteAction when handleAction is called with "delete"', () => {
     // Arrange
     const fakeId: number = 1;
-    const spyHandle = spyOn(component, 'handleAction').and.callThrough();
+    component.deleteAction = jasmine.createSpy('deleteAction');
 
     // Act
-    spyOn(component.deleteAction, 'call');
-    component.handleAction('delete', fakeId, mockData, 'Receita');
-    const deleteActionAccessed = component.deleteAction !== undefined;
+    component.handleAction('delete', fakeId, mockData[0], 'Receita');
 
     // Assert
-    expect(deleteActionAccessed).toBe(true);
-    expect(spyHandle).toHaveBeenCalled();
-    expect(spyHandle).toHaveBeenCalledWith('delete', fakeId, mockData, 'Receita');
+    expect(component.deleteAction).toHaveBeenCalledWith(fakeId, 'Receita');
   });
 
 

@@ -34,7 +34,8 @@ main() {
         tools=(
             tool-codex
             tool-antigravity            
-            tool-copilot
+            tool-copilot            
+            
         )
     fi
 

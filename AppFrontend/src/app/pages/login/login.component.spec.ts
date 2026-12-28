@@ -31,7 +31,6 @@ describe('LoginComponent Unit Tests', () => {
       declarations: [LoginComponent],
       providers: [
         FormBuilder,
-        Platform,
         { provide: Router, useValue: mockRouter },
         { provide: AuthService, useValue: mockAuthService },
         { provide: AcessoService, useValue: mockAcessoService },
@@ -80,7 +79,13 @@ describe('LoginComponent Unit Tests', () => {
   it('should show modal when login response is not authenticated', fakeAsync(() => {
     // Arrange
     const login: ILogin = { email: 'user@example.com', senha: '12345T!' };
-    const authResponse = 'Erro de autenticação';
+    const authResponse: IAuth = {
+      authenticated: false,
+      accessToken: '',
+      refreshToken: '',
+      created: '',
+      expiration: '',
+    };
     mockAcessoService.signIn.and.returnValue(of(authResponse));
 
     // Act
@@ -89,7 +94,7 @@ describe('LoginComponent Unit Tests', () => {
     flush();
 
     // Assert
-    expect(mockAlert.open).toHaveBeenCalledWith(AlertComponent, authResponse, AlertType.Warning);
+    expect(mockAlert.open).toHaveBeenCalledWith(AlertComponent, String(authResponse), AlertType.Warning);
   }));
 
   it('should show modal when login throws an error', fakeAsync(() => {

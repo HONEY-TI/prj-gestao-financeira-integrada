@@ -1,4 +1,5 @@
 #ssh -T github-alexfaria # ssh -T gitlab-alexfaria
+
 services:
   prj-gestao-integrada:
     image: prj-gestao-integrada:cli
@@ -21,10 +22,16 @@ services:
       XAUTHORITY: /tmp/.xauth-devc
       DOTNET_GCHeapHardLimitPercent: "50"
       UV_THREADPOOL_SIZE: "6"
+    deploy:
+      resources:
+        limits:
+          memory: 6G
+        reservations:
+          memory: 2G
     volumes:
       - ../:/workspace:cached
       - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached
-      - vscode-volume:/.vscode-volume:cached
+      - vscode-volume:/.vscode-volume:rw
       - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached
       - sqlite-data:/workspace/data:cached
       - vsc-nuget-packages:/home/ubuntu/.nuget/packages:cached

@@ -39,7 +39,7 @@ public sealed class SaldoControllerTest
     public async Task GetSaldo_Returns_BadRequest_When_Throws_Error()
     {
         // Arrange
-        var idUsuario = Guid.Empty;
+        var idUsuario = Guid.NewGuid();
         Usings.SetupBearerToken(idUsuario, _SaldoController);
         _mockSaldoBusiness.Setup(business => business.GetSaldo(idUsuario)).Throws(new Exception());
 
@@ -78,7 +78,7 @@ public sealed class SaldoControllerTest
     public async Task GetSaldoByAno_Returns_BadRequest_When_Throws_Error()
     {
         // Arrange
-        var idUsuario = Guid.Empty;
+        var idUsuario = Guid.NewGuid();
         Usings.SetupBearerToken(idUsuario, _SaldoController);
         _mockSaldoBusiness.Setup(business => business.GetSaldoAnual(DateTime.Today, idUsuario)).Throws(new Exception());
 

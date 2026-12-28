@@ -1,6 +1,26 @@
 // Karma configuration file, see link for more information
 // https://karma-runner.github.io/1.0/config/configuration-file.html
 
+const { Glob } = require('glob');
+const { statSync } = require('node:fs');
+
+// Karma 6 expects synchronous Glob metadata removed by the workspace's glob v13 override.
+if (!Object.getOwnPropertyDescriptor(Glob.prototype, 'found')) {
+  Object.defineProperty(Glob.prototype, 'found', {
+    get() {
+      return this.walkSync();
+    },
+  });
+}
+
+if (!Object.getOwnPropertyDescriptor(Glob.prototype, 'statCache')) {
+  Object.defineProperty(Glob.prototype, 'statCache', {
+    get() {
+      return Object.fromEntries(this.walkSync().map((path) => [path, statSync(path)]));
+    },
+  });
+}
+
 module.exports = function (config) {
   const selectedBrowser = process.env.BROWSER || 'Chrome';
 

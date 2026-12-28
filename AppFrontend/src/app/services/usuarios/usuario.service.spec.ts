@@ -1,7 +1,5 @@
 import { TestBed, inject } from "@angular/core/testing";
-import { HTTP_INTERCEPTORS } from "@angular/common/http";
 import { HttpClientTestingModule, HttpTestingController } from "@angular/common/http/testing";
-import { CustomInterceptor } from '../../shared/interceptors';
 import { UsuarioService } from './usuario.service';
 import { IUsuario } from '../../model';
 import { environment } from '../../../environments/environment';
@@ -11,9 +9,7 @@ describe('Unit Test UsuarioService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [UsuarioService,
-        { provide: HTTP_INTERCEPTORS, useClass: CustomInterceptor, multi: true, }
-      ]
+      providers: [UsuarioService]
     });
   });
 
@@ -57,7 +53,7 @@ describe('Unit Test UsuarioService', () => {
         telefone: '(21) 9999-9999'
       };
 
-      const mockResponse = { message: true, Usuario: usuario };
+      const mockResponse = usuario;
       service.postUsuario(usuario).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });
@@ -83,7 +79,7 @@ describe('Unit Test UsuarioService', () => {
 
       };
 
-      const mockResponse = { message: true, Usuario: usuario };
+      const mockResponse = usuario;
       service.putUsuario(usuario).subscribe((response: unknown) => {
         expect(response).toBeTruthy();
       });

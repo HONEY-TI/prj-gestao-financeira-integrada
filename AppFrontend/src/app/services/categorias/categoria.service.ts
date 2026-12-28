@@ -34,7 +34,7 @@ export class CategoriaService extends BaseService {
     return this.httpClient.put<ICategoria>(`${this.backendUrl}`, categoria);
   }
 
-  deleteCategoria(idCategoria: string | number): Observable<void> {
-    return this.httpClient.delete<void>(`${this.backendUrl}/${idCategoria}`);
+  deleteCategoria(idCategoria: string | number): Observable<boolean> {
+    return this.httpClient.delete<boolean>(`${this.backendUrl}/${idCategoria}`);
   }
 }

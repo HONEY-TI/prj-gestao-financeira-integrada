@@ -6,7 +6,6 @@ import { AlertComponent, AlertType } from '../../core/ui';
 import { ILogin, IAuth } from '../../model';
 import { AcessoService } from '../../services/acesso';
 import { AuthService, AuthGoogleService } from '../../services/auth';
-import { ImagemPerfilService } from '../../services/imagem-perfil';
 
 @Component({
   selector: 'app-login',
@@ -16,11 +15,13 @@ import { ImagemPerfilService } from '../../services/imagem-perfil';
 })
 export class LoginComponent implements OnInit {
   private formbuilder = inject(FormBuilder);
+  private eyeIconClassSenha: string = 'bi-eye';
+  private showSenha = false;
+
   router = inject(Router);
   acessoService = inject(AcessoService);
   authProviderService = inject(AuthService);
   authProviderGoogleService = inject(AuthGoogleService);
-  imagemPerfilService = inject(ImagemPerfilService);
   modalALert = inject(AlertComponent);
 
   loginForm!: FormGroup;
@@ -63,7 +64,7 @@ export class LoginComponent implements OnInit {
       .subscribe((result: { success: boolean; response?: IAuth; error?: unknown }) => {
         if (result.success) {
           this.authProviderService.login(result.response!);
-          this.preloadProfileImageAndNavigate();
+          this.navigateAfterSuccessfulLogin();
         } else {
             this.modalALert.open(AlertComponent, String(result.error), AlertType.Warning);
         }
@@ -74,7 +75,7 @@ export class LoginComponent implements OnInit {
     this.prepareForNewLogin(() => {
       this.authProviderGoogleService.handleGoogleLogin().subscribe({
         next: (auth: IAuth) => {
-          if (auth.authenticated) this.preloadProfileImageAndNavigate();
+          if (auth.authenticated) this.navigateAfterSuccessfulLogin();
         },
         error: (errorMessage: string) => {
           this.modalALert.open(AlertComponent, errorMessage, AlertType.Warning);
@@ -97,8 +98,7 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  private preloadProfileImageAndNavigate(): void {
-    this.imagemPerfilService.getImagemPerfilUsuario().subscribe();
+  private navigateAfterSuccessfulLogin(): void {
     this.router.navigate(['/dashboard']);
   }
 

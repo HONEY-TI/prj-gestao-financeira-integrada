@@ -43,16 +43,16 @@
   font-weight: 600;
 }
 
-#dataTableComponent tbody tr > * {
+#dataTableComponent tbody tr>* {
   background-color: var(--table-row-base);
   color: var(--color-ink);
 }
 
-#dataTableComponent tbody tr:nth-child(even) > * {
+#dataTableComponent tbody tr:nth-child(even)>* {
   background-color: var(--table-row-alt);
 }
 
-#dataTableComponent tbody tr:hover > * {
+#dataTableComponent tbody tr:hover>* {
   background-color: var(--table-row-hover);
   color: var(--color-ink);
 }
@@ -60,6 +60,7 @@
 .data-table-toolbar,
 .data-table-footer {
   display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -81,6 +82,7 @@
 .search-control,
 .pagination-controls {
   display: inline-flex;
+
   align-items: center;
   gap: 0.5rem;
   margin: 0;
@@ -102,6 +104,7 @@
 
 .data-table-info {
   color: var(--color-muted);
+  display: flex;
 }
 
 .pagination-controls .btn-outline-secondary {
@@ -112,6 +115,44 @@
   --bs-btn-hover-border-color: var(--color-border);
   --bs-btn-disabled-color: var(--color-muted);
   --bs-btn-disabled-border-color: var(--color-border);
+}
+
+pagination-controls .btn i {
+  display: none;
+}
+
+@media (min-width: 576px) {
+  .pagination-controls .btn i {
+    display: none;
+  }
+}
+
+/* Celular: somente o ícone */
+@media (max-width: 575.98px) {
+  .pagination-controls {
+    gap: 0.125rem;
+  }
+
+  .pagination-controls .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 6px;
+  }
+
+  .pagination-controls .btn i {
+    display: inline-block;
+    font-size: 1.5rem;
+    padding: 0;
+  }
+
+  .pagination-controls .pag-texto {
+    display: none;
+    padding: 0;
+    margin: 0;
+  }
 }
 
 @media (max-width: 576px) {
@@ -133,6 +174,196 @@
 
   .search-control input {
     width: min(14rem, 48vw);
+    min-width: 0;
+  }
+}
+
+/* ===== Tema claro (padrão) ===== */
+:root {
+  --btn-sec-bg: #ffffff;
+  --btn-sec-bg-hover: #eff6ff;
+  --btn-sec-text: #1d4ed8;
+  --btn-sec-border: #93b4f8;
+  --btn-focus: #1d4ed8;
+}
+
+/* ===== Tema escuro ===== */
+[data-bs-theme='dark'] {
+  --btn-sec-bg: transparent;
+  --btn-sec-bg-hover: rgba(96, 165, 250, 0.14);
+  --btn-sec-text: #93c5fd;
+  --btn-sec-border: #4b6ea8;
+  --btn-focus: #bfdbfe;
+}
+
+/* ===== Base ===== */
+.btn.btn-rounded {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 32px;
+  min-width: 92px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.1s;
+
+  i {
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--btn-focus);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* ===== Cores: Novo e Voltar ===== */
+.btn.btn-primary.btn-rounded,
+.btn.btn-voltar.btn-rounded {
+  background-color: var(--btn-sec-bg);
+  border-color: var(--btn-sec-border);
+  color: var(--btn-sec-text);
+
+  &:hover,
+  &:active {
+    background-color: var(--btn-sec-bg-hover);
+    border-color: var(--btn-sec-text);
+    color: var(--btn-sec-text);
+  }
+
+  &:disabled {
+    background-color: var(--btn-sec-bg);
+    border-color: var(--btn-sec-border);
+    color: var(--btn-sec-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn.btn-rounded {
+    transition: none;
+  }
+}
+
+/* ===== Responsividade ===== */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* Celular: os botões dividem a largura da tela */
+@media (max-width: 575.98px) {
+  .acoes .btn.btn-rounded {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+}
+
+/* ===== Ações da tabela ===== */
+:root {
+  --editar-cor: #92400e;
+  --editar-bg: #fef3c7;
+  --editar-borda: #f59e0b;
+  --excluir-cor: #b91c1c;
+  --excluir-bg: #fee2e2;
+  --excluir-borda: #f87171;
+}
+
+[data-bs-theme='dark'] {
+  --editar-cor: #fcd34d;
+  --editar-bg: rgba(245, 158, 11, 0.14);
+  --editar-borda: #a16207;
+  --excluir-cor: #fca5a5;
+  --excluir-bg: rgba(239, 68, 68, 0.14);
+  --excluir-borda: #b45353;
+}
+
+.btn.btn-acao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background-color: var(--fundo);
+  color: var(--cor);
+
+  &:hover,
+  &:active {
+    background-color: var(--fundo);
+    border-color: var(--cor);
+    color: var(--cor);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--cor);
+    outline-offset: 2px;
+  }
+}
+
+.btn.btn-editar {
+  --cor: var(--editar-cor);
+  --fundo: var(--editar-bg);
+  --borda: var(--editar-borda);
+}
+
+.btn.btn-excluir {
+  --cor: var(--excluir-cor);
+  --fundo: var(--excluir-bg);
+  --borda: var(--excluir-borda);
+}
+
+/* Celular: área de toque maior */
+@media (max-width: 575.98px) {
+  .btn.btn-acao {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .data-table-toolbar {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .data-table-toolbar .texto-extra {
+    display: none;
+  }
+
+  .data-table-toolbar .page-size-control {
+    flex: 0 0 auto;
+  }
+
+  .data-table-toolbar .search-control {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .data-table-toolbar .search-control input {
+    width: 100%;
     min-width: 0;
   }
 }

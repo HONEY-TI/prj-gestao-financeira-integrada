@@ -1,6 +1,6 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, fakeAsync, flush } from "@angular/core/testing";
-import { ReactiveFormsModule } from "@angular/forms";
+import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
 import { NgbActiveModal } from "@ng-bootstrap/ng-bootstrap";
 import { of, throwError } from "rxjs";
@@ -15,6 +15,13 @@ describe('AcessoComponent', () => {
   let mockRouter: jasmine.SpyObj<Router>;
   let acessoService: AcessoService;
   let alert: AlertComponent;
+  let componentInternals: {
+    createAccountFrom: FormGroup & IAcesso;
+    showSenha: boolean;
+    eyeIconClass: string;
+    showConfirmaSenha: boolean;
+    eyeIconClassConfirmaSenha: string;
+  };
 
   beforeEach(() => {
     mockRouter = jasmine.createSpyObj('Router', ['navigate']);
@@ -35,6 +42,7 @@ describe('AcessoComponent', () => {
 
     fixture = TestBed.createComponent(AcessoComponent);
     component = fixture.componentInstance;
+    componentInternals = component as unknown as typeof componentInternals;
     acessoService = TestBed.inject(AcessoService);
     alert = TestBed.inject(AlertComponent);
     fixture.detectChanges();
@@ -61,7 +69,7 @@ describe('AcessoComponent', () => {
     spyOn(acessoService, 'createUsuario').and.returnValue(of(response));
 
     // Act
-    (component as unknown).createAccountFrom.patchValue(controleAcesso);
+    componentInternals.createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
 
     // Assert
@@ -86,7 +94,7 @@ describe('AcessoComponent', () => {
     spyOn(acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
 
     // Act
-    (component as unknown).createAccountFrom.patchValue(controleAcesso);
+    componentInternals.createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
     flush();
 
@@ -96,7 +104,7 @@ describe('AcessoComponent', () => {
 
   it('should toggle senha visibility', () => {
     // Arrange
-    const instance = component as unknown;
+    const instance = componentInternals;
     instance.showSenha = false;
     instance.eyeIconClass = 'bi-eye';
 
@@ -117,7 +125,7 @@ describe('AcessoComponent', () => {
 
   it('should toggle confirma senha visibility', () => {
     // Arrange
-    const instance = component as unknown;
+    const instance = componentInternals;
     instance.showConfirmaSenha = false;
     instance.eyeIconClassConfirmaSenha = 'bi-eye';
 
@@ -155,7 +163,7 @@ describe('AcessoComponent', () => {
     spyOn(acessoService, 'createUsuario').and.returnValue(throwError(() => errorResponse));
 
     // Act
-    (component as unknown).createAccountFrom.patchValue(controleAcesso);
+    componentInternals.createAccountFrom.patchValue(controleAcesso);
     component.onSaveClick();
     flush();
 

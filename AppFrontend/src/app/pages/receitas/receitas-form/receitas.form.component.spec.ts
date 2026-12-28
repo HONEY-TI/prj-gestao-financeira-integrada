@@ -90,7 +90,7 @@ describe('Unit Test ReceitasFormComponent', () => {
       valor: 10.23,
       categoria: { id: 1, descricao: 'Categoria 1', idTipoCategoria: 2 }
     };
-    const receitaPostServiceSpy = spyOn(receitaService, 'postReceita').and.returnValue(of(true));
+    const receitaPostServiceSpy = spyOn(receitaService, 'postReceita').and.returnValue(of(receita));
     const modalCloseSpy = spyOn(component.activeModal, 'close').and.callThrough();
     const alertOpenSpy = spyOn(TestBed.inject(AlertComponent), 'open');
     spyOn(component, 'onSaveClick').and.callThrough();

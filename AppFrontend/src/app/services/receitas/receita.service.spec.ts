@@ -1,7 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { CustomInterceptor } from '../../shared/interceptors';
 import { ICategoria, IReceita } from '../../model';
 import { environment } from '../../../environments/environment';
 import { ReceitaService } from './receita.service';
@@ -11,9 +9,7 @@ describe('Unit Test ReceitaService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers:[ReceitaService,
-        { provide: HTTP_INTERCEPTORS, useClass: CustomInterceptor, multi: true, }
-      ]
+      providers: [ReceitaService]
     });
   });
 

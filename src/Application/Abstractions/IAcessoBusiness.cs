@@ -12,4 +12,5 @@ public interface IAcessoBusiness<DtoCa, DtoLogin> where DtoCa : class where DtoL
     Task ChangePassword(Guid idUsuario, string password);
     Task RecoveryPassword(string email);
     Task RevokeToken(Guid idUsuario, Guid? sessionId = null);
+    Task RevokeToken(string refreshToken);
 }

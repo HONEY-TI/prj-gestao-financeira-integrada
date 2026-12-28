@@ -84,6 +84,7 @@ describe('ThemeService', () => {
       ],
     });
     service = TestBed.inject(ThemeService);
+    service.refreshAccountTheme();
 
     expect(service.isDarkMode()).toBeTrue();
     expect(document.body.classList.contains('dark-mode')).toBeTrue();

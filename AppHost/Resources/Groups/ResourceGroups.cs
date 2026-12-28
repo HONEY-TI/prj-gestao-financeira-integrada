@@ -27,6 +27,9 @@ internal sealed class ResourceGroups : IResourceConfigurator
             redis);
 
         FrontendResourceConfigurator.Configure(builder, server);
-        GestaoWebResourceConfigurator.Configure(builder, redis, server, databases);
+        if (!builder.Configuration.GetValue<bool>("E2E"))
+        {
+            GestaoWebResourceConfigurator.Configure(builder, redis, server, databases);
+        }
     }
 }

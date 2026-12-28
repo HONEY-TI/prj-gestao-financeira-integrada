@@ -1,7 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
-import { CustomInterceptor } from '..';
 import { environment } from '../../../environments/environment';
 import { ILogin, IAcesso } from '../../model';
 import { AcessoService } from './acesso.service';
@@ -11,9 +9,7 @@ describe('Unit Test AcessoService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers:[AcessoService,
-        { provide: HTTP_INTERCEPTORS, useClass: CustomInterceptor, multi: true, }
-      ]
+      providers: [AcessoService],
     });
   });
 
@@ -82,6 +78,34 @@ describe('Unit Test AcessoService', () => {
       const req = httpMock.expectOne(expectedUrl);
       expect(req.request.method).toBe('POST');
       req.flush(mockResponse);
+      httpMock.verify();
+    }
+  ));
+
+  it('should send the refresh token to the refresh endpoint', inject(
+    [AcessoService, HttpTestingController],
+    (service: AcessoService, httpMock: HttpTestingController) => {
+      const refreshToken = 'refresh-token';
+
+      service.refreshToken(refreshToken).subscribe();
+
+      const req = httpMock.expectOne(`${environment.backend_url}/acesso/refreshtoken`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ refreshToken });
+      req.flush({});
+      httpMock.verify();
+    }
+  ));
+
+  it('should revoke the current refresh session', inject(
+    [AcessoService, HttpTestingController],
+    (service: AcessoService, httpMock: HttpTestingController) => {
+      service.revokeToken('refresh-token').subscribe();
+
+      const req = httpMock.expectOne(`${environment.backend_url}/acesso/RevokeToken`);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ refreshToken: 'refresh-token' });
+      req.flush(null);
       httpMock.verify();
     }
   ));
