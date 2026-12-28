@@ -4,6 +4,7 @@ file: feature-07-solucionar-e-remover-dependencia-automapper.md
 type: feature
 description: >
   Solucionar e remover a dependência do AutoMapper do projeto.
+pr: 6
 ---
 
 ## Contexto / Problema
