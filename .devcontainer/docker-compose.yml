@@ -11,8 +11,8 @@ services:
         USERNAME: "ubuntu"
         WORKSPACE: "/workspace"
         ENABLE_SWITCH_USER: "true"
-    secrets:
-      - env
+    env_file:
+      - .env
     environment:
       NODE_OPTIONS: "--max-old-space-size=4096"
       GITHUB_TOKEN: ${GITHUB_TOKEN:?GITHUB_TOKEN não definido no .env}
@@ -31,7 +31,7 @@ services:
     volumes:
       - ../:/workspace:cached
       - vscode-extensions-shared-dotnet:/home/ubuntu/.vscode-server/extensions:cached
-      - vscode-volume:/.vscode-volume:rw
+      - vscode-volume:/.vscode-volume
       - shell_history-shared-dotnet:/home/ubuntu/shell_history:cached
       - sqlite-data:/workspace/data:cached
       - vsc-nuget-packages:/home/ubuntu/.nuget/packages:cached
@@ -99,10 +99,6 @@ services:
       options:
         max-size: "10m"
         max-file: "1"
-
-secrets:
-  env:
-    file: .env
 
 volumes:
   sqlite-data:
@@ -182,6 +178,7 @@ volumes:
   vsc-app-frontend-angular:
     external: true
   vscode-volume:
+    name: vscode-volume
     external: true
 
 networks:

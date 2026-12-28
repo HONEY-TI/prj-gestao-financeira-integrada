@@ -9,8 +9,8 @@ ENV WORKSPACE=${WORKSPACE}
 # STEP 1 - Ambiente
 # =============================================================================
 ENV DEBIAN_FRONTEND=noninteractive
-ENV CHROME_BIN=/usr/bin/chromium
-ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+#ENV CHROME_BIN=/usr/bin/chromium
+#ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
 
 # =============================================================================
@@ -22,7 +22,6 @@ RUN apt-get update && \
         nano \
         xterm \
         xauth \
-        docker.io \
         wl-clipboard \
         xclip \
         xsel \

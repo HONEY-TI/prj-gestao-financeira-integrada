@@ -1,7 +1,11 @@
 {
   "name": "prj-gestao-integrada",
-  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
-  "dockerComposeFile": ["docker-compose.yml"],
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "dockerComposeFile": [
+    "docker-compose.yml"
+  ],
   "service": "prj-gestao-integrada",
   "workspaceFolder": "/workspace",
   "remoteUser": "ubuntu",
@@ -18,19 +22,27 @@
     "NG_CLI_ANALYTICS": "false"
   },
   "mounts": [
-    "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind",
     "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind",
     "source=${localWorkspaceFolder}/.cache/.xauth-devc,target=/tmp/.xauth-devc,type=bind",
     "type=volume,target=/home/ubuntu/.vscode-server",
     "source=${localEnv:HOME}/.ssh/config-container,target=/home/ubuntu/.ssh/config,type=bind,readonly",
     "source=${localEnv:HOME}/.ssh/id_ed25519_github,target=/home/ubuntu/.ssh/id_ed25519_github,type=bind,readonly"
-
   ],
   "otherPortsAttributes": {
     "onAutoForward": "ignore"
   },
   "forwardPorts": [
-    80, 443, 17015, 7309, 6379, 15183, 5488, 46233, 41555, 35923, 4200
+    80,
+    443,
+    17015,
+    7309,
+    6379,
+    15183,
+    5488,
+    46233,
+    41555,
+    35923,
+    4200
   ],
   "portsAttributes": {
     "17015": {

@@ -1,11 +1,12 @@
 ---
 name: integrar-seeders-e-migrations-ef-core
+type: feature
 pr: 5
 title: "PR(#5)-Organizar Migrations EF Core por Provider"
 branch: feature/organizar-migrations-ef-core-por-provider
 base: develop
 extends: feature-05-integrar-seeders-e-migrations-ef-core
-status: open
+status: merged
 ---
 
 ## 📋 Descrição
